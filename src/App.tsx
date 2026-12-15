@@ -21,7 +21,7 @@ function App() {
   const filtered = useMemo(() => reports.filter(r => (category === 'Бүгд' || r.category === category) && (r.title.toLowerCase().includes(query.toLowerCase()) || r.id.toLowerCase().includes(query.toLowerCase()))), [reports, category, query])
   const exportCsv = () => {
     const rows = [['Дугаар','Тайлангийн нэр','Ангилал','Огноо','Хариуцагч','Төлөв'], ...filtered.map(r => [r.id,r.title,r.category,r.date,r.owner,r.status])]
-    const csv = '\uFEFF' + rows.map(row => row.map(v => '"' + String(v).replaceAll('"','""') + '"').join(',')).join('\n')
+    const csv = '\uFEFF' + rows.map(row => row.map(v => '"' + String(v).replace(/"/g,'""') + '"').join(',')).join('\n')
     const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }))
     const a = document.createElement('a'); a.href = url; a.download = 'ikh-goviin-khuleg-reports.csv'; a.click(); URL.revokeObjectURL(url)
     setNotice('Тайлангийн жагсаалтыг CSV файлаар татлаа.')
