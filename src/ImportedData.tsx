@@ -4,9 +4,9 @@ import { supabase } from './lib/supabase'
 type ImportedRow={id:string;sheet_name:string;row_number:number;row_data:Record<string,unknown>;source_file:string;imported_at:string}
 const PAGE_SIZE=50
 const cell=(v:unknown)=>v===null||v===undefined?'—':typeof v==='object'?JSON.stringify(v):String(v)
-export default function ImportedData(){
+export default function ImportedData({initialSheet}:{initialSheet:string}){
  const [sheets,setSheets]=useState<string[]>([]),[sheet,setSheet]=useState(''),[rows,setRows]=useState<ImportedRow[]>([]),[total,setTotal]=useState(0),[page,setPage]=useState(0),[query,setQuery]=useState(''),[busy,setBusy]=useState(false),[error,setError]=useState('')
- const load=async()=>{
+ useEffect(()=>{if(initialSheet&&initialSheet!==sheet){setSheet(initialSheet);setPage(0);setQuery('')}},[initialSheet])\n const load=async()=>{
   setBusy(true);setError('')
   try{
    const {data:{session}}=await supabase.auth.getSession()
@@ -32,9 +32,6 @@ export default function ImportedData(){
   <div className="head"><div><h2 style={{display:'flex',alignItems:'center',gap:8}}><Database size={19}/> Импортолсон Excel мэдээлэл</h2><p>Хуудас тус бүрийн эх мөр, баганын мэдээллийг харах</p></div><button onClick={load} disabled={busy}><RefreshCw size={15}/> Шинэчлэх</button></div>
   {error&&<p className="error">{error}</p>}
   <div style={{display:'flex',gap:10,flexWrap:'wrap',alignItems:'center',margin:'14px 0'}}>
-   <div role="tablist" aria-label="Excel хуудаснууд" style={{display:'flex',gap:7,overflowX:'auto',padding:'3px 1px 10px',width:'100%'}}>
-    {sheets.map(s=><button key={s} role="tab" aria-selected={sheet===s} onClick={()=>{setPage(0);setQuery('');setSheet(s)}} style={{flex:'0 0 auto',padding:'9px 14px',borderRadius:9,border:sheet===s?'1px solid #1d4ed8':'1px solid #dbe2ea',background:sheet===s?'#1d4ed8':'#fff',color:sheet===s?'#fff':'#334155',fontWeight:sheet===s?700:500,whiteSpace:'nowrap',cursor:'pointer'}}>{s}</button>)}
-   </div>
    <div className="search" style={{flex:1,minWidth:200}}><Search size={16}/><input placeholder="Энэ хуудсаас хайх..." value={query} onChange={e=>setQuery(e.target.value)}/></div>
    <span style={{fontSize:12,color:'#64748b'}}>Нийт {total.toLocaleString('mn-MN')} мөр</span>
   </div>
