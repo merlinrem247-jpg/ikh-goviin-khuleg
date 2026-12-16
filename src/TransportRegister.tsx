@@ -133,7 +133,7 @@ export default function TransportRegister({drivers:sourceDrivers=[],vehicles:sou
     const salaryOrder=['__EMPTY','Ачсан огноо','Буулгасан огноо','Улсын дугаар','Ачсан тн','Буулгасан тн','__EMPTY_1','Бодогдсон нийт юань','Жолоочийн нэрс','Данс','Утас','Буудал','Бодогдсон юань','Ханш','Пүүний төлбөр','Ачилтын мөнгө','__EMPTY_2','Бодогдсон цалин ','Урьдчилгаа ',' Олгосон мөнгө ','__EMPTY_3'];
     const allExcelKeys=[...new Set(importedRows.flatMap(r=>Object.keys(r.row_data||{})))].filter(k=>importedRows.some(r=>{const v=r.row_data?.[k];return v!==null&&v!==undefined&&String(v).trim()!=='';}));
     const excelKeys=sheet==='Цалин'?salaryOrder.filter(k=>allExcelKeys.includes(k)):allExcelKeys.filter(k=>!/^__EMPTY(?:_\\d+)?$/i.test(k.trim())&&k.trim()!=='');
-    const displayHeader=(k:string)=>sheet==='Цалин'?(salaryColumnMap[k]||k):k;
+    const displayHeader=(k:string)=>sheet==='Цалин'?(salaryColumnMap[k]||k):(k==='__EMPTY_1'?'Түлшний хэмжээ':k);
     const displayCell=(row:ImportedExcelRow,k:string)=>{const v=row.row_data?.[k];return v===null||v===undefined||String(v).trim()===''?'—':String(v).trim();};
     const visibleRows = importedRows.filter(r => !importedSearch.trim() || Object.values(r.row_data || {}).some(v => String(v ?? '').toLocaleLowerCase().includes(importedSearch.trim().toLocaleLowerCase())));
     return (
