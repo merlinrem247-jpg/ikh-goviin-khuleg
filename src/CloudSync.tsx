@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import type { CSSProperties } from 'react'
 import * as XLSX from 'xlsx'
-import { Cloud, CloudDownload, CloudUpload, FileSpreadsheet, LogIn, LogOut, X } from 'lucide-react'
+import { Cloud, CloudDownload, CloudUpload, LogIn, LogOut, X } from 'lucide-react'
 import { supabase } from './lib/supabase'
 
 const APP_KEY = 'ikhgoviin-db'
