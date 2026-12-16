@@ -2,12 +2,15 @@ import {useEffect,useMemo,useState} from 'react'
 import {Plus,Search,Truck,Users,Package,ArrowRight,CheckCircle2,Warehouse,Download} from 'lucide-react'
 import { supabase } from './lib/supabase'
 type Driver={id:string;name:string;phone:string}
-type Vehicle={id:string;plate:string;trailer:string;owner:string}
+type Vehicle={id:string;plate:string;trailer:string;owner:string;ownership?:'company'|'private'}
 type Leg={id:string;kind:'mine'|'khad'|'port';vehicleId:string;driverIds:string[];date:string;ticket:string;gross:number;tare:number;net:number;status:'pending'|'done'}
 type Trip={id:string;createdAt:string;mode:'direct'|'transship';mineTicket:string;coalType:string;contract:string;mineLeg:Leg;khadMode:'transload'|'warehouse'|'';khadIn?:Leg;khadOut?:Leg;portLeg?:Leg;status:string;accountingType?:string;owner?:string;carrier?:string;route?:string;trailerType?:string;loadingScale?:string;loadingRate?:number;unloadDate?:string;unloadNet?:number;unloadTicket?:string;shortage?:number;paperwork?:number;loadUnloadFee?:number;exchangeRate?:number;extraCosts?:number}
 type ImportedExcelRow={id:string;row_number:number;row_data:Record<string,unknown>;sheet_name:string}
 type ExcelRecord={id:string;sheet:string;date:string;tripNo:string;vehicle:string;driver:string;ticket:string;weight:string;amount:string;note:string;values?:Record<string,string>;computed?:Record<string,string>}
-type DB={drivers:Driver[];vehicles:Vehicle[];trips:Trip[];records?:ExcelRecord[]}
+type FuelEntry={id:string;date:string;vehicleId:string;driverId:string;litres:number;unitPrice:number;note:string}
+type AdvanceEntry={id:string;date:string;driverId:string;amount:number;note:string}
+type DeductionEntry={id:string;date:string;driverId:string;amount:number;reason:string;status:'pending'|'confirmed'}
+type DB={drivers:Driver[];vehicles:Vehicle[];trips:Trip[];records?:ExcelRecord[];fuelEntries?:FuelEntry[];advances?:AdvanceEntry[];deductions?:DeductionEntry[]}
 
 type Field={key:string;label:string;kind?:'text'|'number'|'date'}
 type Sheet={title:string;fields:Field[];calc?:(v:Record<string,string>)=>Record<string,string>}
@@ -38,7 +41,7 @@ calc:v=>{const gross=num(v['Буудал']),rate=num(v['Бодогдсон юа�
 }
 type Props={drivers?:{name:string;phone:string}[];vehicles?:{plate:string;model?:string}[];section?:'transport'|'fleet'|'settlement'|'dashboard'}
 const key='ikhgoviin-transport-register-v1'
-const blank:DB={drivers:[],vehicles:[],trips:[],records:[]}
+const blank:DB={drivers:[],vehicles:[],trips:[],records:[],fuelEntries:[],advances:[],deductions:[]}
 const uid=()=>String(Date.now())+'-'+Math.random().toString(36).slice(2,7)
 const fmt=(n:number)=>new Intl.NumberFormat('mn-MN',{maximumFractionDigits:2}).format(n)
 const today=()=>new Date().toISOString().slice(0,16)
@@ -64,7 +67,10 @@ export default function TransportRegister({drivers:sourceDrivers=[],vehicles:sou
  const [toast,setToast]=useState('')
  const [draft,setDraft]=useState({mode:'direct' as 'direct'|'transship',coalType:'Нүүрс',contract:'',mineTicket:'',mineVehicle:'',mineDrivers:[] as string[],mineDate:today(),mineNet:'',accountingType:'Үндсэн тээвэр',owner:'',carrier:'Их говийн хүлэгүүд ХХК',route:'',trailerType:'Давхар',loadingScale:'',loadingRate:'',unloadDate:'',unloadNet:'',unloadTicket:'',shortage:'0',paperwork:'0',loadUnloadFee:'0',exchangeRate:'',extraCosts:'0',khadMode:'transload' as 'transload'|'warehouse',khadVehicle:'',khadDrivers:[] as string[],khadDate:today(),portVehicle:'',portDrivers:[] as string[],portDate:today(),khadTicket:'',khadGross:'',khadTare:'',khadNet:'',portTicket:'',portGross:'',portTare:'',portNet:''})
  const [driverDraft,setDriverDraft]=useState({name:'',phone:''})
- const [vehicleDraft,setVehicleDraft]=useState({plate:'',trailer:'Давхар',owner:''})
+ const [vehicleDraft,setVehicleDraft]=useState({plate:'',trailer:'Давхар',owner:'',ownership:'company' as 'company'|'private'})
+ const [fuelDraft,setFuelDraft]=useState({date:today().slice(0,10),vehicleId:'',driverId:'',litres:'',unitPrice:'',note:''})
+ const [advanceDraft,setAdvanceDraft]=useState({date:today().slice(0,10),driverId:'',amount:'',note:''})
+ const [deductionDraft,setDeductionDraft]=useState({date:today().slice(0,10),driverId:'',amount:'',reason:''})
  useEffect(()=>{setTab(section==='fleet'?'fuelIG':section==='settlement'?'salary':section==='dashboard'?'total':'trips')},[section])
  useEffect(()=>{if((sourceDrivers.length||sourceVehicles.length)&&(!db.drivers.length||!db.vehicles.length)){setDb(current=>({...current,drivers:current.drivers.length?current.drivers:sourceDrivers.map((d,i)=>({id:'main-driver-'+i,name:d.name,phone:d.phone})),vehicles:current.vehicles.length?current.vehicles:sourceVehicles.map((v,i)=>({id:'main-vehicle-'+i,plate:v.plate,trailer:'Бүртгэлтэй',owner:v.model||''}))}))}},[sourceDrivers,sourceVehicles]);
  useEffect(()=>{localStorage.setItem(key,JSON.stringify(db))},[db])
@@ -78,7 +84,11 @@ export default function TransportRegister({drivers:sourceDrivers=[],vehicles:sou
  const driverNames=(ids:string[])=>ids.map(id=>db.drivers.find(x=>x.id===id)?.name||'').filter(Boolean).join(', ')||'—'
  const trips=useMemo(()=>db.trips.filter(t=>[t.id,t.mineTicket,t.contract,t.coalType,vehicle(t.mineLeg.vehicleId)?.plate,driverNames(t.mineLeg.driverIds)].join(' ').toLowerCase().includes(search.toLowerCase())),[db,search])
  const addDriver=()=>{if(!driverDraft.name.trim())return note('Жолоочийн нэр оруулна уу.');setDb(d=>({...d,drivers:[...d.drivers,{id:uid(),...driverDraft}]}));setDriverDraft({name:'',phone:''});note('Жолооч нэмэгдлээ.')}
- const addVehicle=()=>{if(!vehicleDraft.plate.trim())return note('Улсын дугаар оруулна уу.');setDb(d=>({...d,vehicles:[...d.vehicles,{id:uid(),...vehicleDraft}]}));setVehicleDraft({plate:'',trailer:'Давхар',owner:''});note('Машин нэмэгдлээ.')}
+ const addVehicle=()=>{if(!vehicleDraft.plate.trim())return note('Улсын дугаар оруулна уу.');setDb(d=>({...d,vehicles:[...d.vehicles,{id:uid(),...vehicleDraft}]}));setVehicleDraft({plate:'',trailer:'Давхар',owner:'',ownership:'company'});note('Машин нэмэгдлээ.')}
+ const addFuel=()=>{const litres=Number(fuelDraft.litres),unitPrice=Number(fuelDraft.unitPrice);if(!fuelDraft.vehicleId||!fuelDraft.driverId||litres<=0||unitPrice<=0)return note('Машин, жолооч, литр, нэгж үнийг бүрэн оруулна уу.');const entry:FuelEntry={id:uid(),...fuelDraft,litres,unitPrice};setDb(d=>({...d,fuelEntries:[entry,...(d.fuelEntries||[])]}));setFuelDraft({...fuelDraft,litres:'',unitPrice:'',note:''});note('Түлшний бүртгэл хадгалагдлаа.')}
+ const addAdvance=()=>{const amount=Number(advanceDraft.amount);if(!advanceDraft.driverId||amount<=0)return note('Жолооч болон урьдчилгааны дүнг оруулна уу.');setDb(d=>({...d,advances:[{id:uid(),...advanceDraft,amount},...(d.advances||[])]}));setAdvanceDraft({...advanceDraft,amount:'',note:''});note('Урьдчилгаа бүртгэгдлээ.')}
+ const addDeduction=()=>{const amount=Number(deductionDraft.amount);if(!deductionDraft.driverId||amount<=0||!deductionDraft.reason.trim())return note('Жолооч, дүн, шалтгааныг бүрэн оруулна уу.');setDb(d=>({...d,deductions:[{id:uid(),...deductionDraft,amount,status:'pending'},...(d.deductions||[])]}));setDeductionDraft({...deductionDraft,amount:'',reason:''});note('Суутгал шалгуулахаар бүртгэгдлээ.')}
+ const driverTripPay=(t:Trip)=>{const net=t.unloadNet||t.mineLeg.net;const gross=(t.loadingRate||0)*net;const base=Math.max(0,gross-(t.shortage||0)-(t.paperwork||0)-(t.loadUnloadFee||0))*(t.exchangeRate||0)*.9;return base/Math.max(1,t.mineLeg.driverIds.length)}
  const create=()=>{if(!draft.mineVehicle||!draft.mineDrivers.length||!draft.mineNet||Number(draft.mineNet)<=0)return note('Уурхайн машин, жолооч, цэвэр жинг бүрэн оруулна уу.')
   const mine:Leg={id:uid(),kind:'mine',vehicleId:draft.mineVehicle,driverIds:draft.mineDrivers,date:draft.mineDate,ticket:draft.mineTicket,gross:0,tare:0,net:Number(draft.mineNet),status:'done'}
   const directPort:Leg={...mine,id:uid(),kind:'port',date:draft.mineDate,ticket:'',gross:0,tare:0,net:0,status:'pending'};const trip:Trip={id:'ИХ-'+new Date().getFullYear()+'-'+String(db.trips.length+1).padStart(5,'0'),createdAt:today(),mode:draft.mode,mineTicket:draft.mineTicket,coalType:draft.coalType,contract:draft.contract,mineLeg:mine,accountingType:draft.accountingType,owner:draft.owner,carrier:draft.carrier,route:draft.route,trailerType:draft.trailerType,loadingScale:draft.loadingScale,loadingRate:Number(draft.loadingRate)||0,unloadDate:draft.unloadDate,unloadNet:Number(draft.unloadNet)||0,unloadTicket:draft.unloadTicket,shortage:Number(draft.shortage)||0,paperwork:Number(draft.paperwork)||0,loadUnloadFee:Number(draft.loadUnloadFee)||0,exchangeRate:Number(draft.exchangeRate)||0,extraCosts:Number(draft.extraCosts)||0,khadMode:draft.mode==='transship'?draft.khadMode:'',portLeg:draft.mode==='direct'?directPort:undefined,status:'Уурхайн ачилт бүртгэгдсэн'}
