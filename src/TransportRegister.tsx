@@ -33,8 +33,8 @@ calc:v=>({total:money(num(v.litres)*num(v.unitPrice))})},
 'Зам сүүн':{title:'Зам · Сүүн',fields:[
 {key:'month',label:'Пост / сар'},{key:'date',label:'Огноо, цаг'},{key:'transportType',label:'Тээврийн төрөл'},{key:'route',label:'Чиглэл'},{key:'vehicle',label:'ТХ дугаар'},{key:'weight',label:'Цэвэр жин',kind:'number'},{key:'company',label:'Компани нэр'},{key:'location',label:'Байршил'},{key:'mine',label:'Уурхай'},{key:'feeBase',label:'Төлбөр 1',kind:'number'},{key:'feeTax',label:'Төлбөр 2',kind:'number'},{key:'feeTotal',label:'Нийт төлбөр',kind:'number'}]},
 'Цалин':{title:'Цалин',fields:[
-{key:'transportType',label:'Тээврийн төрөл'},{key:'loadDate',label:'Ачсан огноо',kind:'date'},{key:'unloadDate',label:'Буулгасан огноо',kind:'date'},{key:'vehicle',label:'Улсын дугаар'},{key:'loadWeight',label:'Ачсан тн',kind:'number'},{key:'unloadWeight',label:'Буулгасан тн',kind:'number'},{key:'unitRate',label:'Бодогдсон нийт юанийн суурь ханш',kind:'number'},{key:'driver',label:'Жолоочийн нэрс'},{key:'bank',label:'Данс'},{key:'phone',label:'Утас'},{key:'lodging',label:'Буудал'},{key:'exchangeRate',label:'Ханш',kind:'number'},{key:'scaleFee',label:'Пүүний төлбөр',kind:'number'},{key:'loadingPay',label:'Ачилтын мөнгө',kind:'number'},{key:'advance',label:'Урьдчилгаа',kind:'number'},{key:'paidDate',label:'Олгосон огноо',kind:'date'}],
-calc:v=>{const base=(num(v.unloadWeight)*num(v.unitRate))*.2,amount=base*num(v.exchangeRate),salary=amount-num(v.loadingPay);return {base:money(base),amount:money(amount),salary:money(salary),paid:money(salary-num(v.advance))}}}
+{key:'__EMPTY',label:'Тээврийн төрөл'},{key:'Ачсан огноо',label:'Ачсан огноо',kind:'date'},{key:'Буулгасан огноо',label:'Улсын дугаар'},{key:'Улсын дугаар',label:'Ачсан тн',kind:'number'},{key:'Ачсан тн',label:'Буулгасан тн',kind:'number'},{key:'__EMPTY_1',label:'Бодогдсон нийт юань',kind:'number'},{key:'Бодогдсон нийт юань',label:'Жолоочийн нэр'},{key:'Жолоочийн нэрс',label:'Дансны дугаар'},{key:'Утас',label:'Утас'},{key:'Буудал',label:'Бодогдсон юань',kind:'number'},{key:'Бодогдсон юань',label:'Ханш',kind:'number'},{key:'Пүүний төлбөр',label:'Пүүний төлбөр',kind:'number'},{key:'Ачилтын мөнгө',label:'Ачилтын мөнгө',kind:'number'},{key:'__EMPTY_2',label:'Бодогдсон цалин',kind:'number'},{key:'Урьдчилгаа ',label:'Урьдчилгаа',kind:'number'},{key:'Олгосон мөнгө ',label:'Олгосон огноо',kind:'date'}],
+calc:v=>{const gross=num(v['Буудал']),rate=num(v['Бодогдсон юань']),salary=num(v['__EMPTY_2']);return {gross:money(gross),exchangeRate:money(rate),salary:money(salary),paid:money(salary-num(v['Урьдчилгаа ']))}}}
 }
 type Props={drivers?:{name:string;phone:string}[];vehicles?:{plate:string;model?:string}[];section?:'transport'|'fleet'|'settlement'|'dashboard'}
 const key='ikhgoviin-transport-register-v1'
@@ -107,6 +107,8 @@ export default function TransportRegister({drivers:sourceDrivers=[],vehicles:sou
     const def = sheets[sheet];
     const rows = (db.records || []).filter(x => x.sheet === sheet);
     const excelKeys = [...new Set(importedRows.flatMap(r => Object.keys(r.row_data || {})))].filter(k => importedRows.some(r => { const v = r.row_data?.[k]; return v !== null && v !== undefined && String(v).trim() !== ''; }));
+    const salaryLabels:Record<string,string>={'__EMPTY':'Тээврийн төрөл','Ачсан огноо':'Ачсан огноо','Буулгасан огноо':'Улсын дугаар','Улсын дугаар':'Ачсан тн','Ачсан тн':'Буулгасан тн','__EMPTY_1':'Бодогдсон нийт юань','Бодогдсон нийт юань':'Жолоочийн нэр','Жолоочийн нэрс':'Дансны дугаар','Утас':'Утас','Буудал':'Бодогдсон юань','Бодогдсон юань':'Ханш','Пүүний төлбөр':'Пүүний төлбөр','Ачилтын мөнгө':'Ачилтын мөнгө','__EMPTY_2':'Бодогдсон цалин','Урьдчилгаа ':'Урьдчилгаа','Олгосон мөнгө ':'Олгосон огноо'};
+    const displayHeader=(k:string)=>sheet==='Цалин'?(salaryLabels[k]||k):k;
     const visibleRows = importedRows.filter(r => !importedSearch.trim() || Object.values(r.row_data || {}).some(v => String(v ?? '').toLocaleLowerCase().includes(importedSearch.trim().toLocaleLowerCase())));
     return (
      <section className="panel">
@@ -140,7 +142,7 @@ export default function TransportRegister({drivers:sourceDrivers=[],vehicles:sou
           <thead><tr>
            <th style={{position:'sticky',left:0,top:0,zIndex:5,minWidth:105,whiteSpace:'nowrap',background:'#f1f5f9',textAlign:'center'}}>ҮЙЛДЭЛ</th>
            <th style={{position:'sticky',left:105,top:0,zIndex:5,minWidth:70,whiteSpace:'nowrap',background:'#f1f5f9'}}>ЭХ МӨР</th>
-           {excelKeys.filter(k=>!/^__EMPTY(?:_\\d+)?$/i.test(k.trim())&&k.trim()!=='').map(k=><th key={k} style={{position:'sticky',top:0,zIndex:3,minWidth:120,maxWidth:250,whiteSpace:'nowrap',padding:'11px 12px',background:'#f1f5f9',textAlign:'left',fontSize:12,fontWeight:700,color:'#334155'}}>{k}</th>)}
+           {excelKeys.filter(k=>!/^__EMPTY(?:_\\d+)?$/i.test(k.trim())&&k.trim()!=='').map(k=><th key={k} style={{position:'sticky',top:0,zIndex:3,minWidth:120,maxWidth:250,whiteSpace:'nowrap',padding:'11px 12px',background:'#f1f5f9',textAlign:'left',fontSize:12,fontWeight:700,color:'#334155'}}>{displayHeader(k)}</th>)}
           </tr></thead>
           <tbody>
            {visibleRows.map(r=><tr key={r.id}>
