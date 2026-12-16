@@ -6,7 +6,8 @@ const PAGE_SIZE=50
 const cell=(v:unknown)=>v===null||v===undefined?'—':typeof v==='object'?JSON.stringify(v):String(v)
 export default function ImportedData({initialSheet}:{initialSheet:string}){
  const [sheets,setSheets]=useState<string[]>([]),[sheet,setSheet]=useState(''),[rows,setRows]=useState<ImportedRow[]>([]),[total,setTotal]=useState(0),[page,setPage]=useState(0),[query,setQuery]=useState(''),[busy,setBusy]=useState(false),[error,setError]=useState('')
- useEffect(()=>{if(initialSheet&&initialSheet!==sheet){setSheet(initialSheet);setPage(0);setQuery('')}},[initialSheet])\n const load=async()=>{
+ useEffect(()=>{if(initialSheet&&initialSheet!==sheet){setSheet(initialSheet);setPage(0);setQuery('')}},[initialSheet])
+ const load=async()=>{
   setBusy(true);setError('')
   try{
    const {data:{session}}=await supabase.auth.getSession()
