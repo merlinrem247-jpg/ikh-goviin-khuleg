@@ -106,7 +106,7 @@ export default function TransportRegister({drivers:sourceDrivers=[],vehicles:sou
     if (!sheet) return null;
     const def = sheets[sheet];
     const rows = (db.records || []).filter(x => x.sheet === sheet);
-    const excelKeys = [...new Set(importedRows.flatMap(r => Object.keys(r.row_data || {})))];
+    const excelKeys = [...new Set(importedRows.flatMap(r => Object.keys(r.row_data || {})))].filter(k => importedRows.some(r => { const v = r.row_data?.[k]; return v !== null && v !== undefined && String(v).trim() !== ''; }));
     const visibleRows = importedRows.filter(r => !importedSearch.trim() || Object.values(r.row_data || {}).some(v => String(v ?? '').toLocaleLowerCase().includes(importedSearch.trim().toLocaleLowerCase())));
     return (
      <section className="panel">
@@ -130,6 +130,10 @@ export default function TransportRegister({drivers:sourceDrivers=[],vehicles:sou
        {importedError && <p className="error">{importedError}</p>}
        {importedLoading ? <p>Excel мэдээлэл татаж байна...</p> : (
         <>
+         <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',gap:12,padding:'10px 12px',margin:'8px 0',background:'#f8fafc',border:'1px solid #e2e8f0',borderRadius:10,position:'sticky',top:0,zIndex:6}}>
+          <span style={{fontSize:12,color:'#475569'}}>Нийт {importedTotal.toLocaleString('mn-MN')} мөр · Хуудас {importedPage+1} / {Math.max(1,Math.ceil(importedTotal/100))}</span>
+          <div style={{display:'flex',gap:8}}><button disabled={importedPage===0||importedLoading} onClick={()=>setImportedPage(p=>Math.max(0,p-1))}>← Өмнөх</button><button disabled={(importedPage+1)*100>=importedTotal||importedLoading} onClick={()=>setImportedPage(p=>p+1)}>Дараагийн хуудас →</button></div>
+         </div>
          <div className="table-scroll" style={{width:'100%',overflowX:'auto',overflowY:'auto',maxHeight:'70vh'}}>
           <table style={{minWidth:1200,width:'max-content',borderCollapse:'separate',borderSpacing:0,tableLayout:'auto'}}>
            <thead><tr>
