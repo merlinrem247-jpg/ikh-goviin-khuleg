@@ -4,7 +4,8 @@ type Driver={id:string;name:string;phone:string}
 type Vehicle={id:string;plate:string;trailer:string;owner:string}
 type Leg={id:string;kind:'mine'|'khad'|'port';vehicleId:string;driverIds:string[];date:string;ticket:string;gross:number;tare:number;net:number;status:'pending'|'done'}
 type Trip={id:string;createdAt:string;mode:'direct'|'transship';mineTicket:string;coalType:string;contract:string;mineLeg:Leg;khadMode:'transload'|'warehouse'|'';khadIn?:Leg;khadOut?:Leg;portLeg?:Leg;status:string;accountingType?:string;owner?:string;carrier?:string;route?:string;trailerType?:string;loadingScale?:string;loadingRate?:number;unloadDate?:string;unloadNet?:number;unloadTicket?:string;shortage?:number;paperwork?:number;loadUnloadFee?:number;exchangeRate?:number;extraCosts?:number}
-type ExcelRecord={id:string;sheet:string;date:string;tripNo:string;vehicle:string;driver:string;ticket:string;weight:string;amount:string;note:string;values?:Record<string,string>;computed?:Record<string,string>}\ntype DB={drivers:Driver[];vehicles:Vehicle[];trips:Trip[];records?:ExcelRecord[]}
+type ExcelRecord={id:string;sheet:string;date:string;tripNo:string;vehicle:string;driver:string;ticket:string;weight:string;amount:string;note:string;values?:Record<string,string>;computed?:Record<string,string>}
+type DB={drivers:Driver[];vehicles:Vehicle[];trips:Trip[];records?:ExcelRecord[]}
 
 type Field={key:string;label:string;kind?:'text'|'number'|'date'}
 type Sheet={title:string;fields:Field[];calc?:(v:Record<string,string>)=>Record<string,string>}
@@ -41,7 +42,10 @@ const fmt=(n:number)=>new Intl.NumberFormat('mn-MN',{maximumFractionDigits:2}).f
 const today=()=>new Date().toISOString().slice(0,16)
 export default function TransportRegister({drivers:sourceDrivers=[],vehicles:sourceVehicles=[]}:Props){
  const [db,setDb]=useState<DB>(()=>{try{return {...blank,...JSON.parse(localStorage.getItem(key)||'{}')}}catch{return blank}})
- const [tab,setTab]=useState<string>('trips')\n const [recordSheet,setRecordSheet]=useState('НИЙТ')\n const [recordOpen,setRecordOpen]=useState(false)\n const [recordDraft,setRecordDraft]=useState<Record<string,string>>({})
+ const [tab,setTab]=useState<string>('trips')
+ const [recordSheet,setRecordSheet]=useState('НИЙТ')
+ const [recordOpen,setRecordOpen]=useState(false)
+ const [recordDraft,setRecordDraft]=useState<Record<string,string>>({})
  const [search,setSearch]=useState('')
  const [show,setShow]=useState(false)
  const [formStep,setFormStep]=useState(1)
