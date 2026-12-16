@@ -32,7 +32,9 @@ export default function ImportedData(){
   <div className="head"><div><h2 style={{display:'flex',alignItems:'center',gap:8}}><Database size={19}/> Импортолсон Excel мэдээлэл</h2><p>Хуудас тус бүрийн эх мөр, баганын мэдээллийг харах</p></div><button onClick={load} disabled={busy}><RefreshCw size={15}/> Шинэчлэх</button></div>
   {error&&<p className="error">{error}</p>}
   <div style={{display:'flex',gap:10,flexWrap:'wrap',alignItems:'center',margin:'14px 0'}}>
-   <select value={sheet} onChange={e=>{setPage(0);setSheet(e.target.value)}} style={{minWidth:220,padding:10,border:'1px solid #cbd5e1',borderRadius:8}}>{sheets.map(s=><option key={s}>{s}</option>)}</select>
+   <div role="tablist" aria-label="Excel хуудаснууд" style={{display:'flex',gap:7,overflowX:'auto',padding:'3px 1px 10px',width:'100%'}}>
+    {sheets.map(s=><button key={s} role="tab" aria-selected={sheet===s} onClick={()=>{setPage(0);setQuery('');setSheet(s)}} style={{flex:'0 0 auto',padding:'9px 14px',borderRadius:9,border:sheet===s?'1px solid #1d4ed8':'1px solid #dbe2ea',background:sheet===s?'#1d4ed8':'#fff',color:sheet===s?'#fff':'#334155',fontWeight:sheet===s?700:500,whiteSpace:'nowrap',cursor:'pointer'}}>{s}</button>)}
+   </div>
    <div className="search" style={{flex:1,minWidth:200}}><Search size={16}/><input placeholder="Энэ хуудсаас хайх..." value={query} onChange={e=>setQuery(e.target.value)}/></div>
    <span style={{fontSize:12,color:'#64748b'}}>Нийт {total.toLocaleString('mn-MN')} мөр</span>
   </div>
