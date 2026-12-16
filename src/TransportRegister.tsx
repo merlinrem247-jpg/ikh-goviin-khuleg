@@ -122,44 +122,44 @@ export default function TransportRegister({drivers:sourceDrivers=[],vehicles:sou
        {!rows.length && <p className="empty">Шинээр гараар бүртгэсэн мэдээлэл одоогоор алга.</p>}
       </div>
       <div style={{marginTop:18}}>
-       <div className="head"><div><h3>Excel-ээс импортолсон мэдээлэл</h3><p>{importedTotal.toLocaleString('mn-MN')} мөр · {importedPage*100+1}–{Math.min((importedPage+1)*100,importedTotal)} мөр · 100 мөр/хуудас</p></div></div>
+       <div className="head"><div><h3>Excel-ээс импортолсон мэдээлэл</h3><p>{importedTotal.toLocaleString('mn-MN')} мөр · {importedTotal===0?'мэдээлэл алга':`${importedPage*100+1}–${Math.min((importedPage+1)*100,importedTotal)} мөр`} · 100 мөр/хуудас</p></div></div>
        <div className="toolbar" style={{margin:'10px 0',display:'flex',gap:10,alignItems:'center'}}>
-        <div className="search" style={{flex:1}}><Search size={15}/><input placeholder="Энэ хуудасны Excel мөрөөс хайх..." value={importedSearch} onChange={e => setImportedSearch(e.target.value)}/></div>
-        <span style={{fontSize:12,color:'#64748b'}}>Хуудас {importedPage+1} / {Math.max(1,Math.ceil(importedTotal/100))}</span>
+        <div className="search" style={{flex:1}}><Search size={15}/><input placeholder="Одоогийн хуудасны мөрөөс хайх..." value={importedSearch} onChange={e=>setImportedSearch(e.target.value)}/></div>
        </div>
        {importedError && <p className="error">{importedError}</p>}
-       {importedLoading ? <p>Excel мэдээлэл татаж байна...</p> : (
-        <>
-         <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',gap:12,padding:'10px 12px',margin:'8px 0',background:'#f8fafc',border:'1px solid #e2e8f0',borderRadius:10,position:'sticky',top:0,zIndex:6}}>
-          <span style={{fontSize:12,color:'#475569'}}>Нийт {importedTotal.toLocaleString('mn-MN')} мөр · Хуудас {importedPage+1} / {Math.max(1,Math.ceil(importedTotal/100))}</span>
-          <div style={{display:'flex',gap:8}}><button disabled={importedPage===0||importedLoading} onClick={()=>setImportedPage(p=>Math.max(0,p-1))}>← Өмнөх</button><button disabled={(importedPage+1)*100>=importedTotal||importedLoading} onClick={()=>setImportedPage(p=>p+1)}>Дараагийн хуудас →</button></div>
-         </div>
-         <div className="table-scroll" style={{width:'100%',overflowX:'auto',overflowY:'auto',maxHeight:'70vh'}}>
-          <table style={{minWidth:1200,width:'max-content',borderCollapse:'separate',borderSpacing:0,tableLayout:'auto'}}>
-           <thead><tr>
-            <th style={{position:'sticky',left:0,top:0,zIndex:5,minWidth:110,whiteSpace:'nowrap',background:'#f1f5f9',textAlign:'center'}}>ҮЙЛДЭЛ</th>
-            <th style={{position:'sticky',left:110,top:0,zIndex:5,minWidth:85,whiteSpace:'nowrap',background:'#f1f5f9'}}>ЭХ МӨР</th>
-            {excelKeys.map(k => <th key={k} style={{position:'sticky',top:0,zIndex:3,minWidth:125,maxWidth:260,whiteSpace:'nowrap',padding:'12px 14px',background:'#f1f5f9',textAlign:'left',fontSize:12,fontWeight:700,color:'#334155'}}>{k}</th>)}
-           </tr></thead>
-           <tbody>
-            {visibleRows.map(r => <tr key={r.id}>
-             <td style={{position:'sticky',left:0,zIndex:2,background:'#fff',minWidth:110}}><button onClick={() => openImportedEdit(r)}>Засах</button></td>
-             <td style={{position:'sticky',left:110,zIndex:2,background:'#fff',minWidth:85}}>{r.row_number}</td>
-             {excelKeys.map(k => <td key={k} style={{minWidth:125,maxWidth:260,whiteSpace:'nowrap',padding:'10px 14px'}}>{r.row_data?.[k] === null || r.row_data?.[k] === undefined ? '—' : String(r.row_data[k])}</td>)}
-            </tr>)}
-           </tbody>
-          </table>
-          {!importedRows.length && !importedLoading && <p className="empty">Энэ Excel хуудаст импортолсон мөр олдсонгүй.</p>}
-         </div>
-         <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',padding:'12px 2px',gap:12}}>
-          <span style={{fontSize:12,color:'#64748b'}}>Нийт {importedTotal.toLocaleString('mn-MN')} мөр</span>
-          <div style={{display:'flex',gap:8}}>
-           <button disabled={importedPage === 0 || importedLoading} onClick={() => setImportedPage(p => Math.max(0,p-1))}>Өмнөх</button>
-           <button disabled={(importedPage+1)*100 >= importedTotal || importedLoading} onClick={() => setImportedPage(p => p+1)}>Дараах</button>
-          </div>
-         </div>
-        </>
+       <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',gap:12,padding:'10px 12px',margin:'8px 0',background:'#f8fafc',border:'1px solid #e2e8f0',borderRadius:10}}>
+        <span style={{fontSize:13,fontWeight:600,color:'#334155'}}>Нийт {importedTotal.toLocaleString('mn-MN')} мөр · Хуудас {importedTotal===0?0:importedPage+1} / {Math.max(1,Math.ceil(importedTotal/100))}</span>
+        <div style={{display:'flex',gap:8}}>
+         <button disabled={importedPage===0||importedLoading} onClick={()=>setImportedPage(p=>Math.max(0,p-1))}>← Өмнөх</button>
+         <button disabled={(importedPage+1)*100>=importedTotal||importedLoading} onClick={()=>setImportedPage(p=>p+1)}>Дараагийн хуудас →</button>
+        </div>
+       </div>
+       {importedLoading ? <p className="empty">Excel мэдээлэл татаж байна...</p> : (
+        <div className="table-scroll" style={{width:'100%',overflowX:'auto',overflowY:'visible'}}>
+         <table style={{minWidth:1100,width:'max-content',borderCollapse:'separate',borderSpacing:0,tableLayout:'auto'}}>
+          <thead><tr>
+           <th style={{position:'sticky',left:0,top:0,zIndex:5,minWidth:105,whiteSpace:'nowrap',background:'#f1f5f9',textAlign:'center'}}>ҮЙЛДЭЛ</th>
+           <th style={{position:'sticky',left:105,top:0,zIndex:5,minWidth:70,whiteSpace:'nowrap',background:'#f1f5f9'}}>ЭХ МӨР</th>
+           {excelKeys.filter(k=>!/^__EMPTY(?:_\\d+)?$/i.test(k.trim())&&k.trim()!=='').map(k=><th key={k} style={{position:'sticky',top:0,zIndex:3,minWidth:120,maxWidth:250,whiteSpace:'nowrap',padding:'11px 12px',background:'#f1f5f9',textAlign:'left',fontSize:12,fontWeight:700,color:'#334155'}}>{k}</th>)}
+          </tr></thead>
+          <tbody>
+           {visibleRows.map(r=><tr key={r.id}>
+            <td style={{position:'sticky',left:0,zIndex:2,background:'#fff',minWidth:105}}><button onClick={()=>openImportedEdit(r)}>Засах</button></td>
+            <td style={{position:'sticky',left:105,zIndex:2,background:'#fff',minWidth:70}}>{r.row_number}</td>
+            {excelKeys.filter(k=>!/^__EMPTY(?:_\\d+)?$/i.test(k.trim())&&k.trim()!=='').map(k=><td key={k} style={{minWidth:120,maxWidth:250,whiteSpace:'nowrap',padding:'10px 12px'}}>{r.row_data?.[k]===null||r.row_data?.[k]===undefined||String(r.row_data[k]).trim()===''?'—':String(r.row_data[k])}</td>)}
+           </tr>)}
+          </tbody>
+         </table>
+         {!visibleRows.length && <p className="empty">{importedRows.length?'Хайлтад тохирох мөр олдсонгүй.':'Энэ Excel хуудсанд импортолсон мөр алга.'}</p>}
+        </div>
        )}
+       <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',gap:12,padding:'10px 12px',margin:'8px 0',background:'#f8fafc',border:'1px solid #e2e8f0',borderRadius:10}}>
+        <span style={{fontSize:13,color:'#475569'}}>Харагдаж буй {visibleRows.length} мөр</span>
+        <div style={{display:'flex',gap:8}}>
+         <button disabled={importedPage===0||importedLoading} onClick={()=>setImportedPage(p=>Math.max(0,p-1))}>← Өмнөх</button>
+         <button disabled={(importedPage+1)*100>=importedTotal||importedLoading} onClick={()=>setImportedPage(p=>p+1)}>Дараагийн хуудас →</button>
+        </div>
+       </div>
       </div>
      </section>
     );
