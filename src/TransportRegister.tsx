@@ -5,12 +5,13 @@ type Vehicle={id:string;plate:string;trailer:string;owner:string}
 type Leg={id:string;kind:'mine'|'khad'|'port';vehicleId:string;driverIds:string[];date:string;ticket:string;gross:number;tare:number;net:number;status:'pending'|'done'}
 type Trip={id:string;createdAt:string;mode:'direct'|'transship';mineTicket:string;coalType:string;contract:string;mineLeg:Leg;khadMode:'transload'|'warehouse'|'';khadIn?:Leg;khadOut?:Leg;portLeg?:Leg;status:string}
 type DB={drivers:Driver[];vehicles:Vehicle[];trips:Trip[]}
+type Props={drivers?:{name:string;phone:string}[];vehicles?:{plate:string;model?:string}[]}
 const key='ikhgoviin-transport-register-v1'
 const blank:DB={drivers:[],vehicles:[],trips:[]}
 const uid=()=>String(Date.now())+'-'+Math.random().toString(36).slice(2,7)
 const fmt=(n:number)=>new Intl.NumberFormat('mn-MN',{maximumFractionDigits:2}).format(n)
 const today=()=>new Date().toISOString().slice(0,16)
-export default function TransportRegister(){
+export default function TransportRegister({drivers:sourceDrivers=[],vehicles:sourceVehicles=[]}:Props){
  const [db,setDb]=useState<DB>(()=>{try{return {...blank,...JSON.parse(localStorage.getItem(key)||'{}')}}catch{return blank}})
  const [tab,setTab]=useState<'trips'|'drivers'|'vehicles'|'warehouse'>('trips')
  const [search,setSearch]=useState('')
@@ -20,6 +21,7 @@ export default function TransportRegister(){
  const [draft,setDraft]=useState({mode:'direct' as 'direct'|'transship',coalType:'Нүүрс',contract:'',mineTicket:'',mineVehicle:'',mineDrivers:[] as string[],mineDate:today(),mineNet:'',khadMode:'transload' as 'transload'|'warehouse',khadVehicle:'',khadDrivers:[] as string[],khadDate:today(),portVehicle:'',portDrivers:[] as string[],portDate:today(),khadTicket:'',khadGross:'',khadTare:'',khadNet:'',portTicket:'',portGross:'',portTare:'',portNet:''})
  const [driverDraft,setDriverDraft]=useState({name:'',phone:''})
  const [vehicleDraft,setVehicleDraft]=useState({plate:'',trailer:'Давхар',owner:''})
+ useEffect(()=>{if((sourceDrivers.length||sourceVehicles.length)&&(!db.drivers.length||!db.vehicles.length)){setDb(current=>({...current,drivers:current.drivers.length?current.drivers:sourceDrivers.map((d,i)=>({id:'main-driver-'+i,name:d.name,phone:d.phone})),vehicles:current.vehicles.length?current.vehicles:sourceVehicles.map((v,i)=>({id:'main-vehicle-'+i,plate:v.plate,trailer:'Бүртгэлтэй',owner:v.model||''}))}))}},[sourceDrivers,sourceVehicles]);
  useEffect(()=>{localStorage.setItem(key,JSON.stringify(db))},[db])
  const note=(s:string)=>{setToast(s);window.setTimeout(()=>setToast(''),2400)}
  const vehicle=(id:string)=>db.vehicles.find(x=>x.id===id)
