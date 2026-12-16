@@ -5,18 +5,14 @@ type ImportedRow={id:string;sheet_name:string;row_number:number;row_data:Record<
 const PAGE_SIZE=50
 const cell=(v:unknown)=>v===null||v===undefined?'—':typeof v==='object'?JSON.stringify(v):String(v)
 export default function ImportedData({initialSheet}:{initialSheet:string}){
- const [sheets,setSheets]=useState<string[]>([]),[sheet,setSheet]=useState(''),[rows,setRows]=useState<ImportedRow[]>([]),[total,setTotal]=useState(0),[page,setPage]=useState(0),[query,setQuery]=useState(''),[busy,setBusy]=useState(false),[error,setError]=useState('')
+ const [sheet,setSheet]=useState(''),[rows,setRows]=useState<ImportedRow[]>([]),[total,setTotal]=useState(0),[page,setPage]=useState(0),[query,setQuery]=useState(''),[busy,setBusy]=useState(false),[error,setError]=useState('')
  useEffect(()=>{if(initialSheet&&initialSheet!==sheet){setSheet(initialSheet);setPage(0);setQuery('')}},[initialSheet])
  const load=async()=>{
   setBusy(true);setError('')
   try{
    const {data:{session}}=await supabase.auth.getSession()
    if(!session)throw new Error('Supabase-д нэвтэрсэн байх шаардлагатай. Үүлэн хадгалалтын цонхоор нэвтэрнэ үү.')
-   const {data:sh,error:shErr}=await supabase.from('transport_excel_imports').select('sheet_name').order('sheet_name')
-   if(shErr)throw shErr
-   const names=[...new Set((sh||[]).map(x=>x.sheet_name))]
-   setSheets(names)
-   const selected=sheet&&names.includes(sheet)?sheet:(names[0]||'')
+   const selected=sheet||initialSheet
    setSheet(selected)
    if(!selected){setRows([]);setTotal(0);return}
    const from=page*PAGE_SIZE
