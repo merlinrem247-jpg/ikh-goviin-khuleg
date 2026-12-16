@@ -132,10 +132,12 @@ export default function TransportRegister({drivers:sourceDrivers=[],vehicles:sou
     };
     const salaryOrder=['__EMPTY','Ачсан огноо','Буулгасан огноо','Улсын дугаар','Ачсан тн','Буулгасан тн','__EMPTY_1','Бодогдсон нийт юань','Жолоочийн нэрс','Данс','Утас','Буудал','Бодогдсон юань','Ханш','Пүүний төлбөр','Ачилтын мөнгө','__EMPTY_2','Бодогдсон цалин ','Урьдчилгаа ',' Олгосон мөнгө ','__EMPTY_3'];
     const allExcelKeys=[...new Set(importedRows.flatMap(r=>Object.keys(r.row_data||{})))].filter(k=>importedRows.some(r=>{const v=r.row_data?.[k];return v!==null&&v!==undefined&&String(v).trim()!=='';}));
-    const excelKeys=sheet==='Цалин'?salaryOrder.filter(k=>allExcelKeys.includes(k)):allExcelKeys.filter(k=>!/^__EMPTY(?:_\\d+)?$/i.test(k.trim())&&k.trim()!=='');
-    const displayHeader=(k:string)=>sheet==='Цалин'?(salaryColumnMap[k]||k):(k==='__EMPTY_1'?'Түлшний хэмжээ':k);
+    const roadSTColumns=[['__EMPTY','Сар'],['__EMPTY_1','Пост'],['__EMPTY_2','Огноо'],['__EMPTY_3','Тээврийн төрөл'],['__EMPTY_4','Чиглэл'],['__EMPTY_5','ТХ дугаар'],['__EMPTY_6','Цэвэр жин (тн)'],['__EMPTY_7','Компани нэр'],['__EMPTY_8','Уурхай'],['__EMPTY_9','Төлбөрийн дүн 1'],['__EMPTY_10','Төлбөрийн дүн 2'],['__EMPTY_11','Нийт төлбөр']] as const;
+    const excelKeys=sheet==='Цалин'?salaryOrder.filter(k=>allExcelKeys.includes(k)):sheet==='Зам Сүүнгийн туяа'?roadSTColumns.map(([k])=>k).filter(k=>allExcelKeys.includes(k)):allExcelKeys.filter(k=>!/^__EMPTY(?:_\\d+)?$/i.test(k.trim())&&k.trim()!=='');
+    const displayHeader=(k:string)=>sheet==='Цалин'?(salaryColumnMap[k]||k):sheet==='Зам Сүүнгийн туяа'?(roadSTColumns.find(([key])=>key===k)?.[1]||k):(k==='__EMPTY_1'?'Түлшний хэмжээ':k);
     const displayCell=(row:ImportedExcelRow,k:string)=>{const v=row.row_data?.[k];return v===null||v===undefined||String(v).trim()===''?'—':String(v).trim();};
-    const visibleRows = importedRows.filter(r => !importedSearch.trim() || Object.values(r.row_data || {}).some(v => String(v ?? '').toLocaleLowerCase().includes(importedSearch.trim().toLocaleLowerCase())));
+    const isHeaderRow=(r:ImportedExcelRow)=>sheet==='Зам Сүүнгийн туяа'&&(['ПОСТ','САР'].includes(String(r.row_data?.__EMPTY||'').trim())||String(r.row_data?.__EMPTY_1||'').trim()==='ПОСТ');
+    const visibleRows = importedRows.filter(r => !isHeaderRow(r) && (!importedSearch.trim() || Object.values(r.row_data || {}).some(v => String(v ?? '').toLocaleLowerCase().includes(importedSearch.trim().toLocaleLowerCase()))));
     return (
      <section className="panel">
       <div className="head">
@@ -168,13 +170,13 @@ export default function TransportRegister({drivers:sourceDrivers=[],vehicles:sou
           <thead><tr>
            <th style={{position:'sticky',left:0,top:0,zIndex:5,minWidth:105,whiteSpace:'nowrap',background:'#f1f5f9',textAlign:'center'}}>ҮЙЛДЭЛ</th>
            <th style={{position:'sticky',left:105,top:0,zIndex:5,minWidth:70,whiteSpace:'nowrap',background:'#f1f5f9'}}>ЭХ МӨР</th>
-           {excelKeys.filter(k=>!/^__EMPTY(?:_\\d+)?$/i.test(k.trim())&&k.trim()!=='').map(k=><th key={k} style={{position:'sticky',top:0,zIndex:3,minWidth:120,maxWidth:250,whiteSpace:'nowrap',padding:'11px 12px',background:'#f1f5f9',textAlign:'left',fontSize:12,fontWeight:700,color:'#334155'}}>{displayHeader(k)}</th>)}
+           {excelKeys.map(k=><th key={k} style={{position:'sticky',top:0,zIndex:3,minWidth:120,maxWidth:250,whiteSpace:'nowrap',padding:'11px 12px',background:'#f1f5f9',textAlign:'left',fontSize:12,fontWeight:700,color:'#334155'}}>{displayHeader(k)}</th>)}
           </tr></thead>
           <tbody>
            {visibleRows.map(r=><tr key={r.id}>
             <td style={{position:'sticky',left:0,zIndex:2,background:'#fff',minWidth:105}}><button onClick={()=>openImportedEdit(r)}>Засах</button></td>
             <td style={{position:'sticky',left:105,zIndex:2,background:'#fff',minWidth:70}}>{r.row_number}</td>
-            {excelKeys.filter(k=>!/^__EMPTY(?:_\\d+)?$/i.test(k.trim())&&k.trim()!=='').map(k=><td key={k} style={{minWidth:120,maxWidth:250,whiteSpace:'nowrap',padding:'10px 12px'}}>{displayCell(r,k)}</td>)}
+            {excelKeys.map(k=><td key={k} style={{minWidth:120,maxWidth:250,whiteSpace:'nowrap',padding:'10px 12px'}}>{displayCell(r,k)}</td>)}
            </tr>)}
           </tbody>
          </table>
