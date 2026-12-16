@@ -30,3 +30,10 @@
 .tr-wizard-actions button{min-width:100px;padding:9px 12px}
 .tr-wizard-actions button.primary{background:var(--orange);color:white;border:0}
 @media(max-width:650px){.tr-wizard{padding:16px}.tr-wizard-steps button{gap:5px}.tr-wizard-steps button span{font-size:9px}.tr-wizard .tr-form-grid{grid-template-columns:1fr}}
+
+
+.tr-excel-tabs{display:flex;gap:6px;overflow-x:auto;white-space:nowrap;padding-bottom:8px;scrollbar-width:thin}
+.tr-excel-tabs button{flex:0 0 auto;padding:9px 13px;border:1px solid var(--line,#e7eaf0);border-radius:8px;background:var(--panel,#fff);font-size:11px}
+.tr-excel-tabs button.active{background:#17294b;color:#fff;border-color:#17294b}
+.tr-excel-tabs+.panel{min-width:0}
+@media(max-width:650px){.tr-excel-tabs button{padding:8px 10px;font-size:10px}}
