@@ -1,10 +1,12 @@
 import {useEffect,useMemo,useState} from 'react'
-import {Plus,Search,Truck,Users,Package,ArrowRight,CheckCircle2,Warehouse,Download} from 'lucide-react'\nimport { supabase } from './lib/supabase'
+import {Plus,Search,Truck,Users,Package,ArrowRight,CheckCircle2,Warehouse,Download} from 'lucide-react'
+import { supabase } from './lib/supabase'
 type Driver={id:string;name:string;phone:string}
 type Vehicle={id:string;plate:string;trailer:string;owner:string}
 type Leg={id:string;kind:'mine'|'khad'|'port';vehicleId:string;driverIds:string[];date:string;ticket:string;gross:number;tare:number;net:number;status:'pending'|'done'}
 type Trip={id:string;createdAt:string;mode:'direct'|'transship';mineTicket:string;coalType:string;contract:string;mineLeg:Leg;khadMode:'transload'|'warehouse'|'';khadIn?:Leg;khadOut?:Leg;portLeg?:Leg;status:string;accountingType?:string;owner?:string;carrier?:string;route?:string;trailerType?:string;loadingScale?:string;loadingRate?:number;unloadDate?:string;unloadNet?:number;unloadTicket?:string;shortage?:number;paperwork?:number;loadUnloadFee?:number;exchangeRate?:number;extraCosts?:number}
-type ImportedExcelRow={id:string;row_number:number;row_data:Record<string,unknown>}\ntype ExcelRecord={id:string;sheet:string;date:string;tripNo:string;vehicle:string;driver:string;ticket:string;weight:string;amount:string;note:string;values?:Record<string,string>;computed?:Record<string,string>}
+type ImportedExcelRow={id:string;row_number:number;row_data:Record<string,unknown>}
+type ExcelRecord={id:string;sheet:string;date:string;tripNo:string;vehicle:string;driver:string;ticket:string;weight:string;amount:string;note:string;values?:Record<string,string>;computed?:Record<string,string>}
 type DB={drivers:Driver[];vehicles:Vehicle[];trips:Trip[];records?:ExcelRecord[]}
 
 type Field={key:string;label:string;kind?:'text'|'number'|'date'}
@@ -43,7 +45,11 @@ const today=()=>new Date().toISOString().slice(0,16)
 export default function TransportRegister({drivers:sourceDrivers=[],vehicles:sourceVehicles=[],section='transport'}:Props){
  const [db,setDb]=useState<DB>(()=>{try{return {...blank,...JSON.parse(localStorage.getItem(key)||'{}')}}catch{return blank}})
  const [tab,setTab]=useState<string>(section==='fleet'?'fuelIG':section==='settlement'?'salary':section==='dashboard'?'total':'trips')
- const [recordSheet,setRecordSheet]=useState('НИЙТ')\n const [importedRows,setImportedRows]=useState<ImportedExcelRow[]>([])\n const [importedTotal,setImportedTotal]=useState(0)\n const [importedLoading,setImportedLoading]=useState(false)\n const [importedError,setImportedError]=useState('')
+ const [recordSheet,setRecordSheet]=useState('НИЙТ')
+ const [importedRows,setImportedRows]=useState<ImportedExcelRow[]>([])
+ const [importedTotal,setImportedTotal]=useState(0)
+ const [importedLoading,setImportedLoading]=useState(false)
+ const [importedError,setImportedError]=useState('')
  const [recordOpen,setRecordOpen]=useState(false)
  const [recordDraft,setRecordDraft]=useState<Record<string,string>>({})
  const [search,setSearch]=useState('')
@@ -78,7 +84,8 @@ export default function TransportRegister({drivers:sourceDrivers=[],vehicles:sou
   setEditing(null);setDraft(d=>({...d,khadTicket:'',khadGross:'',khadTare:'',khadNet:'',portTicket:'',portGross:'',portTare:'',portNet:''}));note(isPort?'Боомтын шат бүртгэгдлээ.':'Цагаан хадны шат бүртгэгдлээ.')
  }
  const completeTrip=(trip:Trip)=>{if(!trip.portLeg||trip.portLeg.net<=0)return note('Боомтын бодит жинг эхлээд бүртгэнэ үү.');updateTrip(trip.id,{status:'Дууссан'})}
- const exportCsv=()=>{const rows=[['Тээврийн дугаар','Төрөл','Гэрээ','Нүүрсний төрөл','Уурхайн машин','Уурхайн жолооч','Ачилтын тн','Цагаан хадны горим','Төлөв'],...trips.map(t=>[t.id,t.mode==='direct'?'Шууд':'Дамжуулан',t.contract,t.coalType,vehicle(t.mineLeg.vehicleId)?.plate,driverNames(t.mineLeg.driverIds),t.mineLeg.net,t.khadMode,t.status])];const a=document.createElement('a'),url=URL.createObjectURL(new Blob(['\ufeff'+rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\n')],{type:'text/csv;charset=utf-8'}));a.href=url;a.download='teevriin-burtgel.csv';a.click();URL.revokeObjectURL(url)}
+ const exportCsv=()=>{const rows=[['Тээврийн дугаар','Төрөл','Гэрээ','Нүүрсний төрөл','Уурхайн машин','Уурхайн жолооч','Ачилтын тн','Цагаан хадны горим','Төлөв'],...trips.map(t=>[t.id,t.mode==='direct'?'Шууд':'Дамжуулан',t.contract,t.coalType,vehicle(t.mineLeg.vehicleId)?.plate,driverNames(t.mineLeg.driverIds),t.mineLeg.net,t.khadMode,t.status])];const csv=rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join(String.fromCharCode(10));const a=document.createElement('a'),url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.href=url;a.download='teevriin-burtgel.csv';a.click();URL.revokeObjectURL(url)}
+')],{type:'text/csv;charset=utf-8'}));a.href=url;a.download='teevriin-burtgel.csv';a.click();URL.revokeObjectURL(url)}
  const DriverSelect=({value,onChange}:{value:string[];onChange:(v:string[])=>void})=><select multiple value={value} onChange={e=>onChange(Array.from(e.target.selectedOptions).map(o=>o.value))}>{db.drivers.map(d=><option key={d.id} value={d.id}>{d.name}</option>)}</select>
  const VehicleSelect=({value,onChange}:{value:string;onChange:(v:string)=>void})=><select value={value} onChange={e=>onChange(e.target.value)}><option value="">Машин сонгох</option>{db.vehicles.map(v=><option key={v.id} value={v.id}>{v.plate} · {v.trailer}</option>)}</select>
  const legInfo=(leg?:Leg)=><>{leg? <><b>{vehicle(leg.vehicleId)?.plate||'Машин сонгоогүй'}</b><small>{driverNames(leg.driverIds)} · {leg.date.replace('T',' ')}</small>{leg.ticket&&<small>Тасалбар: {leg.ticket}</small>}{leg.net>0&&<small>Цэвэр жин: {fmt(leg.net)} тн</small>}</>:'Одоогоор бүртгээгүй'}</>
