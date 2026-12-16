@@ -106,9 +106,12 @@ export default function TransportRegister({drivers:sourceDrivers=[],vehicles:sou
     if (!sheet) return null;
     const def = sheets[sheet];
     const rows = (db.records || []).filter(x => x.sheet === sheet);
-    const excelKeys = [...new Set(importedRows.flatMap(r => Object.keys(r.row_data || {})))].filter(k => importedRows.some(r => { const v = r.row_data?.[k]; return v !== null && v !== undefined && String(v).trim() !== ''; }));
-    const salaryLabels:Record<string,string>={'__EMPTY':'Тээврийн төрөл','Ачсан огноо':'Ачсан огноо','Буулгасан огноо':'Улсын дугаар','Улсын дугаар':'Ачсан тн','Ачсан тн':'Буулгасан тн','__EMPTY_1':'Бодогдсон нийт юань','Бодогдсон нийт юань':'Жолоочийн нэр','Жолоочийн нэрс':'Дансны дугаар','Утас':'Утас','Буудал':'Бодогдсон юань','Бодогдсон юань':'Ханш','Пүүний төлбөр':'Пүүний төлбөр','Ачилтын мөнгө':'Ачилтын мөнгө','__EMPTY_2':'Бодогдсон цалин','Урьдчилгаа ':'Урьдчилгаа','Олгосон мөнгө ':'Олгосон огноо'};
-    const displayHeader=(k:string)=>sheet==='Цалин'?(salaryLabels[k]||k):k;
+    const salaryColumnMap:Record<string,string>={'__EMPTY':'Тээврийн төрөл','Ачсан огноо':'Ачсан огноо','Буулгасан огноо':'Улсын дугаар','Улсын дугаар':'Ачсан тн','Ачсан тн':'Буулгасан тн','Буулгасан тн':'Ханш / нэгж','__EMPTY_1':'Бодогдсон нийт юань','Бодогсон нийт юань':'Жолоочийн нэр','Жолоочийн нэрс':'Дансны дугаар','Данс':'Утас','Утас':'Утас','Буудал':'Бодогдсон юань','Бодогдсон юань':'Ханш','Ханш':'Нэмэлт ханш','Пүүний төлбөр':'Пүүний төлбөр','Ачилтын мөнгө':'Ачилтын мөнгө','__EMPTY_2':'Бодогдсон цалин','Урьдчилгаа ':'Урьдчилгаа',' Олгосон мөнгө ':'Олгосон огноо'};
+    const salaryOrder=['__EMPTY','Ачсан огноо','Буулгасан огноо','Улсын дугаар','Ачсан тн','Буулгасан тн','__EMPTY_1','Бодогсон нийт юань','Жолоочийн нэрс','Данс','Утас','Буудал','Бодогдсон юань','Ханш','Пүүний төлбөр','Ачилтын мөнгө','__EMPTY_2','Урьдчилгаа ',' Олгосон мөнгө '];
+    const allExcelKeys=[...new Set(importedRows.flatMap(r=>Object.keys(r.row_data||{})))].filter(k=>importedRows.some(r=>{const v=r.row_data?.[k];return v!==null&&v!==undefined&&String(v).trim()!=='';}));
+    const excelKeys=sheet==='Цалин'?salaryOrder.filter(k=>allExcelKeys.includes(k)):allExcelKeys.filter(k=>!/^__EMPTY(?:_\\d+)?$/i.test(k.trim())&&k.trim()!=='');
+    const displayHeader=(k:string)=>sheet==='Цалин'?(salaryColumnMap[k]||k):k;
+    const displayCell=(row:ImportedExcelRow,k:string)=>{const v=row.row_data?.[k];return v===null||v===undefined||String(v).trim()===''?'—':String(v).trim();};
     const visibleRows = importedRows.filter(r => !importedSearch.trim() || Object.values(r.row_data || {}).some(v => String(v ?? '').toLocaleLowerCase().includes(importedSearch.trim().toLocaleLowerCase())));
     return (
      <section className="panel">
@@ -148,7 +151,7 @@ export default function TransportRegister({drivers:sourceDrivers=[],vehicles:sou
            {visibleRows.map(r=><tr key={r.id}>
             <td style={{position:'sticky',left:0,zIndex:2,background:'#fff',minWidth:105}}><button onClick={()=>openImportedEdit(r)}>Засах</button></td>
             <td style={{position:'sticky',left:105,zIndex:2,background:'#fff',minWidth:70}}>{r.row_number}</td>
-            {excelKeys.filter(k=>!/^__EMPTY(?:_\\d+)?$/i.test(k.trim())&&k.trim()!=='').map(k=><td key={k} style={{minWidth:120,maxWidth:250,whiteSpace:'nowrap',padding:'10px 12px'}}>{r.row_data?.[k]===null||r.row_data?.[k]===undefined||String(r.row_data[k]).trim()===''?'—':String(r.row_data[k])}</td>)}
+            {excelKeys.filter(k=>!/^__EMPTY(?:_\\d+)?$/i.test(k.trim())&&k.trim()!=='').map(k=><td key={k} style={{minWidth:120,maxWidth:250,whiteSpace:'nowrap',padding:'10px 12px'}}>{displayCell(r,k)}</td>)}
            </tr>)}
           </tbody>
          </table>
