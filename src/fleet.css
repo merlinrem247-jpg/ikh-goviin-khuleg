@@ -238,3 +238,261 @@ body{background:#edf1f8}
 .technical-table .mono{font-family:'Manrope',monospace;font-size:10px;letter-spacing:.01em}
 .technical-register .head>label.primary{display:inline-flex;align-items:center;gap:7px;cursor:pointer}
 @media(max-width:760px){.technical-toolbar{align-items:stretch}.technical-toolbar .search{min-width:100%}.technical-table td{padding:9px}}
+
+
+/* ==========================================================================
+   Brand refresh v3: логоны өнгө (хар-цэнхэр + говийн шар-улбар)
+   Энэ блок файлын хамгийн төгсгөлд байх ёстой. Дээрх бүх хуучин загварыг дарна.
+   Өнгө солихдоо зөвхөн доорх :root-ийн утгыг өөрчилнө.
+   ========================================================================== */
+:root{
+  --ink:#0b1426;        /* гол хар цэнхэр */
+  --ink-2:#14203a;      /* хажуугийн цэс, хоёрдогч гадаргуу */
+  --amber:#d9871a;      /* логоны говийн шар-улбар: үндсэн үйлдэл */
+  --amber-deep:#b86d0c; /* hover, текст дээрх тодотгол */
+  --amber-soft:#fdf1de;
+  --sand:#f4f1ea;       /* ажлын талбайн суурь */
+  --paper:#ffffff;
+  --line:#e4dfd3;
+  --muted:#6b7385;
+  --text:#18223a;
+  --ok:#1f7a4d;--ok-bg:#e6f4ec;
+  --wait:#9a5b00;--wait-bg:#fdf0d8;
+  --info:#0b6b8a;--info-bg:#e3f2f8;
+  --danger:#b3261e;
+  --navy:var(--ink);--orange:var(--amber);
+  background:var(--sand);color:var(--text);
+  font-family:'Noto Sans','Manrope',system-ui,sans-serif;
+}
+body{background:var(--sand);color:var(--text);font-size:14px;line-height:1.5}
+.content{max-width:1560px;padding:32px}
+
+/* Хажуугийн цэс */
+.sidebar{background:var(--ink);background-image:none;box-shadow:none;width:260px}
+.main{margin-left:260px}
+.brand{padding:6px 8px 26px;gap:12px}
+.brand b{font-size:13px;line-height:1.3;color:#fff}
+.brand small{font:500 10px 'Noto Sans',system-ui,sans-serif;letter-spacing:.06em;color:#8b97b1}
+.sidebar-brand-logo{width:46px;height:46px;border-radius:50%;background:#fff;padding:2px;object-fit:cover;box-shadow:0 0 0 2px var(--amber)}
+.sidebar nav{gap:3px}
+.sidebar nav button{font-size:13.5px;min-height:44px;padding:0 14px;border-radius:9px;color:#b4bfd4;font-weight:500}
+.sidebar nav button svg{flex:0 0 auto;opacity:.85}
+.sidebar nav button:hover{background:rgba(255,255,255,.06);color:#fff;box-shadow:none}
+.sidebar nav button.active{background:var(--ink-2);color:#fff;box-shadow:inset 3px 0 var(--amber);font-weight:600}
+.sidebar nav button.active svg{color:var(--amber);opacity:1}
+.side-bottom{border-top:1px solid rgba(255,255,255,.09);font-size:12px;color:#9aa6bf}
+.side-bottom button{font-size:13px;min-height:40px;display:flex;align-items:center;gap:8px;color:#d3dbea}
+.side-bottom button:hover{color:#fff}
+
+/* Дээд мөр, гарчиг */
+.topbar{background:var(--paper);height:62px;border-bottom:1px solid var(--line);box-shadow:none;font-size:14px;padding:0 32px}
+.topbar b{font-weight:700}
+.topbar span{font-size:13px;color:var(--muted)}
+.page-title{margin-bottom:22px;align-items:flex-end}
+.page-title small{font:600 11px 'Noto Sans',system-ui,sans-serif;letter-spacing:.04em;color:var(--amber-deep)}
+.page-title h1{font:800 30px/1.15 'Manrope','Noto Sans',sans-serif;letter-spacing:-.03em;color:var(--ink);margin:6px 0 6px}
+.page-title p,.head p,.panel p{font-size:13px;line-height:1.6;color:var(--muted)}
+
+/* Самбар, картууд */
+.panel,.kpi{background:var(--paper);border:1px solid var(--line);border-radius:12px;box-shadow:0 1px 2px rgba(11,20,38,.04);padding:22px}
+.panel h2{font:700 17px/1.3 'Manrope','Noto Sans',sans-serif;color:var(--ink);letter-spacing:-.015em}
+.head{margin-bottom:18px}
+.kpis{gap:14px;margin-bottom:16px}
+.kpi{padding:20px 22px}
+.kpi small{font-size:13px;color:var(--muted);font-weight:500}
+.kpi span{font-size:12.5px;color:var(--muted)}
+.kpi b{font:800 30px/1.1 'Manrope','Noto Sans',sans-serif;letter-spacing:-.035em;margin:10px 0 6px;color:var(--ink);font-variant-numeric:tabular-nums}
+/* Хамгийн чухал үзүүлэлт (нийт нүүрс) нь л харанхуй, тодорхой харагдана */
+.kpis>.kpi:first-child{background:var(--ink);border-color:var(--ink);position:relative;overflow:hidden}
+.kpis>.kpi:first-child small,.kpis>.kpi:first-child span{color:#a9b4cb}
+.kpis>.kpi:first-child b{color:#fff}
+.kpis>.kpi:first-child:before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--amber)}
+.progress-row{font-size:13px;margin:18px 0}
+.progress-row b{font:700 13px 'Manrope','Noto Sans',sans-serif;font-variant-numeric:tabular-nums}
+.progress-row i{height:8px;background:#efeadf;border-radius:8px}
+.progress-row em{background:var(--amber);border-radius:8px}
+.quick{font-size:14px;min-height:50px;padding:0 6px;color:var(--text);border-top:1px solid var(--line);border-radius:0}
+.quick:hover{background:var(--amber-soft)}
+.quick svg{color:var(--amber-deep);width:19px}
+
+/* Товчлуурууд */
+button{font-family:inherit}
+.primary{background:var(--amber);background-image:none;color:#1a1204;border-radius:9px;min-height:44px;padding:0 18px;font-size:14px;font-weight:700;box-shadow:none;border:0}
+.primary:hover{background:var(--amber-deep);color:#fff;filter:none;transform:none}
+.primary:active{transform:translateY(1px)}
+.primary:disabled{opacity:.55;cursor:not-allowed}
+.actions button,.toolbar button,.head>button:not(.primary),.modal-actions button,.tr-actions button,.tr-wizard-actions button{min-height:38px;padding:0 14px;font-size:13px;font-weight:600;color:var(--text);background:var(--paper);border:1px solid #d6d0c2;border-radius:8px}
+.actions button:hover,.toolbar button:hover,.head>button:not(.primary):hover,.modal-actions button:hover,.tr-actions button:hover{background:var(--amber-soft);border-color:var(--amber)}
+.tr-actions button.primary,.tr-wizard-actions button.primary,.modal-actions .primary{background:var(--amber);color:#1a1204;border:0}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid rgba(217,135,26,.4);outline-offset:2px}
+
+/* Хүснэгт */
+.table-scroll{border:1px solid var(--line);border-radius:10px;background:var(--paper)}
+table{min-width:900px}
+th{position:sticky;top:0;z-index:1;background:#f1ede2;color:#4a5368;font:700 12px 'Noto Sans',system-ui,sans-serif;letter-spacing:.02em;padding:13px 14px;border-bottom:1px solid var(--line)}
+td{font-size:13.5px;padding:14px;color:var(--text);border-bottom:1px solid #efeadf}
+td small{font-size:12px;color:var(--muted);margin-top:4px}
+tbody tr:hover td{background:#fbf8f1}
+.mono{font:600 13px 'JetBrains Mono',monospace;font-variant-numeric:tabular-nums}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:20px;font-size:12px;font-weight:600;background:var(--wait-bg);color:var(--wait)}
+.pill:before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.pill.ok{background:var(--ok-bg);color:var(--ok)}
+.pill.info{background:var(--info-bg);color:var(--info)}
+.empty{font-size:14px;padding:32px;color:var(--muted)}
+
+/* Хайлт, шүүлтүүр, форм */
+.toolbar{gap:10px;margin:16px 0;flex-wrap:wrap}
+.toolbar select,.toolbar input,.search,.excel-search{min-height:44px;height:auto!important;font-size:14px!important;border:1px solid #d6d0c2!important;border-radius:9px!important;background:var(--paper)!important;box-shadow:none!important}
+.search input,.excel-search input{font-size:14px!important;color:var(--text)!important}
+.search:focus-within,.excel-search:focus-within{border-color:var(--amber)!important;box-shadow:0 0 0 3px rgba(217,135,26,.2)!important}
+.excel-search>svg{color:var(--amber-deep)}
+.date-filter{font-size:12px!important;margin:0!important;color:var(--muted)}
+.panel label,.modal label,.tr-form-grid label,.trip-form-grid label{font-size:13px;font-weight:600;color:#3a4459}
+.panel label input,.modal input,.modal select,.tr-form-grid input,.tr-form-grid select,.trip-form-grid input,.trip-form-grid select{min-height:44px;font-size:14px;border:1px solid #d6d0c2;border-radius:9px;padding:0 12px;background:#fff;color:var(--text)}
+.panel label input:focus,.modal input:focus,.modal select:focus,.tr-form-grid input:focus,.tr-form-grid select:focus,.trip-form-grid input:focus,.trip-form-grid select:focus{border-color:var(--amber);outline:0;box-shadow:0 0 0 3px rgba(217,135,26,.2)}
+.tr-form-grid select[multiple]{padding:6px 12px}
+.tr-form-grid label small{font-size:12px;font-weight:400}
+.overlay{background:rgba(11,20,38,.62);backdrop-filter:blur(2px)}
+.modal{border-radius:14px;padding:26px;width:min(560px,100%);box-shadow:0 24px 70px rgba(11,20,38,.35)}
+.modal .head h2,.tr-wizard>.head h2{font-size:20px}
+.modal-actions{margin-top:22px;padding-top:16px;border-top:1px solid var(--line)}
+.trip-form-grid{gap:4px 16px}
+.toast{background:var(--ink);font-size:14px;padding:14px 18px;border-radius:10px;border-left:4px solid var(--amber);box-shadow:0 12px 34px rgba(11,20,38,.3)}
+
+/* Тээврийн бүртгэл (tr-*) */
+.tr-kpis{gap:14px}
+.tr-kpis>div{padding:18px;border-radius:12px;border-color:var(--line);box-shadow:0 1px 2px rgba(11,20,38,.04)}
+.tr-kpis svg{color:var(--amber-deep);width:22px}
+.tr-kpis b{font:800 22px 'Manrope','Noto Sans',sans-serif;font-variant-numeric:tabular-nums;color:var(--ink)}
+.tr-kpis small{font-size:13px}
+.tr-tabs,.tr-excel-tabs{gap:8px}
+.tr-tabs button,.tr-excel-tabs button{min-height:42px;padding:0 16px;font-size:13.5px;font-weight:600;border:1px solid #d6d0c2;border-radius:9px;background:#fff;color:#3a4459}
+.tr-tabs button:hover,.tr-excel-tabs button:hover{border-color:var(--amber);background:var(--amber-soft)}
+.tr-tabs button.active,.tr-excel-tabs button.active{background:var(--ink);color:#fff;border-color:var(--ink);box-shadow:inset 0 -3px var(--amber)}
+.tr-card{border-color:var(--line);border-radius:12px;padding:18px;background:#fff}
+.tr-card-head>b,.tr-card-head>div>b{font:700 14px 'JetBrains Mono',monospace}
+.tr-card-head small{font-size:12.5px}
+.tr-stage{background:#faf7f0;border-color:var(--line);border-radius:10px;padding:14px}
+.tr-stage b{font-size:13px}
+.tr-stage small{font-size:12px}
+.tr-stage.done{background:var(--ok-bg);border-color:#bfe0cd}
+.tr-stage.done>svg{color:var(--ok)}
+.tr-warehouse-summary{background:var(--amber-soft);border-radius:10px}
+.tr-warehouse-summary b{color:var(--amber-deep);font-size:24px}
+.tr-warehouse-summary span{font-size:13px}
+.technical-table th,.technical-table td,.excel-import-table thead th,.excel-import-table tbody td{font-size:13px}
+.excel-import-table thead th,.technical-table th{background:#f1ede2!important;color:#4a5368!important}
+.excel-import-table tbody tr:nth-child(even) td,.technical-table tbody tr:nth-child(even) td{background:#fcfaf5}
+.excel-import-table tbody tr:hover td,.technical-table tbody tr:hover td{background:#faf3e4}
+
+/* Role switch (нэвтрэх, техникийн шүүлтүүр) */
+.role-switch{background:#ece7da}
+.role-switch button{font-size:13px;min-height:40px;font-weight:600;color:#4a5368}
+.role-switch .sel{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(11,20,38,.12),inset 0 -3px var(--amber)}
+
+/* Бусад хэсэг: засвар, ХАБЭА, тохиргоо */
+.repair,.safety{font-size:14px;padding:16px 0;border-top:1px solid var(--line)}
+.repair small,.safety small{font-size:12.5px}
+.repair select{min-height:40px;font-size:13px;border-radius:8px}
+.chips button{min-height:36px;padding:0 13px;font-size:13px;border-radius:20px}
+.chips button.chosen{background:var(--ok-bg);color:var(--ok);border-color:#bfe0cd;font-weight:600}
+.route-edit{padding:14px 0}
+.route-edit label{width:48%}
+.cloud-sync-panel{border-left:4px solid var(--amber)}
+footer{font:500 12px 'Noto Sans',system-ui,sans-serif;color:#8a8f9c}
+
+/* Жолоочийн хэсэг */
+.driver-hero{background:var(--ink);background-image:none;border-radius:14px;box-shadow:none;border-bottom:4px solid var(--amber);padding:26px}
+.driver-identity small{font-size:12px;letter-spacing:.04em;color:#f0b765}
+.driver-identity h2{font:800 24px 'Manrope','Noto Sans',sans-serif}
+.driver-identity p{font-size:14px;color:#c9d1e2}
+.driver-avatar{border-radius:50%;background:rgba(255,255,255,.1)}
+.driver-status{font-size:13px}
+.driver-stat{border-color:var(--line);border-radius:12px;box-shadow:none;padding:20px 22px}
+.driver-stat small,.driver-stat span{font-size:13px}
+.driver-stat b{font:800 26px 'Manrope','Noto Sans',sans-serif;color:var(--ink);font-variant-numeric:tabular-nums}
+.driver-info-card dt{font-size:12.5px}
+.driver-info-card dd{font-size:15px}
+.driver-route{font-size:17px}
+.driver-trip-meta{font-size:13.5px}
+.driver-section-title svg{color:var(--amber-deep)}
+
+/* Нэвтрэх хуудас */
+.login-page{background:var(--ink);background-image:none;padding:24px}
+.login-page:before,.login-page:after{display:none}
+.login-card{width:min(980px,100%);border-radius:18px;border:0;box-shadow:0 30px 80px rgba(0,0,0,.45);grid-template-columns:1fr 1fr;background:#fff}
+/* Говийн хурдас шиг налуу зураасан хэв: нүүрсний давхарга */
+.login-cover{background:linear-gradient(160deg,#17233f,#0b1426);background-image:repeating-linear-gradient(-24deg,rgba(217,135,26,.07) 0 2px,transparent 2px 46px),linear-gradient(160deg,#17233f,#0b1426);min-height:560px;padding:44px;align-items:center;justify-content:center;text-align:center}
+.login-cover:after{border-color:rgba(217,135,26,.28);border-radius:12px}
+.login-cover .login-brand-logo{width:min(230px,70%);border-radius:50%;background:#fff;box-shadow:0 0 0 4px var(--amber),0 18px 40px rgba(0,0,0,.35)}
+.login-cover span{font:600 12px 'Noto Sans',system-ui,sans-serif;letter-spacing:.05em;color:#f0b765;margin-top:26px}
+.login-cover h1{font:800 28px/1.2 'Manrope','Noto Sans',sans-serif;color:#fff;margin:10px 0 8px}
+.login-cover p{font-size:14px;color:#aab6cd;line-height:1.7;max-width:34ch}
+.login-form{background:#fff;color:var(--text);padding:48px 46px}
+.login-form h2{font:800 24px 'Manrope','Noto Sans',sans-serif;color:var(--ink)}
+.login-eyebrow{font:600 12px 'Noto Sans',system-ui,sans-serif;letter-spacing:.02em;color:var(--muted)}
+.login-form label{font-size:13.5px;font-weight:600;color:#3a4459;margin:14px 0}
+.login-form input{min-height:48px;font-size:16px;border:1px solid #d6d0c2;border-radius:10px;background:#fff;color:var(--text);padding:0 14px}
+.login-form input:focus{border-color:var(--amber);box-shadow:0 0 0 3px rgba(217,135,26,.2);outline:0;background:#fff}
+.login-form input::placeholder{color:#9aa1b0}
+.login-form .primary{background:var(--amber);color:#1a1204;min-height:50px;font-size:15px;box-shadow:none}
+.login-form .primary:hover{background:var(--amber-deep);color:#fff}
+.login-role-switch button{min-height:56px}
+.login-role-switch button b{font-size:14px}
+.login-role-switch button small{font-size:12px;color:var(--muted)}
+.login-role-switch button.sel{background:#fff;border-color:var(--amber);color:var(--ink)}
+.login-secure-note{font-size:12.5px;color:var(--muted)}
+.login-form .error,.error{font-size:13.5px;color:var(--danger);background:#fdecea;border-radius:8px;padding:10px 12px}
+.login-loading{font-size:15px;color:var(--ink)}
+
+/* Утас, таблет */
+@media(max-width:1000px){.content{padding:24px}}
+@media(max-width:760px){
+  body{font-size:15px}
+  .sidebar{width:min(300px,86vw);box-shadow:0 0 0 100vmax rgba(11,20,38,0)}
+  .sidebar.open{box-shadow:0 0 0 100vmax rgba(11,20,38,.55)}
+  .main{margin:0}
+  .topbar{padding:0 14px;height:58px}
+  .menu{min-width:44px;min-height:44px;font-size:0}
+  .content{padding:18px 14px}
+  .page-title h1{font-size:23px}
+  .kpis{grid-template-columns:1fr 1fr;gap:10px}
+  .kpis>.kpi:first-child{grid-column:1/-1}
+  .kpis>.kpi:nth-child(4){grid-column:1/-1}
+  .kpi{padding:16px}
+  .kpi b{font-size:24px}
+  .panel{padding:16px;border-radius:12px}
+  .toolbar>*{flex:1 1 100%}
+  .toolbar .date-filter{flex:1 1 45%}
+  .primary,.actions button{min-height:48px}
+  .modal,.tr-modal,.tr-wizard{padding:18px;border-radius:14px;max-height:94vh;overflow:auto}
+  .trip-form-grid,.tr-form-grid{grid-template-columns:1fr}
+  .panel label input,.modal input,.modal select,.tr-form-grid input,.tr-form-grid select,.trip-form-grid input,.trip-form-grid select,.toolbar select,.toolbar input{font-size:16px;min-height:48px}
+  .route-edit label{width:100%;padding-right:0}
+  .driver-hero{flex-wrap:wrap;padding:20px}
+  .driver-stats{grid-template-columns:1fr}
+  .driver-stat b{font-size:24px}
+  .driver-info-grid{grid-template-columns:1fr}
+  .login-page{padding:0;align-items:stretch}
+  .login-card{grid-template-columns:1fr;border-radius:0;min-height:100vh}
+  .login-cover{min-height:auto;padding:30px 20px}
+  .login-cover .login-brand-logo{width:110px}
+  .login-cover h1{font-size:22px}
+  .login-cover p{display:none}
+  .login-form{padding:26px 20px 34px}
+}
+
+/* Засвар: давхар хүрээ, үйлдлийн багана */
+.search input,.excel-search input,.excel-search-modal-input input{border:0!important;background:transparent!important;min-height:0!important;height:100%;box-shadow:none!important;padding:0!important;outline:0}
+td.actions{display:table-cell;white-space:nowrap}
+td.actions button+button{margin-left:6px}
+
+/* Засвар: нэвтрэх хуудасны эрх сонгогч (цайвар фонд) */
+.login-role-switch{background:transparent;padding:0;gap:10px}
+.login-role-switch button{background:#faf8f2;border:1px solid var(--line);color:var(--ink);border-radius:10px;box-shadow:none}
+.login-role-switch button b{color:var(--ink)}
+.login-role-switch button small{color:var(--muted)}
+.login-role-switch button:hover{border-color:var(--amber)}
+.login-role-switch button.sel{background:var(--amber-soft);border-color:var(--amber);box-shadow:0 0 0 1px var(--amber)}
+.login-role-switch button.sel svg{color:var(--amber-deep)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
