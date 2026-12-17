@@ -166,10 +166,10 @@ export default function TransportRegister({drivers:sourceDrivers=[],onDriversCha
       <div style={{marginTop:18}}>
        <div className="head"><div><h3>Excel-ээс импортолсон мэдээлэл</h3><p>{importedTotal.toLocaleString('mn-MN')} мөр · {importedTotal===0?'мэдээлэл алга':`${importedPage*100+1}–${Math.min((importedPage+1)*100,importedTotal)} мөр`} · 100 мөр/хуудас</p></div></div>
        <div className="toolbar" style={{margin:'10px 0',display:'flex',gap:10,alignItems:'center'}}>
-        <div className="search" style={{flex:1}}><Search size={15}/><input placeholder="Одоогийн хуудасны мөрөөс хайх..." value={importedSearch} onChange={e=>setImportedSearch(e.target.value)}/></div>
+        <div className="search excel-search" style={{flex:1}}><Search size={17}/><input placeholder="Энэ хуудасны мэдээллээс хайх..." value={importedSearch} onChange={e=>setImportedSearch(e.target.value)}/></div>
        </div>
        {importedError && <p className="error">{importedError}</p>}
-       <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',gap:12,padding:'10px 12px',margin:'8px 0',background:'#f8fafc',border:'1px solid #e2e8f0',borderRadius:10}}>
+       <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',gap:12,padding:'12px 14px',margin:'9px 0',background:'#f2f5fb',border:'1px solid #e1e7f0',borderRadius:10}}>
         <span style={{fontSize:13,fontWeight:600,color:'#334155'}}>Нийт {importedTotal.toLocaleString('mn-MN')} мөр · Хуудас {importedTotal===0?0:importedPage+1} / {Math.max(1,Math.ceil(importedTotal/100))}</span>
         <div style={{display:'flex',gap:8}}>
          <button disabled={importedPage===0||importedLoading} onClick={()=>setImportedPage(p=>Math.max(0,p-1))}>← Өмнөх</button>
