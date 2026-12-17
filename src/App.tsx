@@ -1,5 +1,5 @@
 import {useEffect,useMemo,useState} from 'react'
-import {Banknote,Bus,ClipboardList,Download,HardHat,LayoutDashboard,LogOut,Menu,Plus,Search,Settings,ShieldCheck,Truck,Wrench,X} from 'lucide-react'
+import {Banknote,ClipboardList,Download,LayoutDashboard,LogOut,Menu,Plus,Search,Settings,ShieldCheck,Truck,Wrench,X} from 'lucide-react'
 import './fleet.css'
 import TransportRegister from './TransportRegister'
 type Driver={name:string;phone:string;user:string;code:string;advance:number}
