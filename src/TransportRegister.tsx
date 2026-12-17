@@ -125,37 +125,44 @@ export default function TransportRegister({drivers:sourceDrivers=[],onDriversCha
     const def = sheets[sheet];
     const rows = (db.records || []).filter(x => x.sheet === sheet);
     // Цалин sheet-ийн мөрийн утгыг эх Excel-ийн бодит баганын байрлалтай тулгасан.
-    const salaryColumnMap:Record<string,string>={
-      '__EMPTY':'Тээврийн төрөл',
-      'Ачсан огноо':'Ачсан огноо',
-      'Буулгасан огноо':'Тээврийн хэрэгслийн дугаар',
-      'Улсын дугаар':'Ачсан жин (тн)',
-      'Ачсан тн':'Буулгасан жин (тн)',
-      'Буулгасан тн':'Буулгасан хэмжээ',
-      '__EMPTY_1':'Түлшний хэмжээ',
-      'Бодогдсон нийт юань':'Жолоочийн нэр',
-      'Жолоочийн нэрс':'Дансны дугаар',
-      'Данс':'Дансны нэмэлт мэдээлэл',
-      'Утас':'Утас',
-      'Буудал':'Бодогдсон нийт дүн',
-      'Бодогдсон юань':'Ханш',
-      'Ханш':'Ханшийн нэмэлт мэдээлэл',
-      'Пүүний төлбөр':'Пүүний төлбөр',
-      'Ачилтын мөнгө':'Ачилтын мөнгө',
-      '__EMPTY_2':'Бодогдсон цалин',
-      'Бодогдсон цалин ':'Цалингийн нэмэлт мэдээлэл',
-      'Урьдчилгаа ':'Урьдчилгаа',
-      ' Олгосон мөнгө ':'Олгосон огноо',
-      '__EMPTY_3':'Засвар'
-    };
-    const salaryOrder=['__EMPTY','Ачсан огноо','Буулгасан огноо','Улсын дугаар','Ачсан тн','Буулгасан тн','__EMPTY_1','Бодогдсон нийт юань','Жолоочийн нэрс','Данс','Утас','Буудал','Бодогдсон юань','Ханш','Пүүний төлбөр','Ачилтын мөнгө','__EMPTY_2','Бодогдсон цалин ','Урьдчилгаа ',' Олгосон мөнгө ','__EMPTY_3'];
+    const salaryColumns=[
+      {key:'_route',label:'Тээврийн төрөл / чиглэл',fallback:['__EMPTY']},
+      {key:'_load_date',label:'Ачилтын огноо',fallback:['Ачсан огноо']},
+      {key:'_vehicle_plate',label:'Улсын дугаар',fallback:['Буулгасан огноо']},
+      {key:'_load_tons',label:'Ачсан жин (тн)',fallback:['Улсын дугаар']},
+      {key:'_unload_tons',label:'Буулгасан жин (тн)',fallback:['Ачсан тн']},
+      {key:'_tariff',label:'Тариф / нэгж үнэ',fallback:['Буулгасан тн']},
+      {key:'_total_yuan',label:'Нийт юань (эх Excel)',fallback:['__EMPTY_1']},
+      {key:'_driver_name',label:'Жолоочийн нэр',fallback:['Бодогдсон нийт юань']},
+      {key:'_bank_account',label:'Банкны дансны дугаар',fallback:['Жолоочийн нэрс']},
+      {key:'_phone',label:'Утас',fallback:['Утас']},
+      {key:'_registration',label:'Регистрийн дугаар',fallback:['Регист']},
+      {key:'_total_amount',label:'Бодогдсон нийт дүн',fallback:['Буудал']},
+      {key:'_rate',label:'Ханш / тариф (эх Excel)',fallback:['Бодогдсон юань','Ханш']},
+      {key:'_scale_fee',label:'Пүүний төлбөр',fallback:['Пүүний төлбөр']},
+      {key:'_loading_fee',label:'Ачилтын мөнгө',fallback:['Ачилтын мөнгө']},
+      {key:'_salary',label:'Бодогдсон цалин',fallback:['__EMPTY_2','Бодогдсон цалин ']},
+      {key:'_advance',label:'Урьдчилгаа',fallback:['Урьдчилгаа ']},
+      {key:'_paid_amount',label:'Олгосон мөнгө',fallback:[]},
+      {key:'_paid_date',label:'Олгосон огноо',fallback:[' Олгосон мөнгө ','Олгосон огноо']}
+    ] as const;
     const allExcelKeys=[...new Set(importedRows.flatMap(r=>Object.keys(r.row_data||{})))].filter(k=>importedRows.some(r=>{const v=r.row_data?.[k];return v!==null&&v!==undefined&&String(v).trim()!=='';}));
     const roadSTColumns=[['__EMPTY','Сар'],['__EMPTY_1','Пост'],['__EMPTY_2','Огноо'],['__EMPTY_3','Тээврийн төрөл'],['__EMPTY_4','Чиглэл'],['__EMPTY_5','ТХ дугаар'],['__EMPTY_6','Цэвэр жин (тн)'],['__EMPTY_7','Компани нэр'],['__EMPTY_8','Уурхай'],['__EMPTY_9','Төлбөрийн дүн 1'],['__EMPTY_10','Төлбөрийн дүн 2'],['__EMPTY_11','Нийт төлбөр']] as const;
-    const excelKeys=sheet==='Цалин'?salaryOrder.filter(k=>allExcelKeys.includes(k)):sheet==='Зам Сүүнгийн туяа'?roadSTColumns.map(([k])=>k).filter(k=>allExcelKeys.includes(k)):allExcelKeys.filter(k=>!/^__EMPTY(?:_\\d+)?$/i.test(k.trim())&&k.trim()!=='');
-    const displayHeader=(k:string)=>sheet==='Цалин'?(salaryColumnMap[k]||k):sheet==='Зам Сүүнгийн туяа'?(roadSTColumns.find(([key])=>key===k)?.[1]||k):(k==='__EMPTY_1'?'Түлшний хэмжээ':k);
-    const displayCell=(row:ImportedExcelRow,k:string)=>{const v=row.row_data?.[k];return v===null||v===undefined||String(v).trim()===''?'—':String(v).trim();};
+    const excelKeys=sheet==='Цалин'?salaryColumns.map(column=>column.key):sheet==='Зам Сүүнгийн туяа'?roadSTColumns.map(([k])=>k).filter(k=>allExcelKeys.includes(k)):allExcelKeys.filter(k=>!/^__EMPTY(?:_\\d+)?$/i.test(k.trim())&&k.trim()!=='');
+    const displayHeader=(k:string)=>sheet==='Цалин'?(salaryColumns.find(column=>column.key===k)?.label||k):sheet==='Зам Сүүнгийн туяа'?(roadSTColumns.find(([key])=>key===k)?.[1]||k):(k==='__EMPTY_1'?'Түлшний хэмжээ':k);
+    const displayCell=(row:ImportedExcelRow,k:string)=>{
+      let v=row.row_data?.[k];
+      if(sheet==='Цалин'&&(v===null||v===undefined||String(v).trim()==='')){
+        const column=salaryColumns.find(item=>item.key===k);
+        for(const legacyKey of column?.fallback||[]){
+          const candidate=row.row_data?.[legacyKey];
+          if(candidate!==null&&candidate!==undefined&&String(candidate).trim()!==''){v=candidate;break;}
+        }
+      }
+      return v===null||v===undefined||String(v).trim()===''?'—':String(v).trim();
+    };
     const isHeaderRow=(r:ImportedExcelRow)=>sheet==='Зам Сүүнгийн туяа'&&(['ПОСТ','САР'].includes(String(r.row_data?.__EMPTY||'').trim())||String(r.row_data?.__EMPTY_1||'').trim()==='ПОСТ');
-    const rowDate=(r:ImportedExcelRow)=>{const d=String(r.row_data?.['Огноо']??r.row_data?.['Ачсан огноо']??r.row_data?.['Буулгасан огноо']??r.row_data?.['__EMPTY_2']??r.row_data?.['Авсан огноо']??'').trim();const m=d.match(/^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})/);if(m)return m[1]+'-'+m[2].padStart(2,'0')+'-'+m[3].padStart(2,'0');return ''}; const visibleRows=importedRows.filter(r=>{const day=rowDate(r);return !isHeaderRow(r)&&(!importedFrom||(day&&day>=importedFrom))&&(!importedTo||(day&&day<=importedTo))&&(!importedSearch.trim()||Object.values(r.row_data||{}).some(v=>String(v??'').toLocaleLowerCase().includes(importedSearch.trim().toLocaleLowerCase())))});
+    const rowDate=(r:ImportedExcelRow)=>{const d=String(r.row_data?._load_date??r.row_data?.['Огноо']??r.row_data?.['Ачсан огноо']??r.row_data?.['Буулгасан огноо']??r.row_data?.['__EMPTY_2']??r.row_data?.['Авсан огноо']??'').trim();const m=d.match(/^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})/);if(m)return m[1]+'-'+m[2].padStart(2,'0')+'-'+m[3].padStart(2,'0');return ''}; const visibleRows=importedRows.filter(r=>{const day=rowDate(r);return !isHeaderRow(r)&&(!importedFrom||(day&&day>=importedFrom))&&(!importedTo||(day&&day<=importedTo))&&(!importedSearch.trim()||Object.values(r.row_data||{}).some(v=>String(v??'').toLocaleLowerCase().includes(importedSearch.trim().toLocaleLowerCase())))});
     return (
      <section className="panel">
       <div className="head">
