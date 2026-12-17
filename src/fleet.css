@@ -223,3 +223,18 @@ body{background:#edf1f8}
 .excel-search-modal-foot button{border:1px solid #dce3ef;background:#fff;border-radius:7px;padding:8px 12px;color:#53617a;font-size:10px}
 .excel-search-modal-foot button:disabled{opacity:.4;cursor:not-allowed}
 @media(max-width:700px){.excel-search-overlay{padding:6px!important}.excel-search-modal{width:100%;height:94vh;border-radius:12px}.excel-search-modal-head{padding:13px 15px}.excel-search-modal-input{margin:10px 12px 7px}.excel-search-modal-foot{padding:10px}.excel-search-modal-foot button{padding:7px}.excel-search-result-meta{padding:5px 14px 10px}}
+
+.technical-register .head h2{display:flex;align-items:center;gap:9px}
+.technical-register .head h2 svg{color:#7866d9}
+.technical-toolbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:16px 0}
+.technical-toolbar .role-switch{display:flex;gap:6px;flex-wrap:wrap}
+.technical-toolbar .search{flex:1;min-width:260px}
+.technical-meta{display:flex;align-items:center;gap:7px;margin:8px 0 12px;color:#77849a;font-size:11px}
+.technical-table{min-width:1250px;width:100%;border-collapse:separate;border-spacing:0;font-family:'Noto Sans',sans-serif}
+.technical-table th{position:sticky;top:0;background:#eef2f8;color:#526078;text-align:left;padding:12px 13px;font-size:10px;font-weight:700;white-space:nowrap;border-bottom:1px solid #e1e7f0}
+.technical-table td{padding:11px 13px;font-size:11px;color:#344258;border-bottom:1px solid #edf0f5;white-space:nowrap}
+.technical-table tbody tr:nth-child(even) td{background:#f8faff}
+.technical-table tbody tr:hover td{background:#f0f3ff}
+.technical-table .mono{font-family:'Manrope',monospace;font-size:10px;letter-spacing:.01em}
+.technical-register .head>label.primary{display:inline-flex;align-items:center;gap:7px;cursor:pointer}
+@media(max-width:760px){.technical-toolbar{align-items:stretch}.technical-toolbar .search{min-width:100%}.technical-table td{padding:9px}}
