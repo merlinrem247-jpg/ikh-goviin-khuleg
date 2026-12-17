@@ -44,3 +44,32 @@
 
 /* Company brand logo */
 .login-cover{align-items:flex-start;justify-content:center;gap:8px;background:linear-gradient(145deg,#fffdf7,#f8f1df);color:#171717;border-right:1px solid #eadfc8}.login-cover .login-brand-logo{display:block;width:min(260px,82%);height:auto;max-height:270px;object-fit:contain;align-self:center;margin:0 auto 10px}.login-cover span{color:#a85d00;text-align:center;width:100%;margin-top:0;letter-spacing:.08em}.login-cover h1{color:#171717;margin:12px 0 4px}.login-cover p{color:#5f5a50;line-height:1.7}.brand{gap:10px}.sidebar-brand-logo{width:48px;height:48px;flex:0 0 48px;object-fit:contain;border-radius:50%;background:#fffaf0;padding:2px}.brand b{font-size:11px;line-height:1.4}.brand small{letter-spacing:.04em}@media(max-width:760px){.login-cover{min-height:190px}.login-cover .login-brand-logo{width:150px;max-height:150px}.login-cover h1{font-size:20px}}
+
+
+/* Login concept: midnight glass / violet-cyan */
+.login-page{position:relative;isolation:isolate;overflow:hidden;background:radial-gradient(ellipse at 18% 18%,rgba(90,64,210,.30),transparent 38%),radial-gradient(ellipse at 85% 82%,rgba(0,190,210,.17),transparent 35%),linear-gradient(135deg,#070b1c 0%,#10132d 48%,#080d20 100%);padding:34px}
+.login-page:before,.login-page:after{content:"";position:absolute;z-index:-1;border:1px solid rgba(154,132,255,.14);border-radius:50%;width:520px;height:520px;pointer-events:none}
+.login-page:before{left:-230px;top:-270px;box-shadow:0 0 90px rgba(105,76,255,.14)}
+.login-page:after{right:-300px;bottom:-330px;width:650px;height:650px;border-color:rgba(43,219,226,.12)}
+.login-card{position:relative;width:min(940px,100%);grid-template-columns:1.02fr .98fr;background:rgba(16,22,46,.92);border:1px solid rgba(177,166,255,.22);border-radius:24px;overflow:hidden;box-shadow:0 28px 90px rgba(0,0,0,.48),0 0 55px rgba(99,82,220,.13);backdrop-filter:blur(18px)}
+.login-cover{position:relative;align-items:center;text-align:center;justify-content:center;min-height:500px;padding:46px 40px;background:radial-gradient(ellipse at 50% 20%,rgba(112,86,255,.25),transparent 48%),linear-gradient(155deg,#171d42 0%,#101832 55%,#0c1d32 100%);border-right:1px solid rgba(164,177,255,.13);color:#f4f5ff}
+.login-cover:after{content:"";position:absolute;inset:20px;border:1px solid rgba(174,183,255,.10);border-radius:17px;pointer-events:none}
+.login-cover .login-brand-logo{position:relative;z-index:1;width:min(250px,78%);max-height:250px;object-fit:contain;align-self:center;margin:0 auto 18px;border-radius:22px;padding:8px;background:linear-gradient(145deg,#fffdf5,#f6f0df);box-shadow:0 12px 45px rgba(0,0,0,.25),0 0 35px rgba(145,117,255,.18)}
+.login-cover span{position:relative;z-index:1;width:auto;color:#b8aaff;font:600 9px 'JetBrains Mono';letter-spacing:.17em;margin:0 0 12px}
+.login-cover h1{position:relative;z-index:1;color:#fff;font-size:25px;letter-spacing:-.03em;margin:5px 0 8px}
+.login-cover p{position:relative;z-index:1;max-width:340px;color:#aeb9d5;font-size:11px;line-height:1.8;margin:0}
+.login-form{padding:54px 48px;align-self:center;color:#f2f4ff}
+.login-form h2{font-size:22px;letter-spacing:-.03em;color:#fff;margin:0 0 22px}
+.role-switch{display:flex;gap:5px;background:#0b1229;border:1px solid rgba(155,169,220,.13);padding:5px;border-radius:11px;margin:0 0 23px}
+.role-switch button{flex:1;border:0;background:transparent;color:#9ba8c8;padding:11px 8px;border-radius:8px;font-size:11px;transition:background .18s,color .18s,box-shadow .18s}
+.role-switch .sel{background:linear-gradient(110deg,#7457e8,#536be8);color:white;box-shadow:0 5px 18px rgba(94,86,225,.3)}
+.login-form label{display:block;color:#bdc7e0;font-size:10px;margin:14px 0}
+.login-form input{display:block;width:100%;border:1px solid rgba(153,170,218,.2);background:#0b1228;color:#f5f6ff;border-radius:9px;padding:12px 13px;margin-top:7px;font-size:12px;outline:none;transition:border .18s,box-shadow .18s}
+.login-form input:focus{border-color:#8b79ff;box-shadow:0 0 0 3px rgba(125,103,255,.15)}
+.login-form input::placeholder{color:#687594}
+.login-form .primary{background:linear-gradient(105deg,#7958ed,#4d6ee8 65%,#25a9c2);border:0;color:white;border-radius:9px;padding:13px 15px;font-size:11px;font-weight:700;box-shadow:0 9px 25px rgba(91,87,225,.25);transition:transform .18s,filter .18s}
+.login-form .primary:hover{filter:brightness(1.12);transform:translateY(-1px)}
+.login-form small{display:block;color:#73809f;font-size:9px;margin-top:13px;line-height:1.6}
+.login-form .error{color:#ff8e9b;background:rgba(255,82,112,.09);border:1px solid rgba(255,82,112,.2);padding:9px 11px;border-radius:8px}
+@media(max-width:760px){.login-page{padding:16px}.login-card{grid-template-columns:1fr;border-radius:18px}.login-cover{min-height:245px;padding:26px 22px}.login-cover:after{inset:10px}.login-cover .login-brand-logo{width:130px;max-height:130px;margin-bottom:11px}.login-cover h1{font-size:20px}.login-cover p{font-size:10px}.login-form{padding:27px 24px 30px}.login-form h2{font-size:19px;margin-bottom:17px}}
+@media(max-width:380px){.login-page{padding:10px}.login-form{padding:22px 17px}.login-cover{min-height:220px}}
