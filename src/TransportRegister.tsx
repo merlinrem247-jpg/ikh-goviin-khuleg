@@ -178,7 +178,7 @@ export default function TransportRegister({drivers:sourceDrivers=[],vehicles:sou
        </div>
        {importedLoading ? <p className="empty">Excel мэдээлэл татаж байна...</p> : (
         <div className="table-scroll" style={{width:'100%',overflowX:'auto',overflowY:'visible'}}>
-         <table style={{minWidth:1100,width:'max-content',borderCollapse:'separate',borderSpacing:0,tableLayout:'auto'}}>
+         <table className="excel-import-table" style={{minWidth:1100,width:'max-content',borderCollapse:'separate',borderSpacing:0,tableLayout:'auto'}}>
           <thead><tr>
            <th style={{position:'sticky',left:0,top:0,zIndex:5,minWidth:105,whiteSpace:'nowrap',background:'#f1f5f9',textAlign:'center'}}>ҮЙЛДЭЛ</th>
            <th style={{position:'sticky',left:105,top:0,zIndex:5,minWidth:70,whiteSpace:'nowrap',background:'#f1f5f9'}}>ЭХ МӨР</th>
