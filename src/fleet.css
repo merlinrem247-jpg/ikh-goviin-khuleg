@@ -73,3 +73,17 @@
 .login-form .error{color:#ff8e9b;background:rgba(255,82,112,.09);border:1px solid rgba(255,82,112,.2);padding:9px 11px;border-radius:8px}
 @media(max-width:760px){.login-page{padding:16px}.login-card{grid-template-columns:1fr;border-radius:18px}.login-cover{min-height:245px;padding:26px 22px}.login-cover:after{inset:10px}.login-cover .login-brand-logo{width:130px;max-height:130px;margin-bottom:11px}.login-cover h1{font-size:20px}.login-cover p{font-size:10px}.login-form{padding:27px 24px 30px}.login-form h2{font-size:19px;margin-bottom:17px}}
 @media(max-width:380px){.login-page{padding:10px}.login-form{padding:22px 17px}.login-cover{min-height:220px}}
+
+
+.login-loading{min-height:100vh;display:flex;align-items:center;justify-content:center;gap:12px;background:linear-gradient(135deg,#070b1c,#10132d);color:#c7c9ee;font-size:12px}
+.login-spinner{width:18px;height:18px;border:2px solid rgba(185,176,255,.25);border-top-color:#8c79ff;border-radius:50%;animation:login-spin .8s linear infinite}
+@keyframes login-spin{to{transform:rotate(360deg)}}
+.login-form label{margin:17px 0}
+.login-form .primary:disabled{opacity:.65;cursor:wait;transform:none}
+.cloud-sync-panel{margin-top:14px}
+.cloud-sync-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.cloud-sync-actions button,.cloud-sync-actions label{display:flex;align-items:center;justify-content:center;gap:8px;min-height:42px;margin:0;padding:10px;border:1px solid var(--line);border-radius:8px;background:#fff;color:#34435b;font-size:10px;cursor:pointer}
+.cloud-sync-actions button:disabled,.cloud-sync-actions label:has(input:disabled){opacity:.55;cursor:wait}
+.cloud-sync-actions input{display:none}
+.cloud-sync-message{margin:12px 0 0!important;padding:10px 12px;background:#f3f6fb;border-radius:8px;color:#465873!important;overflow-wrap:anywhere}
+@media(max-width:650px){.cloud-sync-actions{grid-template-columns:1fr}}
