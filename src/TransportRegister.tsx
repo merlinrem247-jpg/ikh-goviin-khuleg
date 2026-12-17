@@ -77,7 +77,7 @@ export default function TransportRegister({drivers:sourceDrivers=[],onDriversCha
  const [fuelSearch,setFuelSearch]=useState(''),[fuelStationFilter,setFuelStationFilter]=useState('Бүгд'),[fuelOwnershipFilter,setFuelOwnershipFilter]=useState('Бүгд'),[fuelFrom,setFuelFrom]=useState(''),[fuelTo,setFuelTo]=useState(''),[importedFrom,setImportedFrom]=useState(''),[importedTo,setImportedTo]=useState('')
  const [advanceDraft,setAdvanceDraft]=useState({date:today().slice(0,10),driverId:'',amount:'',note:''})
  const [deductionDraft,setDeductionDraft]=useState({date:today().slice(0,10),driverId:'',amount:'',reason:''})
- useEffect(()=>{setTab(section==='fleet'?'vehicles':section==='settlement'?'salary':section==='dashboard'?'total':'trips')},[section])
+ useEffect(()=>{setTab(section==='fleet'?'vehicles':section==='settlement'?'salary':section==='trips'?'total':'movement')},[section])
  useEffect(()=>{if(sourceDrivers.length||sourceVehicles.length){setDb(current=>({...current,drivers:sourceDrivers.length?sourceDrivers.map((d,i)=>({...current.drivers.find(x=>x.name===d.name),id:current.drivers.find(x=>x.name===d.name)?.id||'main-driver-'+i,...d})):current.drivers,vehicles:sourceVehicles.length?(current.vehicles.length?current.vehicles:sourceVehicles.map((v,i)=>({id:'main-vehicle-'+i,plate:v.plate,trailer:'Бүртгэлтэй',owner:v.model||''}))):current.vehicles}))}},[sourceDrivers,sourceVehicles]);
  useEffect(()=>{localStorage.setItem(key,JSON.stringify(db))},[db])
  const importedSheetByTab:Record<string,string>={total:'НИЙТ',main:'Үндсэн',roadST:'Зам Сүүнгийн туяа',roadS:'Зам сүүн',salary:'Цалин'}
