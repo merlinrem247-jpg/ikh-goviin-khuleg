@@ -87,3 +87,75 @@
 .cloud-sync-actions input{display:none}
 .cloud-sync-message{margin:12px 0 0!important;padding:10px 12px;background:#f3f6fb;border-radius:8px;color:#465873!important;overflow-wrap:anywhere}
 @media(max-width:650px){.cloud-sync-actions{grid-template-columns:1fr}}
+
+
+/* Refined enterprise typography and visual system */
+@import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Noto+Sans:wght@400;500;600;700;800&display=swap');
+:root{font-family:'Noto Sans','Manrope',system-ui,sans-serif;color:#17233b;background:#f3f6fb;--navy:#101a35;--orange:#6c5ce7;--line:#e5eaf2;--muted:#78869e;font-synthesis:none;text-rendering:optimizeLegibility}
+body,button,input,select{font-family:'Noto Sans','Manrope',system-ui,sans-serif}
+button{cursor:pointer;transition:background .18s,border-color .18s,transform .18s,box-shadow .18s}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid rgba(108,92,231,.2);outline-offset:2px}
+.sidebar{background:linear-gradient(180deg,#111b38 0%,#182447 100%);box-shadow:8px 0 30px rgba(17,28,57,.08)}
+.sidebar nav button{border-radius:10px;padding:12px 13px;font-size:11px}
+.sidebar nav button.active,.sidebar nav button:hover{background:rgba(133,119,255,.17);box-shadow:inset 3px 0 #9285ff;color:#fff}
+.brand{padding:7px 8px 30px}
+.brand b{font-size:12px;letter-spacing:-.02em}
+.topbar{height:66px;box-shadow:0 1px 0 rgba(17,31,58,.02);font-size:12px}
+.content{padding:30px;max-width:1600px}
+.page-title h1{font-size:26px;letter-spacing:-.045em;font-weight:800}
+.page-title p,.head p,.panel p{font-size:11px;line-height:1.65}
+.panel,.kpi{border-color:#e8edf5;border-radius:15px;box-shadow:0 5px 22px rgba(22,38,71,.035);padding:20px}
+.panel h2{font-size:15px;font-weight:700;letter-spacing:-.025em}
+.kpi b{font-family:'Manrope','Noto Sans',sans-serif;font-size:22px;letter-spacing:-.04em}
+.primary{background:linear-gradient(120deg,#7566ed,#5b63d9);border-radius:9px;padding:10px 15px;font-size:11px;font-weight:700;box-shadow:0 5px 14px rgba(108,92,231,.15)}
+.primary:hover{filter:brightness(1.06);transform:translateY(-1px)}
+td{font-size:11px}th{font-family:'Manrope','Noto Sans',sans-serif;font-size:9px;letter-spacing:.045em}
+.login-page{background:radial-gradient(ellipse at 15% 15%,rgba(100,90,220,.28),transparent 35%),radial-gradient(ellipse at 90% 85%,rgba(39,154,190,.17),transparent 32%),linear-gradient(135deg,#0a1229,#101a38 55%,#0b1730);padding:28px}
+.login-card{width:min(940px,100%);grid-template-columns:1.02fr .98fr;border:1px solid rgba(255,255,255,.1);border-radius:24px;box-shadow:0 35px 100px rgba(0,0,0,.35)}
+.login-cover{position:relative;isolation:isolate;min-height:550px;padding:48px;background:radial-gradient(ellipse at 20% 20%,rgba(128,111,255,.3),transparent 42%),linear-gradient(145deg,#1c2c57,#0b1430)}
+.login-cover:after{content:"";position:absolute;inset:20px;border:1px solid rgba(255,255,255,.08);border-radius:16px;pointer-events:none}
+.login-cover .login-brand-logo{width:min(250px,80%);max-height:250px}
+.login-cover h1{font-family:'Manrope','Noto Sans',sans-serif;font-size:28px;letter-spacing:-.05em}
+.login-cover p{font-size:12px;line-height:1.9}
+.login-form{padding:48px 46px;background:linear-gradient(160deg,#172343,#111b36);color:#f4f6ff}
+.login-eyebrow{font-size:9px;letter-spacing:.13em;font-weight:700;color:#9ba9cc;margin-bottom:13px}
+.login-role-switch{display:grid;grid-template-columns:1fr 1fr;gap:9px;background:transparent;border:0;padding:0;margin:0 0 28px}
+.login-role-switch button{display:flex;align-items:center;gap:10px;min-height:67px;text-align:left;padding:12px;border:1px solid rgba(163,177,219,.18);border-radius:12px;background:rgba(7,15,35,.42);color:#aab6d1}
+.login-role-switch button svg{flex:none}
+.login-role-switch button span{display:grid;gap:4px}
+.login-role-switch button b{font-size:11px;color:inherit}
+.login-role-switch button small{font-size:9px;color:#8290b0;margin:0}
+.login-role-switch button.sel{border-color:#8e81ff;background:linear-gradient(140deg,rgba(115,99,238,.28),rgba(73,103,205,.16));box-shadow:0 8px 24px rgba(88,82,220,.16);color:white}
+.login-form h2{font-size:21px;font-weight:800;letter-spacing:-.04em;margin:0 0 22px}
+.login-form label{font-size:10px;font-weight:600;margin:17px 0;color:#c4cce0}
+.login-form input{font-size:12px;padding:13px 14px}
+.login-form .primary{width:100%;justify-content:center;margin-top:20px}
+.login-secure-note{display:flex;align-items:center;justify-content:center;gap:7px;color:#8795b7;font-size:9px;margin:18px 0 0}
+.driver-home{display:grid;gap:15px}
+.driver-hero{display:flex;align-items:center;gap:17px;padding:23px 25px;border-radius:17px;background:radial-gradient(ellipse at 95% 0%,rgba(133,119,255,.32),transparent 36%),linear-gradient(120deg,#18264b,#111a35);color:white;box-shadow:0 12px 35px rgba(20,31,66,.13)}
+.driver-avatar{width:58px;height:58px;display:grid;place-items:center;border-radius:17px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.16)}
+.driver-identity{flex:1;min-width:0}
+.driver-identity small{font-size:9px;letter-spacing:.13em;color:#aeb9dc}
+.driver-identity h2{font-size:21px;letter-spacing:-.04em;margin:5px 0}
+.driver-identity p{font-size:11px;color:#c0c9df;margin:0}
+.driver-identity p span{padding:0 5px;color:#7d8db4}
+.driver-status{display:flex;align-items:center;gap:7px;padding:8px 11px;border-radius:30px;background:rgba(62,198,139,.12);color:#a3edc7;font-size:10px}
+.driver-status i{width:7px;height:7px;border-radius:50%;background:#5de0a1;box-shadow:0 0 0 4px rgba(93,224,161,.12)}
+.driver-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}
+.driver-stat{padding:18px 20px;border:1px solid #e8edf5;border-radius:14px;background:white;box-shadow:0 5px 22px rgba(22,38,71,.03)}
+.driver-stat small,.driver-stat span{display:block;color:var(--muted);font-size:10px}
+.driver-stat b{display:block;margin:9px 0 5px;font-family:'Manrope','Noto Sans',sans-serif;font-size:21px;letter-spacing:-.04em;color:#1c2944}
+.driver-info-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.driver-info-card{margin:0}
+.driver-section-title{display:flex;align-items:center;gap:9px;margin-bottom:14px;color:#7162e4}
+.driver-section-title h3{margin:0;color:#1d2a45;font-size:13px}
+.driver-info-card dl{margin:0}
+.driver-info-card dl div{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid #edf0f6}
+.driver-info-card dt{font-size:10px;color:var(--muted)}
+.driver-info-card dd{margin:0;text-align:right;font-size:11px;font-weight:700;color:#263450}
+.driver-route{display:block;font-size:13px;color:#263450;margin:10px 0}
+.driver-trip-meta{display:flex;gap:22px;padding:13px 0;color:var(--muted);font-size:10px}
+.driver-trip-meta b{color:#263450;margin-left:5px}
+.driver-trips{margin:0}
+@media(max-width:760px){.content{padding:17px}.login-card{grid-template-columns:1fr}.login-cover{min-height:270px;padding:28px}.login-form{padding:30px 24px}.driver-stats{grid-template-columns:1fr 1fr}.driver-info-grid{grid-template-columns:1fr}.driver-status{font-size:9px}.driver-hero{padding:18px;gap:12px}.driver-avatar{width:48px;height:48px}.driver-identity h2{font-size:18px}}
+@media(max-width:420px){.login-role-switch button{gap:6px;padding:9px 7px}.login-role-switch button b{font-size:10px}.login-role-switch button small{font-size:8px}.driver-stats{grid-template-columns:1fr}.driver-status{display:none}}
