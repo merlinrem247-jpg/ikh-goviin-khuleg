@@ -1,5 +1,5 @@
 import {useEffect,useMemo,useState} from 'react'
-import {Banknote,ClipboardList,Download,LayoutDashboard,LogOut,Menu,Plus,Search,Settings,ShieldCheck,Truck,Wrench,X,UserRound,KeyRound} from 'lucide-react'
+import {Banknote,ClipboardList,Download,LayoutDashboard,LogOut,Menu,Plus,Search,Settings,ShieldCheck,Truck,X,UserRound,KeyRound} from 'lucide-react'
 import './fleet.css'
 import TransportRegister from './TransportRegister'
 import Dashboard from './Dashboard'
@@ -29,7 +29,6 @@ export default function App(){
  const change=<K extends keyof DB>(k:K,v:DB[K])=>setDb(d=>({...d,[k]:v}))
  const vehicleIndex=(t:Trip)=>t.vehicle??t.driver
  const fare=(t:Trip)=>db.routes[t.route].base+Math.max(0,t.loaded-70)*db.routes[t.route].bonus
- const live=db.trips.filter(t=>!t.archived),tons=live.reduce((s,t)=>s+(t.unloaded||t.loaded),0)
  const filtered=useMemo(()=>db.trips.filter(t=>{const day=String(t.date||'').slice(0,10);return(filter==='Бүгд'||(filter==='Архив'?t.archived:!t.archived))&&(!dateFrom||day>=dateFrom)&&(!dateTo||day<=dateTo)&&(!query||[t.id,t.waybill||'',db.drivers[t.driver]?.name,db.vehicles[vehicleIndex(t)]?.plate,db.routes[t.route]?.name,t.status].join(' ').toLowerCase().includes(query.toLowerCase()))}),[db,filter,query,dateFrom,dateTo])
  const note=(s:string)=>{setToast(s);window.setTimeout(()=>setToast(''),2500)}
  const exportCsv=()=>{const rows=[['Пүүний баримт','Илгээгч','Худалдан авагч','Тээвэрлэгч','Ачилт, буулгалт','Бүтээгдэхүүн','Огноо','Машин №','Орсон огноо','Гарсан огноо','Орсон жин кг','Гарсан жин кг','Ачаа жин кг','Чингэлэг','Жолооч нэр','Регистр','Утасны дугаар','Чиргүүл №','Гэрээний дугаар','Ачих газар','Хүрэх газар','C зөвшөөрөл','Лац','Пүүлэгч','Тооцоо','Төлөв'],...filtered.map(t=>[t.waybill||t.id,t.sender||'',t.buyer||'',t.carrier||'',t.loadType||'',t.product||'',t.date,db.vehicles[vehicleIndex(t)]?.plate,t.entryDate||'',t.exitDate||'',t.incomingWeight??'',t.outgoingWeight??'',t.incomingWeight!=null&&t.outgoingWeight!=null?t.outgoingWeight-t.incomingWeight:'',t.container||'',db.drivers[t.driver]?.name,t.driverReg||'',t.driverPhone||db.drivers[t.driver]?.phone||'',t.trailer||'',t.contract||'',t.loadingPlace||'',t.destination||'',t.cPermit||'',t.seal||'',t.weighbridgeOperator||'',fare(t),t.status])];const csv=rows.map(r=>r.map(x=>'"'+String(x).replace(/"/g,'""')+'"').join(',')).join(String.fromCharCode(10));const a=document.createElement('a');const u=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.href=u;a.download='ikh-goviin-khuleg.csv';a.click();URL.revokeObjectURL(u)}
