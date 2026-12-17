@@ -193,3 +193,33 @@ body{background:#edf1f8}
 .excel-import-table tbody td button:hover{background:#eeebff;border-color:#c9c2ff;color:#5141b5}
 .panel .excel-search+*{margin-top:10px}
 @media(max-width:760px){.excel-search{height:42px!important}.excel-import-table tbody td{font-size:11px!important}}
+
+.excel-search-launch{width:100%;text-align:left;cursor:pointer;color:#7b8799!important}
+.excel-search-launch span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.excel-search-launch kbd{font:600 10px 'Noto Sans',sans-serif;color:#6255c5;background:#f0edff;border:1px solid #e2dcff;border-radius:6px;padding:4px 9px}
+.excel-search-overlay{z-index:40!important;padding:14px!important;background:rgba(9,16,34,.58)!important;backdrop-filter:blur(5px)}
+.excel-search-modal{width:min(96vw,1500px);height:min(92vh,900px);display:flex;flex-direction:column;background:#f8faff;border:1px solid rgba(255,255,255,.7);border-radius:16px;box-shadow:0 28px 90px rgba(5,12,30,.35);overflow:hidden}
+.excel-search-modal-head{display:flex;justify-content:space-between;align-items:center;padding:17px 22px;background:#fff;border-bottom:1px solid #e4e9f2}
+.excel-search-modal-head small{font:700 9px 'Noto Sans',sans-serif;letter-spacing:.13em;color:#8174d7}
+.excel-search-modal-head h2{font-size:18px;margin:5px 0;color:#1d2b43}
+.excel-search-modal-head p{font-size:10px;color:#8490a3;margin:0}
+.excel-search-modal-head>button{width:34px;height:34px;border:1px solid #e4e9f2;border-radius:8px;background:#f8faff;color:#64718a;font-size:21px}
+.excel-search-modal-input{display:flex;align-items:center;gap:12px;margin:15px 20px 9px;padding:0 14px;height:48px;background:#fff;border:1px solid #dce3ef;border-radius:10px;box-shadow:0 2px 8px rgba(25,42,75,.04)}
+.excel-search-modal-input:focus-within{border-color:#9888ed;box-shadow:0 0 0 3px rgba(124,104,220,.12)}
+.excel-search-modal-input>svg{color:#7565d7;flex:none}
+.excel-search-modal-input input{flex:1;min-width:0;height:100%;border:0;outline:0;background:transparent;font:500 13px 'Noto Sans',sans-serif;color:#26364d}
+.excel-search-modal-input input::placeholder{color:#98a3b4}
+.excel-search-modal-input button{border:1px solid #e1e6ef;background:#f7f8fc;border-radius:7px;padding:7px 10px;color:#69768d;font-size:10px}
+.excel-search-modal-input button:disabled{opacity:.4}
+.excel-search-result-meta{display:flex;justify-content:space-between;gap:12px;padding:5px 22px 12px;color:#65738a;font-size:10px}
+.excel-search-results{flex:1;min-height:0;overflow:auto;margin:0 12px;background:white;border:1px solid #e5eaf2;border-radius:9px}
+.excel-search-results .table-scroll{overflow:auto;max-height:100%}
+.excel-search-results table{width:max-content;min-width:100%;border-collapse:separate;border-spacing:0}
+.excel-search-results thead th{position:sticky;top:0;z-index:3;background:#eef2f8!important}
+.excel-search-results tbody td{font-size:11px!important;padding:10px 12px!important}
+.excel-search-empty{height:100%;min-height:180px;display:grid;place-items:center;color:#8490a3;font-size:12px}
+.excel-search-modal-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 18px;background:#fff;border-top:1px solid #e4e9f2;color:#7b8799;font-size:10px}
+.excel-search-modal-foot>div{display:flex;gap:8px}
+.excel-search-modal-foot button{border:1px solid #dce3ef;background:#fff;border-radius:7px;padding:8px 12px;color:#53617a;font-size:10px}
+.excel-search-modal-foot button:disabled{opacity:.4;cursor:not-allowed}
+@media(max-width:700px){.excel-search-overlay{padding:6px!important}.excel-search-modal{width:100%;height:94vh;border-radius:12px}.excel-search-modal-head{padding:13px 15px}.excel-search-modal-input{margin:10px 12px 7px}.excel-search-modal-foot{padding:10px}.excel-search-modal-foot button{padding:7px}.excel-search-result-meta{padding:5px 14px 10px}}
