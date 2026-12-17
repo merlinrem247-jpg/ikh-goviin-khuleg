@@ -159,3 +159,14 @@ td{font-size:11px}th{font-family:'Manrope','Noto Sans',sans-serif;font-size:9px;
 .driver-trips{margin:0}
 @media(max-width:760px){.content{padding:17px}.login-card{grid-template-columns:1fr}.login-cover{min-height:270px;padding:28px}.login-form{padding:30px 24px}.driver-stats{grid-template-columns:1fr 1fr}.driver-info-grid{grid-template-columns:1fr}.driver-status{font-size:9px}.driver-hero{padding:18px;gap:12px}.driver-avatar{width:48px;height:48px}.driver-identity h2{font-size:18px}}
 @media(max-width:420px){.login-role-switch button{gap:6px;padding:9px 7px}.login-role-switch button b{font-size:10px}.login-role-switch button small{font-size:8px}.driver-stats{grid-template-columns:1fr}.driver-status{display:none}}
+
+/* Excel imported data: readable Mongolian business typography */
+.excel-import-table{font-family:'Noto Sans',Onest,sans-serif!important;font-variant-numeric:tabular-nums}
+.excel-import-table thead th{font-family:'Noto Sans',Onest,sans-serif!important;font-size:10px!important;font-weight:700;letter-spacing:.015em;color:#526078!important;line-height:1.45;padding:13px 14px!important;background:#f4f6fa!important;border-bottom:1px solid #e4e9f1}
+.excel-import-table tbody td{font-family:'Noto Sans',Onest,sans-serif!important;font-size:12px!important;font-weight:500;letter-spacing:0;line-height:1.55;color:#344258;padding:12px 14px!important;border-bottom:1px solid #edf0f5;vertical-align:middle}
+.excel-import-table tbody tr:nth-child(even) td{background:#fafbfe}
+.excel-import-table tbody tr:hover td{background:#f1f4ff}
+.excel-import-table tbody td:first-child{font-size:11px!important;font-weight:600}
+.excel-import-table tbody td:nth-child(2){font-family:'Manrope','Noto Sans',sans-serif!important;font-size:11px!important;color:#7a879b;font-variant-numeric:tabular-nums}
+.excel-import-table tbody td button{font-family:'Noto Sans',sans-serif;font-size:10px;font-weight:600;padding:6px 10px;border-radius:7px;border:1px solid #dfe5ef;background:#fff;color:#4b5c78}
+.excel-import-table tbody td button:hover{background:#f0efff;border-color:#c9c2ff;color:#6252cf}
