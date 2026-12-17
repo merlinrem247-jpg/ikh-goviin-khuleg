@@ -37,3 +37,5 @@
 .tr-excel-tabs button.active{background:#17294b;color:#fff;border-color:#17294b}
 .tr-excel-tabs+.panel{min-width:0}
 @media(max-width:650px){.tr-excel-tabs button{padding:8px 10px;font-size:10px}}
+
+.trip-form-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.trip-form-grid label{min-width:0}.trip-form-grid select{min-width:0}@media(max-width:520px){.trip-form-grid{grid-template-columns:1fr}}
