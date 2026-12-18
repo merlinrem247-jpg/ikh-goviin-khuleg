@@ -76,7 +76,6 @@ export default function TripDriverReview(){
  },[query,rows,trips])
 
  const confirm=async(row:Row)=>{
-  const t=trips[row.trip_id]
   if(row.candidate_status!=='suggested'){setMessage('Энэ мөр тодорхой бус тул автоматаар холбох боломжгүй.');return}
   setBusyId(row.id);setError('');setMessage('')
   try{
@@ -90,7 +89,6 @@ export default function TripDriverReview(){
 
  const manualAssign=async(row:Row)=>{
   const driverId=selected[row.id]
-  const t=trips[row.trip_id]
   if(!driverId){setMessage('Жолооч сонгоно уу.');return}
   setBusyId(row.id);setError('');setMessage('')
   try{
