@@ -1044,3 +1044,45 @@ html,body,#root{max-width:100%;overflow-x:hidden}
 .trip-driver-review-footer button:disabled{opacity:.4;cursor:not-allowed}
 @media(max-width:1000px){.trip-driver-candidate-main{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:620px){.trip-driver-review{padding:8px}.trip-driver-review-intro{align-items:flex-start;flex-wrap:wrap}.trip-driver-review-intro .finance-refresh{margin-left:52px}.trip-driver-review-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.trip-driver-candidate-main{grid-template-columns:1fr}.trip-driver-review-filters{overflow-x:auto;flex-wrap:nowrap;padding-bottom:4px}.trip-driver-review-filters button{white-space:nowrap}}
+
+/* Monthly payroll workspace */
+.payroll-workspace{display:grid;gap:14px}
+.payroll-workspace-head{display:flex;align-items:center;gap:12px;padding:15px 16px;border:1px solid #e3e7ed;border-radius:12px;background:#fff}
+.payroll-workspace-icon{width:42px;height:42px;display:grid;place-items:center;flex:0 0 42px;border-radius:11px;background:#eef5ff;color:#2862ac}
+.payroll-workspace-head h2{margin:0 0 4px;font-size:16px;color:#25364b}
+.payroll-workspace-head p{margin:0;color:#7d8795;font-size:11px;line-height:1.45}
+.payroll-workspace-head .finance-refresh{margin-left:auto}
+.payroll-period-toolbar{display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap;padding:13px 15px;border:1px solid #e4e8ee;border-radius:11px;background:#fff}
+.payroll-period-toolbar label{display:grid;gap:5px;min-width:150px;color:#657184;font-size:11px;font-weight:650}
+.payroll-period-toolbar input{height:36px;border:1px solid #dfe4eb;border-radius:8px;padding:0 9px;background:#fff;color:#344054;font-size:12px}
+.payroll-period-status{display:grid;gap:4px;margin-right:auto}
+.payroll-period-status small{color:#8791a0;font-size:10px}
+.payroll-period-toolbar>button{display:flex;align-items:center;gap:6px;height:36px}
+.payroll-workspace-kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px}
+.payroll-workspace-kpis>div{display:grid;gap:6px;padding:12px 13px;border:1px solid #e5e9ef;border-radius:10px;background:#fff}
+.payroll-workspace-kpis small{color:#7c8795;font-size:10px;line-height:1.35}
+.payroll-workspace-kpis b{font-size:19px;color:#26364a;font-variant-numeric:tabular-nums}
+.payroll-workspace-kpis .total{background:#f8fbff;border-color:#dce7f5}
+.payroll-workspace-kpis .total b{color:#175aa4;font-size:16px}
+.payroll-workspace-notice,.payroll-workspace-pending{display:flex;align-items:flex-start;gap:8px;padding:10px 12px;border-radius:9px;font-size:10px;line-height:1.5}
+.payroll-workspace-notice{background:#eef5ff;color:#355d8c}
+.payroll-workspace-pending{background:#fff7e9;color:#8b5d1a}
+.payroll-workspace-notice svg,.payroll-workspace-pending svg{flex:0 0 auto;margin-top:1px}
+.payroll-lines-toolbar{display:flex;align-items:center;gap:10px}
+.payroll-lines-toolbar .finance-review-search{flex:1}
+.payroll-lines-toolbar>select{height:36px;padding:0 10px;border:1px solid #dfe4eb;border-radius:8px;background:#fff;color:#344054;font-size:11px}
+.payroll-lines-table{min-width:1150px}
+.payroll-lines-table td{vertical-align:middle}
+.payroll-lines-table td small{display:block;margin-top:4px;color:#85909e;font-size:10px;line-height:1.4}
+.payroll-amount-input{display:flex;align-items:center;gap:6px;min-width:205px}
+.payroll-amount-input input{width:120px;height:31px;padding:0 7px;border:1px solid #dfe4eb;border-radius:7px;font-size:11px}
+.payroll-amount-input button{white-space:nowrap}
+.payroll-workspace-empty{display:grid;justify-items:center;gap:8px;padding:38px 20px;border:1px dashed #d9e0e8;border-radius:12px;background:#fff;color:#778394;text-align:center}
+.payroll-workspace-empty svg{color:#91a2b8}
+.payroll-workspace-empty b{color:#344054;font-size:13px}
+.payroll-workspace-empty span{max-width:480px;font-size:11px;line-height:1.5}
+.payroll-summary{display:grid;gap:9px;padding:14px;border:1px solid #e4e8ee;border-radius:11px;background:#fff}
+.payroll-summary h3{margin:0;font-size:13px;color:#2c3b4e}
+.payroll-workspace-footnote{padding:10px 12px;border-radius:9px;background:#f3f5f8;color:#667386;font-size:10px;line-height:1.55}
+@media(max-width:1050px){.payroll-workspace-kpis{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:650px){.payroll-workspace-head{align-items:flex-start;flex-wrap:wrap}.payroll-workspace-head .finance-refresh{margin-left:54px}.payroll-period-toolbar{align-items:stretch;flex-direction:column}.payroll-period-status{margin-right:0}.payroll-workspace-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.payroll-lines-toolbar{align-items:stretch;flex-direction:column}}
