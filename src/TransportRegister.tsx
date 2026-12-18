@@ -151,21 +151,41 @@ export default function TransportRegister({drivers:sourceDrivers=[],onDriversCha
  const driverNames=(ids:string[])=>ids.map(id=>db.drivers.find(x=>x.id===id)?.name||'').filter(Boolean).join(', ')||'—'
  const trips=useMemo(()=>db.trips.filter(t=>[t.id,t.mineTicket,t.contract,t.coalType,vehicle(t.mineLeg.vehicleId)?.plate,driverNames(t.mineLeg.driverIds)].join(' ').toLowerCase().includes(search.toLowerCase())),[db,search])
  const addDriver=()=>{if(!driverDraft.name.trim())return note('Жолоочийн нэр оруулна уу.');if(driverDraft.regNumber.trim()&& !/^[А-ЯӨҮЁ]{2}\d{8}$/i.test(driverDraft.regNumber.trim()))return note('Регистрийн дугаарыг 2 үсэг + 8 тоогоор оруулна уу.');const next=[...db.drivers,{id:uid(),...driverDraft}];setDb(d=>({...d,drivers:next}));onDriversChange?.(next.map(({name,phone,bankAccount,regNumber})=>({name,phone,bankAccount,regNumber})));setDriverDraft({name:'',phone:'',bankAccount:'',regNumber:''});note('Жолоочийн мэдээлэл хадгалагдлаа.')}
- const importedFuelRows=useMemo(()=>fuelImportedRows.map(row=>{
-  const data=row.row_data||{};const companyA=row.sheet_name.trim()==='Түлш ИХ говь'
-  const date=parseFuelDate(companyA?data['Огноо']:data['__EMPTY_2'])
-  const litres=parseFuelNumber(companyA?data['__EMPTY_1']:data['__EMPTY_6'])
-  const unitPrice=parseFuelNumber(companyA?data['Нэгж үнэ']:data['__EMPTY_7'])
-  const explicitTotal=parseFuelNumber(companyA?data[' Нийт  ']:data['__EMPTY_8'])
-  return {id:'excel-'+row.id,date,station:String(companyA?(data['ШТС']??data['№_1']??''):(data['__EMPTY_1']??'')).trim(),vehicle:String(companyA?(data['Улсын дугаар']??''):(data['__EMPTY_3']??'')).trim(),ownership:companyA?'Их говийн хүлэгүүд':'Сүүнгийн туяа',driver:String(companyA?(data['Ачсан жолооч']??''):(data['__EMPTY_4']??'')).trim(),litres,unitPrice,total:explicitTotal||litres*unitPrice,note:String(companyA?(data['Шатахууны төрөл']??''):(data['ШАТАХУУН 1-12 САР']??'')).trim(),imported:true as const}
- }).filter(row=>row.date&&row.litres>0),[fuelImportedRows])
+ const importedFuelRows=useMemo(()=>{
+  const yearCounts=new Map<string,number>()
+  for(const row of fuelImportedRows){
+   const data=row.row_data||{}
+   const exact=parseFuelDate(row.sheet_name.trim()==='Түлш ИХ говь'?data['Огноо']:data['__EMPTY_2'])
+   if(exact){const year=exact.slice(0,4);yearCounts.set(year,(yearCounts.get(year)||0)+1)}
+  }
+  const inferredYear=Array.from(yearCounts.entries()).sort((a,b)=>b[1]-a[1])[0]?.[0]||String(new Date().getFullYear())
+  return fuelImportedRows.map(row=>{
+   const data=row.row_data||{}
+   const companyA=row.sheet_name.trim()==='Түлш ИХ говь'
+   const rawDate=companyA?data['Огноо']:data['__EMPTY_2']
+   const exactDate=parseFuelDate(rawDate)
+   const monthText=String(companyA?(data['Сар']??''):(data['__EMPTY']??'')).trim()
+   let match=monthText.match(/^(\d{4})[-/.](\d{1,2})$/)
+   let monthYear=match?.[1]||inferredYear
+   let monthNumber=match?.[2]||''
+   if(!monthNumber){match=monthText.match(/^(\d{1,2})\s*(?:сар|month)?$/i);monthNumber=match?.[1]||''}
+   const monthFallback=monthNumber?monthYear+'-'+monthNumber.padStart(2,'0'):''
+   const monthOnly=!exactDate&&Boolean(monthFallback)
+   const date=exactDate||(monthFallback?monthFallback+'-01':'')
+   const litres=parseFuelNumber(companyA?data['__EMPTY_1']:data['__EMPTY_6'])
+   const unitPrice=parseFuelNumber(companyA?data['Нэгж үнэ']:data['__EMPTY_7'])
+   const explicitTotal=parseFuelNumber(companyA?data[' Нийт  ']:data['__EMPTY_8'])
+   const noteBase=String(companyA?(data['Шатахууны төрөл']??''):(data['ШАТАХУУН 1-12 САР']??'')).trim()
+   return {id:'excel-'+row.id,date,dateDisplay:exactDate||monthFallback||'Огноо бүртгээгүй',monthOnly,station:String(companyA?(data['ШТС']??data['№_1']??''):(data['__EMPTY_1']??'')).trim(),vehicle:String(companyA?(data['Улсын дугаар']??''):(data['__EMPTY_3']??'')).trim(),ownership:companyA?'Их говийн хүлэгүүд':'Сүүнгийн туяа',driver:String(companyA?(data['Ачсан жолооч']??''):(data['__EMPTY_4']??'')).trim(),litres,unitPrice,total:explicitTotal||litres*unitPrice,note:monthOnly?(noteBase?'Сарын огноо · '+noteBase:'Өдөр тодорхойгүй · сарын баганаас'):noteBase,imported:true as const}
+  }).filter(row=>row.litres>0)
+ },[fuelImportedRows])
  const manualFuelRows=useMemo(()=>(db.fuelEntries||[]).map(row=>{
   const vehicle=db.vehicles.find(v=>v.id===row.vehicleId);const driver=db.drivers.find(d=>d.id===row.driverId)
-  return {id:'manual-'+row.id,date:row.date,station:row.station||'',vehicle:vehicle?.plate||'—',ownership:'Гараар бүртгэсэн',driver:driver?.name||'—',litres:row.litres,unitPrice:row.unitPrice,total:row.litres*row.unitPrice,note:row.note||'',imported:false as const}
+  return {id:'manual-'+row.id,date:row.date,dateDisplay:row.date,monthOnly:false,station:row.station||'',vehicle:vehicle?.plate||'—',ownership:'Гараар бүртгэсэн',driver:driver?.name||'—',litres:row.litres,unitPrice:row.unitPrice,total:row.litres*row.unitPrice,note:row.note||'',imported:false as const}
  }),[db.fuelEntries,db.vehicles,db.drivers])
  const allFuelRows=useMemo(()=>[...manualFuelRows,...importedFuelRows].sort((a,b)=>b.date.localeCompare(a.date)),[manualFuelRows,importedFuelRows])
  const fuelStationOptions=useMemo(()=>Array.from(new Set(allFuelRows.map(row=>row.station).filter(Boolean))).sort((a,b)=>a.localeCompare(b,'mn')),[allFuelRows])
- const visibleFuelRows=useMemo(()=>allFuelRows.filter(row=>(!fuelFrom||row.date>=fuelFrom)&&(!fuelTo||row.date<=fuelTo)&&(fuelStationFilter==='Бүгд'||row.station===fuelStationFilter)&&(fuelOwnershipFilter==='Бүгд'||row.ownership===fuelOwnershipFilter)&&[row.date,row.station,row.vehicle,row.driver,row.ownership,row.note].join(' ').toLocaleLowerCase().includes(fuelSearch.trim().toLocaleLowerCase())),[allFuelRows,fuelFrom,fuelTo,fuelStationFilter,fuelOwnershipFilter,fuelSearch])
+ const visibleFuelRows=useMemo(()=>allFuelRows.filter(row=>{const hasDate=Boolean(row.date);const dateMatch=(!fuelFrom&&!fuelTo)||(hasDate&&(row.monthOnly?(!fuelFrom||row.date.slice(0,7)>=fuelFrom.slice(0,7))&&(!fuelTo||row.date.slice(0,7)<=fuelTo.slice(0,7)):(!fuelFrom||row.date>=fuelFrom)&&(!fuelTo||row.date<=fuelTo)));return dateMatch&&(fuelStationFilter==='Бүгд'||row.station===fuelStationFilter)&&(fuelOwnershipFilter==='Бүгд'||row.ownership===fuelOwnershipFilter)&&[row.dateDisplay,row.station,row.vehicle,row.driver,row.ownership,row.note].join(' ').toLocaleLowerCase().includes(fuelSearch.trim().toLocaleLowerCase())}),[allFuelRows,fuelFrom,fuelTo,fuelStationFilter,fuelOwnershipFilter,fuelSearch])
  const fuelTotalLitres=visibleFuelRows.reduce((sum,row)=>sum+row.litres,0)
  const fuelTotalCost=visibleFuelRows.reduce((sum,row)=>sum+row.total,0)
   const addFuel=()=>{const litres=Number(fuelDraft.litres),unitPrice=Number(fuelDraft.unitPrice),station=fuelDraft.station.trim();if(!fuelDraft.vehicleId||!fuelDraft.driverId||!station||litres<=0||unitPrice<=0)return note('ШТС, машин, жолооч, литр, нэгж үнийг бүрэн оруулна уу.');const entry:FuelEntry={id:uid(),...fuelDraft,station,litres,unitPrice};setDb(d=>({...d,fuelEntries:[entry,...(d.fuelEntries||[])],fuelStations:[...new Set([...(d.fuelStations||[]),station])]}));setFuelDraft({...fuelDraft,station,litres:'',unitPrice:'',note:''});setFuelFormOpen(false);note('Түлшний бүртгэл хадгалагдлаа.')}
@@ -329,7 +349,7 @@ export default function TransportRegister({drivers:sourceDrivers=[],onDriversCha
    <div className="table-scroll fuel-table-scroll">
     <table className="fuel-table">
      <thead><tr><th>ОГНОО</th><th>ШТС</th><th>МАШИН</th><th>ЭХ ҮҮСВЭР</th><th>ЖОЛООЧ</th><th>ЛИТР</th><th>НЭГЖ ҮНЭ</th><th>НИЙТ</th><th>ТАЙЛБАР</th></tr></thead>
-     <tbody>{visibleFuelRows.map(row=><tr key={row.id}><td>{row.date||'—'}</td><td>{row.station||'—'}</td><td>{row.vehicle||'—'}</td><td>{row.ownership}</td><td>{row.driver||'—'}</td><td>{fmt(row.litres)} л</td><td>{row.unitPrice?fmt(row.unitPrice)+' ₮':'—'}</td><td>{fmt(row.total)} ₮</td><td>{row.note||'—'}</td></tr>)}</tbody>
+     <tbody>{visibleFuelRows.map(row=><tr key={row.id}><td>{row.dateDisplay||'—'}</td><td>{row.station||'—'}</td><td>{row.vehicle||'—'}</td><td>{row.ownership}</td><td>{row.driver||'—'}</td><td>{fmt(row.litres)} л</td><td>{row.unitPrice?fmt(row.unitPrice)+' ₮':'—'}</td><td>{fmt(row.total)} ₮</td><td>{row.note||'—'}</td></tr>)}</tbody>
     </table>
     {!fuelImportedLoading&&!visibleFuelRows.length&&<p className="empty">Энэ шүүлтүүрт тохирох түлшний бүртгэл олдсонгүй.</p>}
    </div>
