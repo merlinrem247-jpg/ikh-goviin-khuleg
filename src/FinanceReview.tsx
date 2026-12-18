@@ -1,14 +1,15 @@
 import {useCallback,useEffect,useMemo,useState} from 'react'
 import {
   AlertTriangle,Check,CheckCircle2,ChevronLeft,ChevronRight,Filter,Fuel,History,RefreshCw,Route,Search,ShieldCheck,
-  Truck,Wallet,X
+  Truck,Wallet,X,Users
 } from 'lucide-react'
 import {supabase} from './lib/supabase'
+import TripDriverReview from './TripDriverReview'
 
-type Tab='trips'|'fuel'|'road'|'adjustments'|'history'
+type Tab='trips'|'fuel'|'road'|'adjustments'|'drivers'|'history'
 type ReviewFilter='all'|'pending'|'approved'|'rejected'
 type Row=Record<string,any>
-type Counts={trips:number;fuel:number;road:number;adjustments:number;mismatches:number;duplicates:number}
+type Counts={trips:number;fuel:number;road:number;adjustments:number;drivers:number;mismatches:number;duplicates:number}
 
 const PAGE_SIZE=40
 const money=(value:unknown)=>value===null||value===undefined||value===''?'—':new Intl.NumberFormat('mn-MN',{maximumFractionDigits:2}).format(Number(value))+' ₮'
@@ -24,7 +25,7 @@ export default function FinanceReview(){
   const [reviewNote,setReviewNote]=useState('')
   const [rows,setRows]=useState<Row[]>([])
   const [auditRows,setAuditRows]=useState<Row[]>([])
-  const [counts,setCounts]=useState<Counts>({trips:0,fuel:0,road:0,adjustments:0,mismatches:0,duplicates:0})
+  const [counts,setCounts]=useState<Counts>({trips:0,fuel:0,road:0,adjustments:0,drivers:0,mismatches:0,duplicates:0})
   const [total,setTotal]=useState(0)
   const [page,setPage]=useState(0)
   const [loading,setLoading]=useState(true)
@@ -34,16 +35,17 @@ export default function FinanceReview(){
   const [error,setError]=useState('')
 
   const loadCounts=useCallback(async()=>{
-    const [trips,fuel,road,adjustments,fuelMismatch,roadMismatch,fuelDuplicates]=await Promise.all([
+    const [trips,fuel,road,adjustments,driverCandidates,fuelMismatch,roadMismatch,fuelDuplicates]=await Promise.all([
       supabase.from('transport_trips').select('id',{count:'exact',head:true}).eq('review_status','pending'),
       supabase.from('fuel_transactions').select('id',{count:'exact',head:true}).eq('review_status','pending'),
       supabase.from('road_usage_records').select('id',{count:'exact',head:true}).eq('review_status','pending'),
       supabase.from('financial_adjustments').select('id',{count:'exact',head:true}).eq('status','pending'),
+      supabase.from('trip_driver_candidates').select('id',{count:'exact',head:true}).eq('candidate_status','suggested'),
       supabase.from('fuel_transactions').select('id',{count:'exact',head:true}).eq('reconciliation_status','mismatch'),
       supabase.from('road_usage_records').select('id',{count:'exact',head:true}).eq('reconciliation_status','mismatch'),
       supabase.from('fuel_transactions').select('id',{count:'exact',head:true}).eq('duplicate_candidate',true)
     ])
-    const results=[trips,fuel,road,adjustments,fuelMismatch,roadMismatch,fuelDuplicates]
+    const results=[trips,fuel,road,adjustments,driverCandidates,fuelMismatch,roadMismatch,fuelDuplicates]
     const failed=results.find(x=>x.error)
     if(failed?.error)throw failed.error
     setCounts({
@@ -51,6 +53,7 @@ export default function FinanceReview(){
       fuel:fuel.count||0,
       road:road.count||0,
       adjustments:adjustments.count||0,
+      drivers:driverCandidates.count||0,
       mismatches:(fuelMismatch.count||0)+(roadMismatch.count||0),
       duplicates:fuelDuplicates.count||0
     })
@@ -59,6 +62,7 @@ export default function FinanceReview(){
   const loadRows=useCallback(async()=>{
     setLoading(true);setError('')
     try{
+      if(tab==='drivers'){setRows([]);setAuditRows([]);setTotal(0);return}
       const from=page*PAGE_SIZE,to=from+PAGE_SIZE-1
       let request:any
       if(tab==='trips'){
@@ -151,6 +155,7 @@ export default function FinanceReview(){
     {id:'fuel',label:'Түлш',count:counts.fuel,icon:Fuel},
     {id:'road',label:'Замын төлбөр',count:counts.road,icon:Route},
     {id:'adjustments',label:'Суутгал',count:counts.adjustments,icon:Wallet},
+    {id:'drivers',label:'Жолоочийн холбоос',count:counts.drivers,icon:Users},
     {id:'history',label:'Үйлдлийн түүх',count:0,icon:History}
   ]
 
@@ -184,16 +189,18 @@ export default function FinanceReview(){
 
     <section className="panel finance-review-panel">
       <div className="finance-review-tabs">
-        {tabs.map(item=>{const Icon=item.icon;return <button type="button" key={item.id} className={tab===item.id?'active':''} onClick={()=>{setTab(item.id);setPage(0);setFilter(item.id==='history'?'all':'pending');setQuery('');setMessage('')}}><Icon size={16}/>{item.label}{item.count>0&&<span>{item.count.toLocaleString('mn-MN')}</span>}</button>})}
+        {tabs.map(item=>{const Icon=item.icon;return <button type="button" key={item.id} className={tab===item.id?'active':''} onClick={()=>{setTab(item.id);setPage(0);setFilter(item.id==='history'||item.id==='drivers'?'all':'pending');setQuery('');setMessage('')}}><Icon size={16}/>{item.label}{item.count>0&&<span>{item.count.toLocaleString('mn-MN')}</span>}</button>})}
       </div>
+      {tab!=='drivers'&&<>
       <div className="finance-review-toolbar">
         <div className="finance-review-search"><Search size={16}/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Машины дугаар, эзэмшигч, чиглэл хайх..."/></div>
         {tab!=='history'&&<label className="finance-review-filter"><Filter size={14}/><select value={filter} onChange={e=>{setFilter(e.target.value as ReviewFilter);setPage(0)}}><option value="pending">Хүлээгдэж буй</option><option value="approved">Баталсан</option><option value="rejected">Татгалзсан</option><option value="all">Бүгд</option></select></label>}
       </div>
       <div className="finance-review-note"><label>Шалгалтын тайлбар (заавал биш)<input value={reviewNote} onChange={e=>setReviewNote(e.target.value)} placeholder="Жишээ: Пүүний баримттай тулгасан"/></label><small>Батлах эсвэл татгалзах үед тайлбар аудитын түүхэд хадгалагдана.</small></div>
+      </>}
       {message&&<div className="finance-feedback success"><CheckCircle2 size={15}/>{message}<button onClick={()=>setMessage('')}><X size={13}/></button></div>}
       {error&&<div className="finance-feedback error"><AlertTriangle size={15}/>{error}</div>}
-      {loading?<div className="finance-loading"><span className="login-spinner"/>Мэдээлэл уншиж байна...</div>:tab==='history'?(
+      {tab==='drivers'?<TripDriverReview/>:loading?<div className="finance-loading"><span className="login-spinner"/>Мэдээлэл уншиж байна...</div>:tab==='history'?(
         <div className="table-scroll"><table className="finance-review-table"><thead><tr><th>ҮЙЛДЭЛ</th><th>ХУУЧИН ТӨЛӨВ</th><th>ШИНЭ ТӨЛӨВ</th><th>ТАЙЛБАР</th><th>ХЭЗЭЭ</th><th>ХЭН</th></tr></thead><tbody>{auditRows.map(r=><tr key={r.id}><td><b>{r.entity_type==='transport_trips'?'Рейс':r.entity_type==='fuel_transactions'?'Түлш':r.entity_type==='road_usage_records'?'Замын төлбөр':'Суутгал'}</b><small>{r.entity_id.slice(0,8)}</small></td><td>{clean(r.old_status)}</td><td>{statusPill(r.new_status)}</td><td>{clean(r.review_note)}</td><td>{dateTime(r.changed_at)}</td><td className="mono">{r.changed_by?String(r.changed_by).slice(0,8):'—'}</td></tr>)}</tbody></table>{!auditRows.length&&<p className="empty">Одоогоор баталгаажуулалтын түүх алга.</p>}</div>
       ):(
         <div className="table-scroll"><table className="finance-review-table">
@@ -212,7 +219,7 @@ export default function FinanceReview(){
           </>}
         </table>{!filteredRows.length&&<p className="empty">Энэ шүүлтүүрт мэдээлэл алга.</p>}</div>
       )}
-      <div className="finance-review-footer"><span>{total.toLocaleString('mn-MN')} мөр · {Math.min(total,page*PAGE_SIZE+1)}–{Math.min(total,(page+1)*PAGE_SIZE)}</span><div><button disabled={page===0||loading} onClick={()=>setPage(p=>Math.max(0,p-1))}><ChevronLeft size={16}/> Өмнөх</button><b>{page+1}</b><button disabled={(page+1)*PAGE_SIZE>=total||loading} onClick={()=>setPage(p=>p+1)}>Дараах <ChevronRight size={16}/></button></div></div>
+{tab!=='drivers'&&<div className="finance-review-footer"><span>{total.toLocaleString('mn-MN')} мөр · {Math.min(total,page*PAGE_SIZE+1)}–{Math.min(total,(page+1)*PAGE_SIZE)}</span><div><button disabled={page===0||loading} onClick={()=>setPage(p=>Math.max(0,p-1))}><ChevronLeft size={16}/> Өмнөх</button><b>{page+1}</b><button disabled={(page+1)*PAGE_SIZE>=total||loading} onClick={()=>setPage(p=>p+1)}>Дараах <ChevronRight size={16}/></button></div></div>}
     </section>
     <div className="finance-review-footnote"><AlertTriangle size={15}/><span>Зөрүүтэй болон давхардлын сэжигтэй түлш, замын төлбөрийг батлах боломжгүй. Баталсан бүртгэл ч жолооч, рейстэй холбогдоогүй бол цалингаас автоматаар суутгагдахгүй.</span></div>
   </div>
