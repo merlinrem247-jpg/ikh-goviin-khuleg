@@ -794,3 +794,11 @@ td.actions button+button{margin-left:6px}
 .technical-row-actions{display:flex;align-items:center;gap:5px;min-width:132px}
 .technical-delete-button{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:27px;padding:0 8px;border:1px solid #f0d5d2;border-radius:7px;background:#fff7f6;color:#b33c32;font-size:10px;font-weight:700;white-space:nowrap}
 .technical-delete-button:hover{background:#fde9e7;border-color:#d98a83}
+
+/* Driver register row actions: match the application's standard controls */
+.driver-row-actions{display:flex;align-items:center;gap:7px;white-space:nowrap}
+.driver-row-actions button{display:inline-flex;align-items:center;justify-content:center;min-height:34px;padding:0 12px;border:1px solid #d6d0c2;border-radius:8px;background:var(--paper,#fff);color:var(--text,#263247);font:600 11px Onest,sans-serif;cursor:pointer;transition:background .16s,border-color .16s,transform .16s}
+.driver-row-actions button:hover{background:var(--amber-soft,#fff3d9);border-color:var(--amber,#d58b25)}
+.driver-row-actions button.danger{color:#a33b35;border-color:#ead0cd;background:#fffafa}
+.driver-row-actions button.danger:hover{background:#fcebea;border-color:#d99a94;color:#8e2924}
+@media(max-width:650px){.driver-row-actions button{min-height:40px;padding:0 14px}}
