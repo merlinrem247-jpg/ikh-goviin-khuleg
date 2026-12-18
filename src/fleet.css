@@ -1212,3 +1212,44 @@ html,body,#root{max-width:100%;overflow-x:hidden}
  .payroll-adjustment-modal .modal-actions{flex-direction:column}
  .payroll-adjustment-modal .modal-actions button{width:100%;min-height:38px}
 }
+
+/* Shared driver register: compact, readable, and consistent across screens */
+.driver-register-panel{overflow:hidden}
+.driver-register-heading{align-items:center;gap:16px;margin-bottom:16px}
+.driver-register-title{display:flex;align-items:center;gap:9px}
+.driver-register-title>svg{color:var(--amber,#c8872d);flex-shrink:0}
+.driver-register-title h2{margin:0;font-size:16px;letter-spacing:-.2px}
+.driver-register-heading p{margin:5px 0 0;color:var(--muted,#87909c);font-size:11px}
+.driver-register-total{display:flex;align-items:center;gap:10px;padding:9px 13px;border:1px solid #ece5d8;border-radius:11px;background:#fffdf8;white-space:nowrap}
+.driver-register-total b{font-size:20px;line-height:1;color:#1c2a40;font-variant-numeric:tabular-nums}
+.driver-register-total span{font-size:10px;color:#778294}
+.driver-register-toolbar{display:flex;align-items:center;gap:9px;margin:13px 0 9px}
+.driver-register-toolbar .search{flex:1;min-width:220px}
+.driver-register-meta{display:flex;align-items:center;gap:15px;padding:0 3px 9px;color:#7e8998;font-size:10px}
+.driver-register-meta b{margin-left:4px;color:#29364b;font-size:11px;font-variant-numeric:tabular-nums}
+.driver-register-scroll{border:1px solid #e8e5dd;border-radius:11px;background:#fff;overflow:auto}
+.driver-register-table{width:100%;min-width:1080px;border-collapse:separate;border-spacing:0;table-layout:auto}
+.driver-register-table thead th{position:sticky;top:0;z-index:1;padding:12px 13px;background:#f4f1e7;border-bottom:1px solid #e9e3d6;color:#687284;font-size:9px;font-weight:750;letter-spacing:.045em;text-align:left;white-space:nowrap}
+.driver-register-table tbody td{height:58px;padding:9px 13px;border-bottom:1px solid #f0eee8;color:#344155;font-size:11px;white-space:nowrap;vertical-align:middle}
+.driver-register-table tbody tr:last-child td{border-bottom:0}
+.driver-register-table tbody tr{transition:background .14s ease}
+.driver-register-table tbody tr:hover{background:#fffaf0}
+.driver-identity{display:flex;align-items:center;gap:10px;min-width:155px}
+.driver-identity>span{display:grid;place-items:center;width:30px;height:30px;flex:0 0 30px;border-radius:9px;background:#f7edda;color:#94601b;font-size:10px;font-weight:800;letter-spacing:.02em}
+.driver-identity b{color:#202d42;font-size:11px;font-weight:700}
+.driver-data-text{color:#4e5b6d}
+.driver-bank-account{font-size:11px;font-weight:650;color:#344155;letter-spacing:.025em}
+.driver-email-text{display:block;max-width:245px;overflow:hidden;text-overflow:ellipsis;color:#536175}
+.driver-id-pill{display:inline-flex;align-items:center;justify-content:center;min-width:50px;height:23px;padding:0 8px;border:1px solid #e7eaf0;border-radius:7px;background:#f7f8fa;color:#657084;font:700 9px ui-monospace,SFMono-Regular,Consolas,monospace;letter-spacing:.04em}
+.driver-register-table .driver-row-actions{gap:6px}
+.driver-register-table .driver-row-actions button{min-height:29px;padding:0 9px;border-radius:7px;font-size:10px}
+.driver-register-table .driver-row-actions button.danger{background:#fff8f7;border-color:#efdcda;color:#a54a43}
+.driver-register-table .driver-row-actions button.danger:hover{background:#fbecea}
+@media(max-width:760px){
+ .driver-register-heading{align-items:flex-start}
+ .driver-register-total{padding:7px 9px}
+ .driver-register-total b{font-size:17px}
+ .driver-register-toolbar{flex-wrap:wrap}
+ .driver-register-toolbar .search{flex-basis:100%;min-width:100%}
+ .driver-register-meta{justify-content:space-between}
+}
