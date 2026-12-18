@@ -28,7 +28,7 @@ const fuelMonthOf=(row:ImportRow)=>{
   if(!raw)continue
   let match=raw.match(/^(\d{4})[-/.](\d{1,2})/)
   if(match)return match[1]+'-'+match[2].padStart(2,'0')
-  match=raw.match(/^(\d{1,2})\s*(?:сар|month)\b/i)
+  match=raw.match(/^(\d{1,2})\s*(?:сар|month)(?:\s|$)/i)
   if(match){
    const year=yearFromDate()
    if(year)return year+'-'+match[1].padStart(2,'0')
@@ -173,7 +173,7 @@ export default function Dashboard({onNavigate,onNewTrip}:Props){
    </section>
    <section className="dashboard-panel dashboard-fuel-monthly">
     <div className="dashboard-panel-head"><div><h2>Сар бүрийн түлшний зарцуулалт</h2><p>Хоёр компанийн түлшний литрийн нийлбэр</p></div><span className="dashboard-legend"><i/> Зарцуулалт · л</span></div>
-    {loading?<p className="empty">Түлшний мэдээлэл татаж байна...</p>:fuelMonthly.length?<><div className="dashboard-bars">{fuelMonthly.map(item=><div className="dashboard-bar-column" key={item.month} title={item.records+' бүртгэл'}><b>{fmt(item.litres,0)}</b><div className="dashboard-bar-track"><i style={{height:Math.max(3,item.litres/maxFuelMonth*100)+'%'}}/></div><small>{item.month.slice(0,4)} · {item.month.slice(5,7)} сар</small></div>)}</div><p className="dashboard-fuel-total">Нийт {fmt(fuelTotals.litres)} л · {fuelMonthly.length} сарын мэдээлэл</p></>:<p className="empty">Огноо болон литрийн утгатай түлшний бүртгэл олдсонгүй. Сар / огноо / литрийн баганыг шалгана уу.</p>}
+    {loading?<p className="empty">Түлшний мэдээлэл татаж байна...</p>:fuelMonthly.length?<><div className="dashboard-bars">{fuelMonthly.map(item=><div className="dashboard-bar-column" key={item.month} title={item.month+' · '+fmt(item.litres,0)+' л · '+item.records+' бүртгэл'}><b>{fmt(item.litres,0)}</b><div className="dashboard-bar-track"><i style={{height:Math.max(3,item.litres/maxFuelMonth*100)+'%'}}/></div><small>{monthName(item.month)}</small></div>)}</div><p className="dashboard-fuel-total">Нийт {fmt(fuelTotals.litres)} л · {fuelMonthly.length} сарын мэдээлэл</p></>:<p className="empty">Огноо болон литрийн утгатай түлшний бүртгэл олдсонгүй. Сар / огноо / литрийн баганыг шалгана уу.</p>}
    </section>
   </div>
   <section className="dashboard-panel dashboard-types-full">
