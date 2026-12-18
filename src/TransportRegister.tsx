@@ -1,4 +1,4 @@
-import {useEffect,useMemo,useState} from 'react'
+import {useEffect,useMemo,useRef,useState} from 'react'
 import {Plus,Search,Truck,Users,Package,ArrowRight,CheckCircle2,Warehouse,Download,ChevronDown} from 'lucide-react'
 import { supabase } from './lib/supabase'
 import TechnicalRegister from './TechnicalRegister'
@@ -101,6 +101,8 @@ export default function TransportRegister({drivers:sourceDrivers=[],onDriversCha
  const [recordSheet,setRecordSheet]=useState('НИЙТ')
  const [importedRows,setImportedRows]=useState<ImportedExcelRow[]>([])
  const [importedPage,setImportedPage]=useState(0)
+ const importedTableScrollRef=useRef<HTMLDivElement|null>(null)
+ const importedTopScrollRef=useRef<HTMLDivElement|null>(null)
  const [importedSearch,setImportedSearch]=useState('')
  const [searchOpen,setSearchOpen]=useState(false)
  const [searchResults,setSearchResults]=useState<ImportedExcelRow[]>([])
@@ -211,6 +213,22 @@ export default function TransportRegister({drivers:sourceDrivers=[],onDriversCha
  useEffect(()=>{localStorage.setItem(key,JSON.stringify(db))},[db])
  const importedSheetByTab:Record<string,string>={total:'НИЙТ',main:'Үндсэн',salary:'Цалин'}
  useEffect(()=>{setImportedPage(0);setImportedSearch('')},[tab])
+ useEffect(()=>{
+  const bottom=importedTableScrollRef.current
+  const top=importedTopScrollRef.current
+  if(!bottom||!top)return
+  const resize=()=>{
+   const spacer=top.firstElementChild as HTMLElement|null
+   if(spacer)spacer.style.width=bottom.scrollWidth+'px'
+   top.style.display=bottom.scrollWidth>bottom.clientWidth+1?'block':'none'
+   if(top.scrollLeft!==bottom.scrollLeft)top.scrollLeft=bottom.scrollLeft
+  }
+  resize()
+  const observer=new ResizeObserver(resize)
+  observer.observe(bottom)
+  if(bottom.firstElementChild)observer.observe(bottom.firstElementChild)
+  return()=>observer.disconnect()
+ },[tab,importedPage,importedLoading,importedRows.length,importedFrom,importedTo])
  useEffect(()=>{
   if(section!=='fuel'){setFuelImportedRows([]);return}
   let active=true;setFuelImportedLoading(true);setFuelImportedError('')
@@ -456,7 +474,10 @@ export default function TransportRegister({drivers:sourceDrivers=[],onDriversCha
        </div>
        </div>
        {importedLoading ? <p className="empty">Excel мэдээлэл татаж байна...</p> : (
-        <div className="table-scroll" style={{width:'100%',overflowX:'auto',overflowY:'visible'}}>
+        <div ref={importedTopScrollRef} className="excel-top-scroll" aria-label="Хүснэгтийг хэвтээ чиглэлд гүйлгэх" onScroll={e=>{const bottom=importedTableScrollRef.current;if(bottom&&bottom.scrollLeft!==e.currentTarget.scrollLeft)bottom.scrollLeft=e.currentTarget.scrollLeft}}>
+         <div style={{height:1,width:0}}/>
+        </div>
+        <div ref={importedTableScrollRef} className="table-scroll excel-import-scroll" onScroll={e=>{const top=importedTopScrollRef.current;if(top&&top.scrollLeft!==e.currentTarget.scrollLeft)top.scrollLeft=e.currentTarget.scrollLeft}} style={{width:'100%',overflowX:'auto',overflowY:'visible'}}>
          <table className="excel-import-table" style={{minWidth:1100,width:'max-content',borderCollapse:'separate',borderSpacing:0,tableLayout:'auto'}}>
           <thead><tr>
            <th style={{position:'sticky',left:0,top:0,zIndex:5,minWidth:105,whiteSpace:'nowrap',background:'#f1f5f9',textAlign:'center'}}>ҮЙЛДЭЛ</th>
