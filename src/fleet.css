@@ -670,3 +670,21 @@ td.actions button+button{margin-left:6px}
 .fuel-pagination button{min-height:32px;padding:0 10px;border:1px solid var(--line);border-radius:7px;background:#fff;color:var(--text);font-size:11px}
 .fuel-pagination button:disabled{opacity:.45;cursor:not-allowed}
 @media(max-width:600px){.fuel-pagination{align-items:flex-start;flex-direction:column}.fuel-pagination>div{width:100%}.fuel-pagination button{flex:1}}
+
+
+/* Fuel station multi-select filter */
+.fuel-station-filter-wrap{position:relative;min-width:138px;flex:0 0 auto}
+.fuel-station-filter-trigger{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:36px;padding:0 10px;border:1px solid var(--line);border-radius:7px;background:#fff;color:var(--text);font-size:11px;text-align:left}
+.fuel-station-filter-trigger:hover{border-color:var(--amber)}
+.fuel-station-filter-menu{position:absolute;top:calc(100% + 6px);right:0;z-index:50;width:min(280px,80vw);max-height:340px;overflow:auto;padding:8px;background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 12px 30px rgba(15,23,42,.16)}
+.fuel-station-filter-menu-head,.fuel-station-filter-menu-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:5px 4px 8px;font-size:11px}
+.fuel-station-filter-menu-head{position:sticky;top:-8px;background:#fff;border-bottom:1px solid var(--line)}
+.fuel-station-filter-menu-head button,.fuel-station-filter-menu-foot button{border:0;background:transparent;color:#96651e;font-size:11px;font-weight:700}
+.fuel-station-filter-option{display:flex!important;align-items:center;gap:8px;margin:0!important;padding:7px 5px;border-radius:6px;font-size:12px!important;cursor:pointer}
+.fuel-station-filter-option:hover{background:#faf7ef}
+.fuel-station-filter-option input{width:15px;height:15px;margin:0;accent-color:#c8872a}
+.fuel-station-filter-option span{flex:1}
+.fuel-station-filter-option small{color:var(--muted);font-size:10px}
+.fuel-station-filter-menu-foot{position:sticky;bottom:-8px;margin-top:5px;padding-top:8px;background:#fff;border-top:1px solid var(--line)}
+.fuel-station-filter-menu-foot .primary{padding:6px 13px;border:0;border-radius:6px;background:#d58b25;color:#fff}
+@media(max-width:1000px){.fuel-station-filter-wrap{flex:1;min-width:155px}}
