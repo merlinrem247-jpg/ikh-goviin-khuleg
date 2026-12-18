@@ -996,3 +996,51 @@ html,body,#root{max-width:100%;overflow-x:hidden}
 .finance-calculation-detail.missing small{white-space:normal;color:#9a6a34}
 .finance-blocked-hint{display:block;margin-top:5px;max-width:145px;color:#a06a25!important;font-size:9px!important;line-height:1.35}
 .finance-review-table{min-width:1200px}
+
+/* Trip and driver assignment review */
+.trip-driver-review{display:grid;gap:12px;padding:14px}
+.trip-driver-review-intro{display:flex;align-items:center;gap:12px;padding:14px;border:1px solid #e4e8ee;border-radius:12px;background:#fbfcfe}
+.trip-driver-review-icon{display:grid;place-items:center;width:40px;height:40px;flex:0 0 40px;border-radius:11px;background:#edf5ff;color:#2764b7}
+.trip-driver-review-intro b{font-size:14px;color:#27364a}
+.trip-driver-review-intro p{margin:4px 0 0;color:#778293;font-size:11px;line-height:1.45}
+.trip-driver-review-intro .finance-refresh{margin-left:auto}
+.trip-driver-review-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.trip-driver-review-stats>div{display:grid;gap:5px;padding:11px 13px;border:1px solid #e6e9ee;border-radius:10px;background:#fff}
+.trip-driver-review-stats small{font-size:10px;color:#7b8593}
+.trip-driver-review-stats b{font-size:19px;color:#26364b;font-variant-numeric:tabular-nums}
+.trip-driver-review-notice{display:flex;align-items:flex-start;gap:8px;padding:10px 12px;border-radius:9px;background:#fff8eb;color:#8a5b19;font-size:10px;line-height:1.5}
+.trip-driver-review-notice svg{flex:0 0 auto;margin-top:1px}
+.trip-driver-review-toolbar{display:grid;gap:9px}
+.trip-driver-review-search{display:flex;align-items:center;gap:8px;padding:0 10px;border:1px solid #e0e5eb;border-radius:8px;color:#8993a1}
+.trip-driver-review-search input{flex:1;min-width:0;height:36px;border:0;outline:0;background:transparent;font-size:11px}
+.trip-driver-review-filters{display:flex;gap:6px;flex-wrap:wrap}
+.trip-driver-review-filters button{display:flex;align-items:center;gap:6px;border:1px solid #e2e6ec;border-radius:20px;padding:6px 9px;background:#fff;color:#637083;font-size:10px;cursor:pointer}
+.trip-driver-review-filters button.active{border-color:#d69a42;background:#fff8ed;color:#965b10}
+.trip-driver-review-filters button span{font-size:9px;font-weight:700}
+.trip-driver-candidate-list{display:grid;gap:8px}
+.trip-driver-candidate{display:grid;gap:10px;padding:12px;border:1px solid #e5e9ef;border-radius:11px;background:#fff}
+.trip-driver-candidate-main{display:grid;grid-template-columns:1.1fr 1.1fr 1fr 1.2fr;gap:12px;align-items:start}
+.trip-driver-candidate-main>div{display:grid;gap:4px;min-width:0}
+.trip-driver-candidate-main b{font-size:12px;color:#26364b}
+.trip-driver-candidate-main small{font-size:10px;color:#7c8796;line-height:1.4;overflow-wrap:anywhere}
+.trip-driver-candidate-source span{font-size:10px;color:#606e80}
+.trip-driver-match-pill{display:inline-flex;width:max-content;border-radius:20px;padding:4px 8px;font-size:9px;font-weight:700}
+.trip-driver-match-pill.suggested{background:#eef7f0;color:#287647}
+.trip-driver-match-pill.needs_review{background:#fff5e7;color:#a86717}
+.trip-driver-match-pill.unmatched{background:#f1f3f6;color:#697586}
+.trip-driver-match-pill.confirmed{background:#eaf4ff;color:#2b62a3}
+.trip-driver-match-pill.rejected{background:#fff0ee;color:#a8433a}
+.trip-driver-candidate-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding-top:8px;border-top:1px solid #f0f2f5}
+.trip-driver-candidate-actions .finance-approve,.trip-driver-candidate-actions .finance-reject{display:inline-flex;align-items:center;gap:5px;border:1px solid #dce4df;border-radius:7px;padding:7px 10px;background:#f5fbf6;color:#247341;font-size:10px;font-weight:700;cursor:pointer}
+.trip-driver-candidate-actions .finance-reject{border-color:#f0dddd;background:#fff8f8;color:#a84343}
+.trip-driver-candidate-actions button:disabled{opacity:.4;cursor:not-allowed}
+.trip-driver-manual{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.trip-driver-manual select{min-width:190px;height:32px;border:1px solid #e0e5eb;border-radius:7px;padding:0 8px;background:#fff;font-size:10px;color:#344054}
+.trip-driver-flag{display:flex!important;align-items:center;gap:5px;color:#a46a20!important}
+.trip-driver-disabled-hint{color:#9a6a34;font-size:9px}
+.trip-driver-review-footer{display:flex;align-items:center;justify-content:space-between;gap:8px;color:#7d8795;font-size:10px;padding-top:8px}
+.trip-driver-review-footer>div{display:flex;align-items:center;gap:8px}
+.trip-driver-review-footer button{display:flex;align-items:center;gap:3px;border:1px solid #dfe4eb;border-radius:7px;background:#fff;padding:6px 8px;color:#344054;font-size:10px;cursor:pointer}
+.trip-driver-review-footer button:disabled{opacity:.4;cursor:not-allowed}
+@media(max-width:1000px){.trip-driver-candidate-main{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:620px){.trip-driver-review{padding:8px}.trip-driver-review-intro{align-items:flex-start;flex-wrap:wrap}.trip-driver-review-intro .finance-refresh{margin-left:52px}.trip-driver-review-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.trip-driver-candidate-main{grid-template-columns:1fr}.trip-driver-review-filters{overflow-x:auto;flex-wrap:nowrap;padding-bottom:4px}.trip-driver-review-filters button{white-space:nowrap}}
