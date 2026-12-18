@@ -82,7 +82,7 @@ const plateLatinToCyrillic:Record<string,string>={A:'А',B:'В',C:'С',E:'Е',H:
 const normalizePlate=(value:string)=>value.normalize('NFKC').toLocaleUpperCase('mn-MN')
  .replace(/[ABCEHKMOPTXY]/g,c=>plateLatinToCyrillic[c]||c)
  .replace(/[\s\-–—_]/g,'').trim()
-const findRegisteredPlate=(value:string,vehicles:Vehicle[])=>{
+const findRegisteredPlate=(value:string,vehicles:{plate:string}[])=>{
  const primary=normalizePlate(value)
  const exact=vehicles.find(v=>normalizePlate(v.plate)===primary)
  if(exact)return exact
