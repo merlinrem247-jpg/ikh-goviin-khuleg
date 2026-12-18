@@ -878,3 +878,14 @@ html,body,#root{max-width:100%;overflow-x:hidden}
 .driver-report-toggle>svg:last-child{transition:transform .18s}
 .driver-report-toggle>svg:last-child.is-open{transform:rotate(180deg)}
 .driver-report-form{padding:12px;border:1px solid var(--line,#e3e8ef);border-radius:10px;background:#fbfaf7;margin:8px 0 14px!important}
+
+.driver-section-title{display:flex;align-items:center;gap:8px}
+.driver-profile-edit-toggle{margin-left:auto;display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border:1px solid var(--line,#dfe4ec);border-radius:8px;background:#fff;color:var(--text,#263247);font:600 11px Onest,sans-serif;cursor:pointer}
+.driver-profile-edit-toggle:hover{background:#fff4df;border-color:#d58b25}
+.driver-profile-edit{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding-top:12px}
+.driver-profile-edit label{display:flex;flex-direction:column;gap:5px;font-size:11px;font-weight:600;color:#475569}
+.driver-profile-edit input{width:100%;min-width:0;min-height:36px;padding:8px 10px;border:1px solid #d8dce3;border-radius:7px;background:#fff;font:12px Onest,sans-serif;color:#172033}
+.driver-profile-edit input:focus{outline:2px solid #d58b2533;border-color:#d58b25}
+.driver-profile-edit-hint,.driver-profile-hint{grid-column:1/-1;margin:0;color:#7b8491;font-size:10px;line-height:1.5}
+.driver-profile-edit>.primary{justify-self:start;display:inline-flex;align-items:center;gap:7px;min-height:34px;padding:0 13px}
+@media(max-width:600px){.driver-profile-edit{grid-template-columns:minmax(0,1fr)}}
