@@ -802,3 +802,39 @@ td.actions button+button{margin-left:6px}
 .driver-row-actions button.danger{color:#a33b35;border-color:#ead0cd;background:#fffafa}
 .driver-row-actions button.danger:hover{background:#fcebea;border-color:#d99a94;color:#8e2924}
 @media(max-width:650px){.driver-row-actions button{min-height:40px;padding:0 14px}}
+
+/* Compact driver portal and waybill submission */
+.driver-hero{padding:17px 20px!important;min-height:92px!important;border-radius:12px!important}
+.driver-avatar{width:42px!important;height:42px!important}
+.driver-identity h2{font-size:18px!important;margin:3px 0!important}
+.driver-stats{gap:9px!important;margin:12px 0!important}
+.driver-stat{padding:12px 15px!important;min-height:84px!important}
+.driver-info-grid{gap:10px!important;margin-bottom:12px!important}
+.driver-info-card{padding:13px 15px!important}
+.driver-info-card dl>div{padding:7px 0!important}
+.driver-trips{padding:13px 15px!important}
+.driver-report-panel{padding:15px!important}
+.driver-report-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 14px;margin:12px 0 16px}
+.driver-report-form>label{display:block;font-size:11px;font-weight:600;color:var(--text,#273247)}
+.driver-report-form input:not([type=file]){display:block;width:100%;height:38px;margin-top:5px;padding:0 10px;border:1px solid var(--line,#dfe4ec);border-radius:8px;background:#fff;color:var(--text,#273247);font:12px Onest,sans-serif}
+.driver-report-form input:focus{outline:2px solid #d58b2533;border-color:var(--amber,#d58b25)}
+.driver-report-form input[readonly]{background:#f5f4ef;color:#6e7480}
+.driver-photo-field{grid-column:1/-1;display:grid;gap:7px}
+.driver-photo-field>span{font-size:11px;font-weight:700;color:var(--text,#273247)}
+.driver-photo-picker{min-height:100px;border:1px dashed #c9c2b4;border-radius:10px;background:#faf9f5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:#7c6848;cursor:pointer;overflow:hidden;padding:10px}
+.driver-photo-picker input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.driver-photo-picker b{font-size:12px}.driver-photo-picker small{font-size:10px;color:#8a91a0}
+.driver-photo-picker img{max-height:170px;max-width:100%;object-fit:contain;border-radius:7px}
+.driver-photo-remove{justify-self:start;display:inline-flex;align-items:center;gap:5px;border:1px solid #ead0cd;background:#fffafa;color:#a33b35;border-radius:7px;padding:7px 10px;font-size:11px}
+.driver-report-submit{grid-column:1/-1;display:flex;justify-content:flex-end}
+.driver-report-submit .primary{min-height:40px;display:inline-flex;align-items:center;gap:8px}
+.driver-report-list-head{display:flex;align-items:center;justify-content:space-between;border-top:1px solid var(--line,#e3e8ef);padding-top:12px;margin:10px 0}
+.driver-report-list-head b{font-size:12px}.driver-report-list-head span{font-size:10px;color:var(--muted,#7b8799)}
+.driver-report-table{min-width:980px}
+.driver-report-photo-link{display:inline-flex;align-items:center;gap:5px;color:#926019;text-decoration:none;font-weight:700}
+.driver-report-actions{display:flex;gap:5px}
+.driver-report-actions button{display:inline-flex;align-items:center;gap:4px;min-height:32px;padding:0 9px;border:1px solid var(--line);border-radius:7px;background:#fff;color:var(--text);font-size:10px;font-weight:600}
+.driver-report-actions button:first-child{background:#edf8f0;border-color:#cde8d3;color:#217447}
+.driver-report-actions .driver-report-reject{background:#fff7f5;border-color:#efd3ce;color:#a33b35}
+.driver-report-toast{padding:9px 11px;border-radius:8px;background:#fff5e3;color:#79551d;font-size:11px}
+@media(max-width:700px){.driver-report-form{grid-template-columns:1fr}.driver-report-submit{justify-content:stretch}.driver-report-submit .primary{width:100%;justify-content:center}.driver-hero{padding:13px!important}.driver-stats{grid-template-columns:repeat(3,minmax(0,1fr))!important}.driver-stat{padding:9px!important}.driver-info-grid{grid-template-columns:1fr!important}}
