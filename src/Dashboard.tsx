@@ -120,6 +120,8 @@ export default function Dashboard({onNavigate,onNewTrip}:Props){
  const fuelTotals=useMemo(()=>{
   let litres=0,cost=0,records=0
   for(const row of fuelRows){
+   const month=fuelMonthOf(row)
+   if(!month||!months.includes(month)||(period!=='all'&&month!==period))continue
    const isCompany=row.sheet_name.trim()==='Түлш ИХ говь'
    const qty=fuelQuantityOf(row)
    const amount=numberOf(row,isCompany?'Нийт':'__EMPTY_8')
@@ -127,7 +129,7 @@ export default function Dashboard({onNavigate,onNewTrip}:Props){
    cost+=amount
   }
   return {litres,cost,records}
- },[fuelRows])
+ },[fuelRows,months,period])
  const fuelMonthly=useMemo(()=>{
   const monthlyMap=new Map<string,{litres:number;records:number}>()
   for(const row of fuelRows){
@@ -168,8 +170,8 @@ export default function Dashboard({onNavigate,onNewTrip}:Props){
   </div>
   <div className="dashboard-mini-kpis">
    <article><Truck size={18}/><div><small>Рейст ашигласан машин</small><b>{loading?'—':fmt(totals.vehicles,0)}</b></div></article>
-   <article><Fuel size={18}/><div><small>Нийт түлшний зарцуулалт</small><b>{loading?'—':fmt(fuelTotals.litres)+' л'}</b></div></article>
-   <article><Activity size={18}/><div><small>Түлшний бүртгэлийн дүн</small><b>{loading?'—':money(fuelTotals.cost)}</b></div></article>
+   <article><Fuel size={18}/><div><small>{period==='all'?'Нийт түлшний зарцуулалт':monthName(period)+' · түлшний зарцуулалт'}</small><b>{loading?'—':fmt(fuelTotals.litres)+' л'}</b></div></article>
+   <article><Activity size={18}/><div><small>{period==='all'?'Түлшний нийт дүн':monthName(period)+' · түлшний дүн'}</small><b>{loading?'—':money(fuelTotals.cost)}</b></div></article>
   </div>
   <div className="dashboard-panels">
    <section className="dashboard-panel dashboard-volume">
