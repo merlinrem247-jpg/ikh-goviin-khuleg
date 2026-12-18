@@ -22,6 +22,7 @@ export default function PayrollWorkspace(){
  const [summaries,setSummaries]=useState<Summary[]>([])
  const [waitingFinance,setWaitingFinance]=useState(0)
  const [waitingFinanceMonth,setWaitingFinanceMonth]=useState(0)
+ const [approvedWithoutDriver,setApprovedWithoutDriver]=useState(0)
  const [eligibleCount,setEligibleCount]=useState(0)
  const [amounts,setAmounts]=useState<Record<string,string>>({})
  const [search,setSearch]=useState('')
@@ -36,16 +37,19 @@ export default function PayrollWorkspace(){
   setLoading(true);setError('')
   try{
    const from=monthFirst(month)
-   const [periodRes,eligibleRes,waitingRes]=await Promise.all([
+   const [periodRes,eligibleRes,waitingRes,unassignedRes]=await Promise.all([
     supabase.from('payroll_periods').select('*').eq('period_month',from).maybeSingle(),
     supabase.from('payroll_eligible_trip_driver_assignments').select('trip_id',{count:'exact',head:true}).eq('payroll_month',from),
-    supabase.from('trip_driver_candidates').select('id,trip_id,source_date,candidate_status',{count:'exact',head:true}).eq('candidate_status','confirmed')
+    supabase.from('trip_driver_candidates').select('id,trip_id,source_date,candidate_status',{count:'exact',head:true}).eq('candidate_status','confirmed'),
+    supabase.from('payroll_approved_trips_missing_driver').select('trip_id',{count:'exact',head:true})
    ])
    if(periodRes.error)throw periodRes.error
    if(eligibleRes.error)throw eligibleRes.error
    if(waitingRes.error)throw waitingRes.error
+   if(unassignedRes.error)throw unassignedRes.error
    setPeriod(periodRes.data||null)
    setEligibleCount(eligibleRes.count||0)
+   setApprovedWithoutDriver(unassignedRes.count||0)
 
    let waitingMonth=0
    let waitingTotal=0
@@ -168,9 +172,10 @@ export default function PayrollWorkspace(){
 
   <div className="payroll-workspace-kpis">
    <div><small>Санхүүгээр батлагдсан, жолоочтой рейс</small><b>{eligibleCount.toLocaleString('mn-MN')}</b></div>
+   <div><small>Батлагдсан ч жолооч холбоогүй</small><b>{approvedWithoutDriver.toLocaleString('mn-MN')}</b></div>
+   <div><small>Жолоочийн холбоос баталсан, санхүү хүлээж буй</small><b>{waitingFinance.toLocaleString('mn-MN')}</b></div>
    <div><small>Цалингийн мөр баталсан</small><b>{readyCount.toLocaleString('mn-MN')}</b></div>
-   <div><small>Цалин нягтлах</small><b>{needsReview.toLocaleString('mn-MN')}</b></div>
-   <div><small>Дүн дутуу</small><b>{missingAmount.toLocaleString('mn-MN')}</b></div>
+   <div><small>Цалин нягтлах / дүн дутуу</small><b>{(needsReview+missingAmount).toLocaleString('mn-MN')}</b></div>
    <div className="total"><small>Баталсан цалингийн нийлбэр</small><b>{money(approvedTotal)}</b></div>
   </div>
 
@@ -179,6 +184,7 @@ export default function PayrollWorkspace(){
    <span>Эх Excel-ийн “Бодогдсон цалин” ({'__EMPTY_2'}) нь санал болгосон эх дүн. Санхүү хүн мөр бүрийг нягталж батлах хүртэл цалинд орохгүй. “Урьдчилгаа” нь одоогоор лавлах мэдээлэл бөгөөд автоматаар хасагдахгүй.</span>
   </div>
 
+  {approvedWithoutDriver>0&&<div className="payroll-workspace-pending"><Clock size={15}/><span>Санхүүгээр батлагдсан боловч идэвхтэй жолооч холбоогүй рейс: <b>{approvedWithoutDriver.toLocaleString('mn-MN')}</b>. “Жолоочийн холбоос” таб дээр холбоно уу.</span></div>}
   {waitingFinance>0&&<div className="payroll-workspace-pending"><Clock size={15}/><span>Жолооч холбогдсон боловч санхүүгийн баталгааг хүлээж буй рейс: <b>{waitingFinance.toLocaleString('mn-MN')}</b>. Эдгээр рейс батлагдсаны дараа сарын цалингийн жагсаалтад орно.</span></div>}
   {waitingFinanceMonth>0&&<div className="payroll-workspace-pending"><Clock size={15}/><span>Сонгосон сард санхүүгийн баталгаа хүлээж буй жолоочтой рейс: <b>{waitingFinanceMonth}</b>.</span></div>}
   {message&&<div className="finance-feedback success"><CheckCircle2 size={15}/>{message}</div>}
