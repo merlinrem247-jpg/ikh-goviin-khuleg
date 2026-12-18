@@ -474,15 +474,15 @@ export default function TransportRegister({drivers:sourceDrivers=[],onDriversCha
    </div>}
    <div className="table-scroll fuel-table-scroll">
     <table className="fuel-table">
-     <thead><tr><th>ОГНОО</th><th>ШТС</th><th>МАШИН</th><th>ЭХ ҮҮСВЭР</th><th>ЖОЛООЧ</th><th>ЛИТР</th><th>НЭГЖ ҮНЭ</th><th>НИЙТ</th><th>ТАЙЛБАР</th></tr></thead>
-     <tbody>{fuelPageRows.map(row=><tr key={row.id}><td>{row.dateDisplay||'—'}</td><td>{row.station||'—'}</td><td>{row.vehicle||'—'}</td><td>{row.ownership}</td><td>{row.driver||'—'}</td><td>{fmt(row.litres)} л</td><td>{row.unitPrice?fmt(row.unitPrice)+' ₮':'—'}</td><td>{fmt(row.total)} ₮</td><td>{row.note||'—'}</td></tr>)}</tbody>
+     <thead><tr><th>ОГНОО</th><th>ШТС</th><th>МАШИН</th><th>ЭХ ҮҮСВЭР</th><th>ЖОЛООЧ</th><th>ЛИТР</th><th>НЭГЖ ҮНЭ</th><th>НИЙТ</th><th>ТАЙЛБАР</th><th>ҮЙЛДЭЛ</th></tr></thead>
+     <tbody>{fuelPageRows.map(row=><tr key={row.id}><td>{row.dateDisplay||'—'}</td><td>{row.station||'—'}</td><td>{row.vehicle||'—'}</td><td>{row.ownership}</td><td>{row.driver||'—'}</td><td>{fmt(row.litres)} л</td><td>{row.unitPrice?fmt(row.unitPrice)+' ₮':'—'}</td><td>{fmt(row.total)} ₮</td><td>{row.note||'—'}</td><td>{row.imported?<small>Excel эх мөр</small>:<button type="button" onClick={()=>editFuel(row.id.replace(/^manual-/,''))}>Засах</button>}</td></tr>)}</tbody>
     </table>
     {!fuelImportedLoading&&!visibleFuelRows.length&&<p className="empty">Энэ шүүлтүүрт тохирох түлшний бүртгэл олдсонгүй.</p>}
    </div>
    {visibleFuelRows.length>0&&<div className="fuel-pagination"><span>Нийт {visibleFuelRows.length.toLocaleString('mn-MN')} бүртгэл · {fuelPage+1} / {fuelPageCount} хуудас</span><div><button type="button" disabled={fuelPage===0} onClick={()=>setFuelPage(p=>Math.max(0,p-1))}>← Өмнөх</button><button type="button" disabled={fuelPage+1>=fuelPageCount} onClick={()=>setFuelPage(p=>Math.min(fuelPageCount-1,p+1))}>Дараах →</button></div></div>}
    {fuelFormOpen&&<div className="overlay fuel-entry-overlay" onClick={()=>setFuelFormOpen(false)}>
     <div className="modal tr-modal fuel-entry-modal" onClick={e=>e.stopPropagation()}>
-     <div className="head"><div><h2>Шинэ түлш бүртгэх</h2><p>ШТС, машин, жолооч болон түлшний хэмжээг оруулна.</p></div><button type="button" onClick={()=>setFuelFormOpen(false)}>×</button></div>
+     <div className="head"><div><h2>{fuelEditId?'Түлшний мэдээлэл засах':'Шинэ түлш бүртгэх'}</h2><p>ШТС, машин, жолооч болон түлшний хэмжээг оруулна.</p></div><button type="button" onClick={()=>setFuelFormOpen(false)}>×</button></div>
      <div className="tr-form-grid">
       <label>Огноо<input type="date" value={fuelDraft.date} onChange={e=>setFuelDraft({...fuelDraft,date:e.target.value})}/></label>
       <label>ШТС / Шатахуун түгээх станц<input list="fuel-station-options" value={fuelDraft.station} onChange={e=>setFuelDraft({...fuelDraft,station:e.target.value})} placeholder="ШТС-ийн нэр оруулах"/><datalist id="fuel-station-options">{fuelStationOptions.map(x=><option key={x} value={x}/>)}</datalist></label>
@@ -493,7 +493,7 @@ export default function TransportRegister({drivers:sourceDrivers=[],onDriversCha
       <label className="fuel-note-field">Тайлбар<input value={fuelDraft.note} onChange={e=>setFuelDraft({...fuelDraft,note:e.target.value})}/></label>
      </div>
      <div className="fuel-entry-total"><span>Нийт дүн</span><b>{fmt((Number(fuelDraft.litres)||0)*(Number(fuelDraft.unitPrice)||0))} ₮</b></div>
-     <div className="modal-actions"><button type="button" onClick={()=>setFuelFormOpen(false)}>Болих</button><button type="button" className="primary" onClick={addFuel}>Түлш бүртгэх</button></div>
+     <div className="modal-actions"><button type="button" onClick={()=>{setFuelFormOpen(false);setFuelEditId(null)}}>Болих</button><button type="button" className="primary" onClick={addFuel}>{fuelEditId?'Өөрчлөлт хадгалах':'Түлш бүртгэх'}</button></div>
     </div>
    </div>}
   </section>}
