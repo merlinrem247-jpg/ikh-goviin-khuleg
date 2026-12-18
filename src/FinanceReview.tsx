@@ -154,9 +154,9 @@ export default function FinanceReview(){
     {id:'history',label:'Үйлдлийн түүх',count:0,icon:History}
   ]
 
-  const reviewButtons=(row:Row,disabled=false)=><div className="finance-review-actions">
-    <button className="finance-approve" disabled={disabled||actionId===row.id} onClick={()=>void decide(row,'approved')}><Check size={14}/> Батлах</button>
-    <button className="finance-reject" disabled={disabled||actionId===row.id} onClick={()=>void decide(row,'rejected')}><X size={14}/> Татгалзах</button>
+  const reviewButtons=(row:Row,canApprove=true)=><div className="finance-review-actions">
+    <button className="finance-approve" disabled={!canApprove||Boolean(actionId)} onClick={()=>void decide(row,'approved')}><Check size={14}/> Батлах</button>
+    <button className="finance-reject" disabled={Boolean(actionId)} onClick={()=>void decide(row,'rejected')}><X size={14}/> Татгалзах</button>
   </div>
 
   const statusPill=(value:string)=><span className={'pill '+(value==='approved'||value==='confirmed'?'ok':value==='rejected'?'danger':'wait')}>{labelStatus(value)}</span>
