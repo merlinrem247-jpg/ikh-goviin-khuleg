@@ -1,5 +1,5 @@
 import {useEffect,useMemo,useState} from 'react'
-import {Plus,Search,Truck,Users,Package,ArrowRight,CheckCircle2,Warehouse,Download} from 'lucide-react'
+import {Plus,Search,Truck,Users,Package,ArrowRight,CheckCircle2,Warehouse,Download,ChevronDown} from 'lucide-react'
 import { supabase } from './lib/supabase'
 import TechnicalRegister from './TechnicalRegister'
 type Driver={id:string;name:string;phone:string;bankAccount?:string;regNumber?:string}
@@ -24,6 +24,21 @@ const salaryEditNumberFields=new Set(['_load_tons','load_tons','_unload_tons','u
 const salaryEditDateFields=new Set(['_load_date','load_date','_paid_date','paid_date'])
 const parseFuelNumber=(value:unknown)=>{const n=Number(String(value??'').replace(/,/g,'').replace(/\s/g,''));return Number.isFinite(n)?n:0}
 const parseFuelDate=(value:unknown)=>{const raw=String(value??'').trim();let m=raw.match(/^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})/);if(m)return m[1]+'-'+m[2].padStart(2,'0')+'-'+m[3].padStart(2,'0');m=raw.match(/^(\d{1,2})\/(\d{1,2})\/(\d{2}|\d{4})$/);if(m){const y=m[3].length===2?'20'+m[3]:m[3];return y+'-'+m[1].padStart(2,'0')+'-'+m[2].padStart(2,'0')}return ''}
+const canonicalFuelStation=(value:string)=>{
+ const raw=value.trim().replace(/\s+/g,' ')
+ if(!raw)return 'Тодорхойгүй'
+ const key=raw.toLocaleLowerCase('mn-MN').replace(/[^\p{L}\p{N}]/gu,'')
+ if(['содм','содмонгол'].includes(key))return 'Сод Монгол'
+ if(key.includes('шунхлай'))return 'Шунхлай'
+ if(['хөхийойл','хөхийойлтт','хөхийойлэтт','хөхийэтт','хөхийцхад'].includes(key))return 'Хөхий ойл'
+ if(['запрушик','запрушка','зарушка'].includes(key))return 'Запрушик'
+ if(key==='icic')return 'ICIC'
+ if(key==='icics')return 'ICIC S'
+ if(key==='ганцмод')return 'Ганцмод'
+ if(key==='монсуль')return 'Монсуль'
+ if(key==='хонгорбээс')return 'Хонгор бээс'
+ return raw
+}
 type ExcelRecord={id:string;sheet:string;date:string;tripNo:string;vehicle:string;driver:string;ticket:string;weight:string;amount:string;note:string;values?:Record<string,string>;computed?:Record<string,string>}
 type FuelEntry={id:string;date:string;vehicleId:string;driverId:string;station?:string;litres:number;unitPrice:number;note:string}
 type AdvanceEntry={id:string;date:string;driverId:string;amount:number;note:string}
@@ -96,7 +111,7 @@ export default function TransportRegister({drivers:sourceDrivers=[],onDriversCha
  const [fuelImportedLoading,setFuelImportedLoading]=useState(false)
  const [fuelImportedError,setFuelImportedError]=useState('')
  const [fuelPage,setFuelPage]=useState(0)
- const [fuelSearch,setFuelSearch]=useState(''),[fuelStationFilter,setFuelStationFilter]=useState('Бүгд'),[fuelOwnershipFilter,setFuelOwnershipFilter]=useState('Бүгд'),[fuelFrom,setFuelFrom]=useState(''),[fuelTo,setFuelTo]=useState(''),[importedFrom,setImportedFrom]=useState(()=>{const d=new Date();d.setDate(d.getDate()-6);return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10)}),[importedTo,setImportedTo]=useState(()=>new Date(Date.now()-new Date().getTimezoneOffset()*60000).toISOString().slice(0,10))
+ const [fuelSearch,setFuelSearch]=useState(''),[fuelStationFilter,setFuelStationFilter]=useState<string[]>([]),[fuelStationFilterOpen,setFuelStationFilterOpen]=useState(false),[fuelOwnershipFilter,setFuelOwnershipFilter]=useState('Бүгд'),[fuelFrom,setFuelFrom]=useState(''),[fuelTo,setFuelTo]=useState(''),[importedFrom,setImportedFrom]=useState(()=>{const d=new Date();d.setDate(d.getDate()-6);return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10)}),[importedTo,setImportedTo]=useState(()=>new Date(Date.now()-new Date().getTimezoneOffset()*60000).toISOString().slice(0,10))
  const [advanceDraft,setAdvanceDraft]=useState({date:today().slice(0,10),driverId:'',amount:'',note:''})
  const [deductionDraft,setDeductionDraft]=useState({date:today().slice(0,10),driverId:'',amount:'',reason:''})
  useEffect(()=>{setTab(section==='fuel'?'fuel':section==='fleet'?'vehicles':section==='settlement'?'salary':section==='trips'?'total':'movement')},[section])
@@ -178,16 +193,17 @@ export default function TransportRegister({drivers:sourceDrivers=[],onDriversCha
    const unitPrice=parseFuelNumber(companyA?data['Нэгж үнэ']:data['__EMPTY_7'])
    const explicitTotal=parseFuelNumber(companyA?data[' Нийт  ']:data['__EMPTY_8'])
    const noteBase=String(companyA?(data['Шатахууны төрөл']??''):(data['ШАТАХУУН 1-12 САР']??'')).trim()
-   return {id:'excel-'+row.id,date,dateDisplay:exactDate||monthFallback||'Огноо бүртгээгүй',monthOnly,station:String(companyA?(data['ШТС']??data['№_1']??''):(data['__EMPTY_1']??'')).trim(),vehicle:String(companyA?(data['Улсын дугаар']??''):(data['__EMPTY_3']??'')).trim(),ownership:companyA?'Их говийн хүлэгүүд':'Сүүнгийн туяа',driver:String(companyA?(data['Ачсан жолооч']??''):(data['__EMPTY_4']??'')).trim(),litres,unitPrice,total:explicitTotal||litres*unitPrice,note:monthOnly?(noteBase?'Сарын огноо · '+noteBase:'Өдөр тодорхойгүй · сарын баганаас'):noteBase,imported:true as const}
+   return {id:'excel-'+row.id,date,dateDisplay:exactDate||monthFallback||'Огноо бүртгээгүй',monthOnly,station:canonicalFuelStation(String(companyA?(data['ШТС']??data['№_1']??''):(data['__EMPTY_1']??''))),vehicle:String(companyA?(data['Улсын дугаар']??''):(data['__EMPTY_3']??'')).trim(),ownership:companyA?'Их говийн хүлэгүүд':'Сүүнгийн туяа',driver:String(companyA?(data['Ачсан жолооч']??''):(data['__EMPTY_4']??'')).trim(),litres,unitPrice,total:explicitTotal||litres*unitPrice,note:monthOnly?(noteBase?'Сарын огноо · '+noteBase:'Өдөр тодорхойгүй · сарын баганаас'):noteBase,imported:true as const}
   }).filter(row=>row.litres>0)
  },[fuelImportedRows])
  const manualFuelRows=useMemo(()=>(db.fuelEntries||[]).map(row=>{
   const vehicle=db.vehicles.find(v=>v.id===row.vehicleId);const driver=db.drivers.find(d=>d.id===row.driverId)
-  return {id:'manual-'+row.id,date:row.date,dateDisplay:row.date,monthOnly:false,station:row.station||'',vehicle:vehicle?.plate||'—',ownership:'Гараар бүртгэсэн',driver:driver?.name||'—',litres:row.litres,unitPrice:row.unitPrice,total:row.litres*row.unitPrice,note:row.note||'',imported:false as const}
+  return {id:'manual-'+row.id,date:row.date,dateDisplay:row.date,monthOnly:false,station:canonicalFuelStation(row.station||''),vehicle:vehicle?.plate||'—',ownership:'Гараар бүртгэсэн',driver:driver?.name||'—',litres:row.litres,unitPrice:row.unitPrice,total:row.litres*row.unitPrice,note:row.note||'',imported:false as const}
  }),[db.fuelEntries,db.vehicles,db.drivers])
  const allFuelRows=useMemo(()=>[...manualFuelRows,...importedFuelRows].sort((a,b)=>b.date.localeCompare(a.date)),[manualFuelRows,importedFuelRows])
  const fuelStationOptions=useMemo(()=>Array.from(new Set(allFuelRows.map(row=>row.station).filter(Boolean))).sort((a,b)=>a.localeCompare(b,'mn')),[allFuelRows])
- const visibleFuelRows=useMemo(()=>allFuelRows.filter(row=>{const hasDate=Boolean(row.date);const dateMatch=(!fuelFrom&&!fuelTo)||(hasDate&&(row.monthOnly?(!fuelFrom||row.date.slice(0,7)>=fuelFrom.slice(0,7))&&(!fuelTo||row.date.slice(0,7)<=fuelTo.slice(0,7)):(!fuelFrom||row.date>=fuelFrom)&&(!fuelTo||row.date<=fuelTo)));return dateMatch&&(fuelStationFilter==='Бүгд'||row.station===fuelStationFilter)&&(fuelOwnershipFilter==='Бүгд'||row.ownership===fuelOwnershipFilter)&&[row.dateDisplay,row.station,row.vehicle,row.driver,row.ownership,row.note].join(' ').toLocaleLowerCase().includes(fuelSearch.trim().toLocaleLowerCase())}),[allFuelRows,fuelFrom,fuelTo,fuelStationFilter,fuelOwnershipFilter,fuelSearch])
+ const fuelStationCounts=useMemo(()=>allFuelRows.reduce((counts,row)=>{if(row.station)counts.set(row.station,(counts.get(row.station)||0)+1);return counts},new Map<string,number>()),[allFuelRows])
+ const visibleFuelRows=useMemo(()=>allFuelRows.filter(row=>{const hasDate=Boolean(row.date);const dateMatch=(!fuelFrom&&!fuelTo)||(hasDate&&(row.monthOnly?(!fuelFrom||row.date.slice(0,7)>=fuelFrom.slice(0,7))&&(!fuelTo||row.date.slice(0,7)<=fuelTo.slice(0,7)):(!fuelFrom||row.date>=fuelFrom)&&(!fuelTo||row.date<=fuelTo)));return dateMatch&&(fuelStationFilter.length===0||fuelStationFilter.includes(row.station))&&(fuelOwnershipFilter==='Бүгд'||row.ownership===fuelOwnershipFilter)&&[row.dateDisplay,row.station,row.vehicle,row.driver,row.ownership,row.note].join(' ').toLocaleLowerCase().includes(fuelSearch.trim().toLocaleLowerCase())}),[allFuelRows,fuelFrom,fuelTo,fuelStationFilter,fuelOwnershipFilter,fuelSearch])
  const fuelTotalLitres=visibleFuelRows.reduce((sum,row)=>sum+row.litres,0)
  const fuelTotalCost=visibleFuelRows.reduce((sum,row)=>sum+row.total,0)
  const fuelPageSize=100
@@ -344,12 +360,21 @@ export default function TransportRegister({drivers:sourceDrivers=[],onDriversCha
    </div>
    <div className="toolbar fuel-toolbar">
     <div className="search"><Search size={15}/><input placeholder="ШТС, машин, жолооч хайх..." value={fuelSearch} onChange={e=>setFuelSearch(e.target.value)}/></div>
-    <select value={fuelStationFilter} onChange={e=>setFuelStationFilter(e.target.value)}><option value="Бүгд">Бүх ШТС</option>{fuelStationOptions.map(x=><option key={x} value={x}>{x}</option>)}</select>
+    <div className="fuel-station-filter-wrap">
+     <button type="button" className="fuel-station-filter-trigger" aria-expanded={fuelStationFilterOpen} onClick={()=>setFuelStationFilterOpen(v=>!v)}>
+      <span>{fuelStationFilter.length===0?'Бүх ШТС':fuelStationFilter.length===1?fuelStationFilter[0]:fuelStationFilter.length+' ШТС сонгосон'}</span><ChevronDown size={14}/>
+     </button>
+     {fuelStationFilterOpen&&<div className="fuel-station-filter-menu">
+      <div className="fuel-station-filter-menu-head"><b>ШТС сонгох</b><button type="button" onClick={()=>setFuelStationFilter([])}>Бүгдийг сонгох</button></div>
+      {fuelStationOptions.map(name=><label key={name} className="fuel-station-filter-option"><input type="checkbox" checked={fuelStationFilter.includes(name)} onChange={e=>setFuelStationFilter(current=>e.target.checked?[...current,name]:current.filter(x=>x!==name))}/><span>{name}</span><small>{fuelStationCounts.get(name)||0}</small></label>)}
+      <div className="fuel-station-filter-menu-foot"><button type="button" onClick={()=>setFuelStationFilter([])}>Цэвэрлэх</button><button type="button" className="primary" onClick={()=>setFuelStationFilterOpen(false)}>Болсон</button></div>
+     </div>}
+    </div>
     <select value={fuelOwnershipFilter} onChange={e=>setFuelOwnershipFilter(e.target.value)}><option value="Бүгд">Бүх эх үүсвэр</option><option value="Их говийн хүлэгүүд">Их говийн хүлэгүүд</option><option value="Сүүнгийн туяа">Сүүнгийн туяа</option><option value="Гараар бүртгэсэн">Гараар бүртгэсэн</option></select>
     <label>Эхлэх огноо<input type="date" value={fuelFrom} onChange={e=>setFuelFrom(e.target.value)}/></label>
     <label>Дуусах огноо<input type="date" min={fuelFrom||undefined} value={fuelTo} onChange={e=>setFuelTo(e.target.value)}/></label>
     <button type="button" onClick={()=>downloadCsv('tulshnii-burtgel.csv',[['Огноо','ШТС','Машин','Эх үүсвэр','Жолооч','Литр','Нэгж үнэ','Нийт','Тайлбар'],...visibleFuelRows.map(x=>[x.date,x.station,x.vehicle,x.ownership,x.driver,x.litres,x.unitPrice,x.total,x.note])])}><Download size={15}/> Татах</button>
-    <button type="button" onClick={()=>{setFuelSearch('');setFuelStationFilter('Бүгд');setFuelOwnershipFilter('Бүгд');setFuelFrom('');setFuelTo('')}}>Арилгах</button>
+    <button type="button" onClick={()=>{setFuelSearch('');setFuelStationFilter([]);setFuelStationFilterOpen(false);setFuelOwnershipFilter('Бүгд');setFuelFrom('');setFuelTo('')}}>Арилгах</button>
    </div>
    <div className="table-scroll fuel-table-scroll">
     <table className="fuel-table">
