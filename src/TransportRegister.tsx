@@ -33,7 +33,7 @@ const canonicalFuelStation=(value:string)=>{
  if(['хөхийойл','хөхийойлтт','хөхийойлэтт','хөхийэтт','хөхийцхад'].includes(key))return 'Хөхий ойл'
  if(['запрушик','запрушка','зарушка'].includes(key))return 'Запрушик'
  if(key==='icic')return 'ICIC'
- if(key==='icics')return 'ICIC S'
+ if(key==='icics')return 'ICIC'
  if(key==='ганцмод')return 'Ганцмод'
  if(key==='монсуль')return 'Монсуль'
  if(key==='хонгорбээс')return 'Хонгор бээс'
