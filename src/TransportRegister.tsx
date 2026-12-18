@@ -3,7 +3,7 @@ import {Plus,Search,Truck,Users,Package,ArrowRight,CheckCircle2,Warehouse,Downlo
 import { supabase } from './lib/supabase'
 import TechnicalRegister from './TechnicalRegister'
 import PayrollWorkspace from './PayrollWorkspace'
-type Driver={id:string;name:string;phone:string;email?:string;bankAccount?:string;regNumber?:string}
+type Driver={id:string;name:string;phone:string;email?:string;bankAccount?:string;regNumber?:string;user?:string}
 type Vehicle={id:string;plate:string;trailer:string;owner:string;ownership?:'company'|'private';source?:string;chassis?:string}
 type Leg={id:string;kind:'mine'|'khad'|'port';vehicleId:string;vehiclePlate?:string;driverIds:string[];date:string;ticket:string;gross:number;tare:number;net:number;status:'pending'|'done'}
 type Trip={id:string;createdAt:string;mode:'direct'|'transship';mineTicket:string;coalType:string;contract:string;mineLeg:Leg;khadMode:'transload'|'warehouse'|'';khadIn?:Leg;khadOut?:Leg;portLeg?:Leg;status:string;accountingType?:string;owner?:string;carrier?:string;route?:string;trailerType?:string;loadingScale?:string;loadingRate?:number;unloadDate?:string;unloadNet?:number;unloadTicket?:string;shortage?:number;paperwork?:number;loadUnloadFee?:number;exchangeRate?:number;extraCosts?:number}
@@ -73,7 +73,7 @@ calc:v=>({total:money(num(v.litres)*num(v.unitPrice))})},
 {key:'__EMPTY',label:'Тээврийн төрөл'},{key:'Ачсан огноо',label:'Ачсан огноо',kind:'date'},{key:'Буулгасан огноо',label:'Улсын дугаар'},{key:'Улсын дугаар',label:'Ачсан тн',kind:'number'},{key:'Ачсан тн',label:'Буулгасан тн',kind:'number'},{key:'__EMPTY_1',label:'Бодогдсон нийт юань',kind:'number'},{key:'Бодогдсон нийт юань',label:'Жолоочийн нэр'},{key:'Жолоочийн нэрс',label:'Дансны дугаар'},{key:'Утас',label:'Утас'},{key:'Буудал',label:'Бодогдсон юань',kind:'number'},{key:'Бодогдсон юань',label:'Ханш',kind:'number'},{key:'Пүүний төлбөр',label:'Пүүний төлбөр',kind:'number'},{key:'Ачилтын мөнгө',label:'Ачилтын мөнгө',kind:'number'},{key:'__EMPTY_2',label:'Бодогдсон цалин',kind:'number'},{key:'Урьдчилгаа ',label:'Урьдчилгаа',kind:'number'},{key:'Олгосон мөнгө ',label:'Олгосон огноо',kind:'date'}],
 calc:v=>{const gross=num(v['Буудал']),rate=num(v['Бодогдсон юань']),salary=num(v['__EMPTY_2']);return {gross:money(gross),exchangeRate:money(rate),salary:money(salary),paid:money(salary-num(v['Урьдчилгаа ']))}}}
 }
-type Props={drivers?:{id?:string;name:string;phone:string;email?:string;bankAccount?:string;regNumber?:string}[];onDriversChange?:(drivers:{id?:string;name:string;phone:string;email?:string;bankAccount?:string;regNumber?:string}[])=>void;vehicles?:{id?:string;plate:string;model?:string;trailer?:string;source?:string;chassis?:string;owner?:string}[];section?:'transport'|'fleet'|'settlement'|'fuel'|'trips'}
+type Props={drivers?:{id?:string;name:string;phone:string;email?:string;bankAccount?:string;regNumber?:string;user?:string}[];onDriversChange?:(drivers:{id?:string;name:string;phone:string;email?:string;bankAccount?:string;regNumber?:string;user?:string}[])=>void;vehicles?:{id?:string;plate:string;model?:string;trailer?:string;source?:string;chassis?:string;owner?:string}[];section?:'transport'|'fleet'|'settlement'|'fuel'|'trips'}
 const key='ikhgoviin-transport-register-v1'
 const blank:DB={drivers:[],vehicles:[],trips:[],records:[],fuelEntries:[],advances:[],deductions:[]}
 const uid=()=>String(Date.now())+'-'+Math.random().toString(36).slice(2,7)
@@ -159,15 +159,15 @@ export default function TransportRegister({drivers:sourceDrivers=[],onDriversCha
  },[sourceDrivers,sourceVehicles]);
  const loadSharedDrivers=async()=>{
   const {data,error}=await supabase.from('fleet_drivers')
-   .select('id,full_name,phone,email,reg_number,bank_account,active,created_at')
+   .select('id,driver_username,full_name,phone,email,reg_number,bank_account,active,created_at')
    .eq('active',true).order('created_at',{ascending:true})
   if(error)throw error
   const mapped:Driver[]=(data||[]).map((row:any)=>({
    id:row.id,name:row.full_name||'',phone:row.phone||'',email:row.email||'',
-   bankAccount:row.bank_account||'',regNumber:row.reg_number||''
+   bankAccount:row.bank_account||'',regNumber:row.reg_number||'',user:row.driver_username||''
   }))
   setDb(current=>({...current,drivers:mapped}))
-  onDriversChange?.(mapped.map(({id,name,phone,email,bankAccount,regNumber})=>({id,name,phone,email,bankAccount,regNumber})))
+  onDriversChange?.(mapped.map(({id,name,phone,email,bankAccount,regNumber,user})=>({id,name,phone,email,bankAccount,regNumber,user})))
   return mapped
  }
  useEffect(()=>{
