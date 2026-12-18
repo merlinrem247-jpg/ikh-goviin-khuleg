@@ -1,5 +1,5 @@
 import {useEffect,useMemo,useRef,useState} from 'react'
-import {Banknote,ClipboardList,Download,Fuel,LayoutDashboard,LogOut,Menu,Plus,Search,Settings,ShieldCheck,Truck,X,UserRound,KeyRound,UserPlus,Save,FileText,PenLine,CheckCircle2,Send,ImagePlus} from 'lucide-react'
+import {Banknote,ClipboardList,Download,Fuel,LayoutDashboard,LogOut,Menu,Plus,Search,Settings,ShieldCheck,Truck,X,UserRound,KeyRound,UserPlus,Save,FileText,PenLine,CheckCircle2,Send,ImagePlus,FileCheck2} from 'lucide-react'
 import './fleet.css'
 import TransportRegister from './TransportRegister'
 import Dashboard from './Dashboard'
@@ -7,6 +7,7 @@ import TechnicalRegister, {loadRegisteredTechnicalVehicles} from './TechnicalReg
 import CloudSync from './CloudSync'
 import DriverTripReports from './DriverTripReports'
 import { supabase } from './lib/supabase'
+import FinanceReview from './FinanceReview'
 import type { User as SupabaseUser } from '@supabase/supabase-js'
 type Driver={name:string;phone:string;email?:string;user:string;advance:number;bankAccount?:string;regNumber?:string}
 type Vehicle={id:string;plate:string;model:string;odo:number;capacity:number;status:string;source?:string;chassis?:string;trailer?:string;owner?:string}
@@ -17,7 +18,7 @@ type Safety={title:string;date:string;detail:string;attended:number[]}
 type DB={company:{name:string;reg:string;phone:string;address:string;diesel:number};drivers:Driver[];vehicles:Vehicle[];routes:Route[];trips:Trip[];repairs:Repair[];safety:Safety[]}
 const seed:DB={company:{name:'Их Говийн Хүлэгүүд ХХК',reg:'5849201',phone:'9074-0000',address:'Өмнөговь аймаг, Цогтцэций сум / Цагаан хад бааз',diesel:3500},drivers:[],vehicles:[],routes:[{name:'Тавантолгой → Цагаан хад',km:245,base:420000,bonus:4500,fuel:265},{name:'Цагаан хад → Гашуунсухайт',km:26,base:165000,bonus:2500,fuel:45},{name:'Нарийнсухайт → Шивээхүрэн',km:52,base:195000,bonus:3000,fuel:72},{name:'Ухаа худаг → Цагаан хад',km:238,base:410000,bonus:4500,fuel:258}],trips:[],repairs:[{plate:'64-08 ӨМА',date:'2026-12-14',title:'Чиргүүлийн арын тэнхлэгийн рессор солих',cost:1850000,status:'Засварт орсон'},{plate:'48-90 УНА',date:'2026-12-13',title:'Урд баруун дугуйн хийн даралт шалгах',cost:120000,status:'Хүлээгдэж буй'},{plate:'73-15 ӨМА',date:'2026-12-11',title:'Моторын тос, шүүр солих ТО-2',cost:940000,status:'Засагдсан'}],safety:[{date:'2026-12-14',title:'ХХХ хэрэглээ & Стандарт',detail:'Гаалийн талбай, пүүний бүсийн хөдөлгөөний дүрэм ба ХХХ хэрэглээ',attended:[0]},{date:'2026-12-13',title:'Өвлийн замын тээвэр',detail:'Өвлийн халтиргаатай зам ба урт чиргүүлтэй тээврийн аюулгүй ажиллагаа',attended:[0,2]}]}
 const cash=(n:number)=>new Intl.NumberFormat('mn-MN').format(n)+' ₮'
-const nav=[['dash','Хяналтын самбар',LayoutDashboard],['trips','Рейс / падаан',ClipboardList],['transport','Тээврийн бүртгэл',Truck],['fleet','Автопарк',Truck],['salary','Цалин',Banknote],['fuel','Түлш',Fuel],['safety','ХАБЭА заавар',ShieldCheck],['settings','Тохиргоо',Settings]] as const
+const nav=[['dash','Хяналтын самбар',LayoutDashboard],['trips','Рейс / падаан',ClipboardList],['transport','Тээврийн бүртгэл',Truck],['fleet','Автопарк',Truck],['salary','Цалин',Banknote],['finance','Санхүүгийн хяналт',FileCheck2],['fuel','Түлш',Fuel],['safety','ХАБЭА заавар',ShieldCheck],['settings','Тохиргоо',Settings]] as const
 export default function App(){
  const [db,setDb]=useState<DB>(()=>{try{
   const saved=JSON.parse(localStorage.getItem('ikhgoviin-db')||'null')
@@ -187,6 +188,7 @@ export default function App(){
  case 'fleet':return <TransportRegister section="fleet" drivers={db.drivers} onDriversChange={syncDrivers} vehicles={db.vehicles}/>;
  case 'drivers':return <TransportRegister section="fleet" drivers={db.drivers} onDriversChange={syncDrivers} vehicles={db.vehicles}/>;
  case 'salary':return <TransportRegister section="settlement" drivers={db.drivers} onDriversChange={syncDrivers} vehicles={db.vehicles}/>;
+  case 'finance':return <FinanceReview/>;
  case 'fuel':return <TransportRegister section="fuel" drivers={db.drivers} onDriversChange={syncDrivers} vehicles={db.vehicles}/>;
  case 'repairs':return <section className="panel"><div className="head"><h2>Засвар үйлчилгээ ба сэлбэг</h2><button className="primary" onClick={()=>{const plate=prompt('Машины дугаар?'),title=prompt('Засварын ажил?');if(plate&&title)change('repairs',[{plate,title,date:new Date().toISOString().slice(0,10),cost:0,status:'Хүлээгдэж буй'},...db.repairs])}}><Plus/> Засвар бүртгэх</button></div>{db.repairs.map((r,i)=><div className="repair" key={i}><div><b>{r.plate} · {r.title}</b><small>{r.date} · {cash(r.cost)}</small></div><select value={r.status} onChange={e=>change('repairs',db.repairs.map((x,j)=>j===i?{...x,status:e.target.value}:x))}><option>Хүлээгдэж буй</option><option>Засварт орсон</option><option>Засагдсан</option></select></div>)}</section>;
  case 'safety':return safetyPanel(false);
