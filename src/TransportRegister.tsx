@@ -493,8 +493,8 @@ export default function TransportRegister({drivers:sourceDrivers=[],onDriversCha
   {tab==='movement'&&<section className="panel"><div className="head"><div><h2>Уурхай → Цагаан хад → Боомт</h2><p>Нэг тээврийн дугаарт бүх шатны бүртгэл холбогдоно.</p></div><button className="primary" onClick={()=>setShow(true)}><Plus size={15}/> Шинэ тээвэр</button></div><div className="toolbar"><div className="search"><Search size={15}/><input placeholder="Тээврийн дугаар, машин, жолооч, гэрээ хайх" value={search} onChange={e=>setSearch(e.target.value)}/></div><button onClick={exportCsv}><Download size={15}/> CSV</button></div>
    <div className="tr-list">{trips.map(t=><article className="tr-card" key={t.id}><div className="tr-card-head"><div><b>{t.id}</b><small>{t.mode==='direct'?'Шууд тээвэр':'Дамжуулан тээвэр'} · {t.accountingType||'Тооцооны төрөл сонгоогүй'} · {t.contract||'Гэрээ сонгоогүй'} · {t.coalType}</small></div><span className="pill info">{t.status}</span></div><div className="tr-flow"><div className="tr-stage done"><CheckCircle2/><b>Уурхайн ачилт</b>{legInfo(t.mineLeg)}{t.owner&&<small>Эзэмшигч: {t.owner} · {t.carrier}</small>}{t.loadingScale&&<small>Пүү: {t.loadingScale} · Чиргүүл: {t.trailerType}</small>}</div><ArrowRight/><div className={'tr-stage '+(t.khadIn?'done':'')}><Warehouse/><b>Цагаан хад</b><small>{t.mode==='direct'?'Дамжин өнгөрөх':t.khadMode==='warehouse'?'Агуулахад буулгах':'Шууд шилжүүлэн ачих'}</small>{legInfo(t.khadIn)}</div><ArrowRight/><div className={'tr-stage '+(t.portLeg?'done':'')}><Truck/><b>Боомт</b>{legInfo(t.portLeg)}</div></div><div className="tr-actions">{t.mode==='transship'&&!t.khadIn&&<button onClick={()=>{setEditing(t);setTab('trips')}}>Цагаан хадны шат нэмэх</button>}{t.mode==='transship'&&t.khadIn&&!t.portLeg&&<button onClick={()=>setEditing({...t,portLeg:{id:'',kind:'port',vehicleId:'',driverIds:[],date:today(),ticket:'',gross:0,tare:0,net:0,status:'pending'}})}>Боомтын шат нэмэх</button>}{t.mode==='direct'&&t.portLeg&&t.portLeg.net===0&&<button onClick={()=>{setEditing({...t,portLeg:{...t.portLeg!,id:'',vehicleId:'',driverIds:[],net:0}});setDraft(d=>({...d,portVehicle:t.mineLeg.vehicleId,portDrivers:t.mineLeg.driverIds,portDate:today()}))}}>Боомтын жин бүртгэх</button>}{t.portLeg&&t.portLeg.net>0&&t.status!=='Дууссан'&&<button className="primary" onClick={()=>completeTrip(t)}>Тээвэр дуусгах</button>}{t.unloadNet&&<small>Буулгалт: {fmt(t.unloadNet)} тн · {t.unloadTicket||'Падаангүй'}</small>}</div></article>)}{!trips.length&&<p className="empty">Одоогоор тээврийн бүртгэл алга. Шинэ тээвэр үүсгэнэ үү.</p>}</div>
   </section>}
-  {tab==='drivers'&&<section className="panel">
-   <div className="head"><div><h2>{editingDriverId?'Жолоочийн мэдээлэл засах':'Жолоочийн бүртгэл'}</h2><p>Жолооч хайх, бүртгэл татах, мэдээлэл засах эсвэл шинээр нэмэх.</p></div></div>
+  {tab==='drivers'&&<section className="panel driver-register-panel">
+    <div className="head driver-register-heading"><div><div className="driver-register-title"><Users size={19}/><h2>{editingDriverId?'Жолоочийн мэдээлэл засах':'Жолоочийн бүртгэл'}</h2></div><p>Жолоочийн холбоо барих болон төлбөр тооцооны мэдээллийг нэг дор удирдана.</p></div><div className="driver-register-total"><b>{db.drivers.length}</b><span>Идэвхтэй жолооч</span></div></div>
    <div className="tr-form-grid driver-register-grid">
     <label>Жолоочийн нэр *<input value={driverDraft.name} onChange={e=>setDriverDraft({...driverDraft,name:e.target.value})} placeholder="Овог, нэр"/></label>
     <label>Утасны дугаар<input value={driverDraft.phone} onChange={e=>setDriverDraft({...driverDraft,phone:e.target.value})} placeholder="9911-2233"/></label>
@@ -508,9 +508,18 @@ export default function TransportRegister({drivers:sourceDrivers=[],onDriversCha
     <button type="button" onClick={exportDrivers}><Download size={15}/> Татах</button>
     <button type="button" className="primary" onClick={openNewDriver}><Plus size={15}/> Нэмэх</button>
    </div>
-   <div className="table-scroll"><table>
-    <thead><tr><th>НЭР</th><th>УТАС</th><th>РЕГИСТР</th><th>БАНКНЫ ДАНС</th><th>GMAIL</th><th>БҮРТГЭЛИЙН ДУГААР</th><th>ҮЙЛДЭЛ</th></tr></thead>
-    <tbody>{visibleDrivers.map(d=><tr key={d.id}><td>{d.name}</td><td>{d.phone||'—'}</td><td>{d.regNumber||'—'}</td><td className="mono">{d.bankAccount||'—'}</td><td>{d.email||'—'}</td><td className="mono">{d.id.slice(-5)}</td><td><div className="driver-row-actions"><button type="button" onClick={()=>editDriver(d)}>Засах</button><button type="button" className="danger" onClick={()=>deleteDriver(d)}>Устгах</button></div></td></tr>)}</tbody>
+   <div className="driver-register-meta"><span>Хайлтын үр дүн <b>{visibleDrivers.length}</b></span><span>Нийт бүртгэл <b>{db.drivers.length}</b></span></div>
+   <div className="table-scroll driver-register-scroll"><table className="driver-register-table">
+    <thead><tr><th>ЖОЛООЧ</th><th>УТАС</th><th>РЕГИСТР</th><th>БАНКНЫ ДАНС</th><th>GMAIL</th><th>ДУГААР</th><th>ҮЙЛДЭЛ</th></tr></thead>
+    <tbody>{visibleDrivers.map(d=><tr key={d.id}>
+     <td><div className="driver-identity"><span>{d.name.trim().split(/\s+/).map(part=>part[0]).slice(0,2).join('').toLocaleUpperCase('mn-MN')}</span><b>{d.name}</b></div></td>
+     <td><span className="driver-data-text">{d.phone||'Бүртгээгүй'}</span></td>
+     <td><span className="driver-data-text">{d.regNumber||'—'}</span></td>
+     <td className="mono driver-bank-account">{d.bankAccount||'—'}</td>
+     <td><span className="driver-email-text">{d.email||'Gmail бүртгээгүй'}</span></td>
+     <td><span className="driver-id-pill">{d.id.slice(-5).toLocaleUpperCase()}</span></td>
+     <td><div className="driver-row-actions"><button type="button" onClick={()=>editDriver(d)}>Засах</button><button type="button" className="danger" onClick={()=>deleteDriver(d)}>Идэвхгүй</button></div></td>
+    </tr>)}</tbody>
    </table>{!visibleDrivers.length&&<p className="empty">Хайлтад тохирох жолооч олдсонгүй.</p>}</div>
   </section>}
   {tab==='payroll'&&<PayrollWorkspace/>}
