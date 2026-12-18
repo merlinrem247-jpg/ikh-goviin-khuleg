@@ -1173,3 +1173,24 @@ html,body,#root{max-width:100%;overflow-x:hidden}
 .payroll-source-exceptions>div{display:grid;grid-template-columns:100px 120px 1fr;gap:8px;align-items:center;padding:6px 0;border-top:1px solid #f4e8d8;font-size:10px}
 .payroll-source-exceptions small{color:#967448;overflow-wrap:anywhere}
 @media(max-width:650px){.payroll-deduction-link{align-items:stretch;flex-direction:column}.payroll-deduction-link select{min-width:0}.payroll-source-exceptions>div{grid-template-columns:1fr auto}.payroll-source-exceptions>div small{grid-column:1/-1}}
+
+/* Monthly driver salary entry and positive/negative payroll adjustments */
+.payroll-deduction-summary{grid-template-columns:repeat(5,minmax(0,1fr))}
+.payroll-payment-kpis{grid-template-columns:repeat(5,minmax(0,1fr))}
+.payroll-base-salary-grid{grid-template-columns:1.1fr .9fr 1.5fr auto}
+.payroll-base-amount{width:150px;max-width:100%;height:32px;padding:0 8px;border:1px solid #dfe4eb;border-radius:7px;font-size:11px;font-variant-numeric:tabular-nums}
+.payroll-base-note{width:100%;min-width:130px;height:32px;padding:0 8px;border:1px solid #dfe4eb;border-radius:7px;font-size:10px}
+.payroll-base-actions{display:flex;gap:6px;align-items:center;white-space:nowrap}
+.payroll-base-actions button{min-height:30px}
+.payroll-base-salary-entry{border:1px solid #dce6f0;background:#f9fbfd}
+.payroll-base-salary-grid button{height:34px;white-space:nowrap}
+@media(max-width:1000px){
+ .payroll-deduction-summary,.payroll-payment-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .payroll-base-salary-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .payroll-manual-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:650px){
+ .payroll-base-salary-grid,.payroll-manual-grid{grid-template-columns:1fr}
+ .payroll-base-actions{flex-wrap:wrap}
+ .payroll-base-amount,.payroll-base-note{width:100%}
+}
