@@ -160,7 +160,7 @@ export default function TransportRegister({drivers:sourceDrivers=[],onDriversCha
  const loadSharedDrivers=async()=>{
   const {data,error}=await supabase.from('fleet_drivers')
    .select('id,driver_username,full_name,phone,email,reg_number,bank_account,active,created_at')
-   .eq('active',true).order('created_at',{ascending:true})
+   .eq('active',true).order('created_at',{ascending:false})
   if(error)throw error
   const mapped:Driver[]=(data||[]).map((row:any)=>({
    id:row.id,name:row.full_name||'',phone:row.phone||'',email:row.email||'',
