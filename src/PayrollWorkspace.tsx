@@ -31,7 +31,6 @@ export default function PayrollWorkspace(){
  const [summaries,setSummaries]=useState<Row[]>([])
  const [payments,setPayments]=useState<Row[]>([])
  const [drivers,setDrivers]=useState<Driver[]>([])
- const [eligibleCount,setEligibleCount]=useState(0)
  const [waitingFinance,setWaitingFinance]=useState(0)
  const [approvedWithoutDriver,setApprovedWithoutDriver]=useState(0)
  const [salaryAmounts,setSalaryAmounts]=useState<Record<string,string>>({})
@@ -59,19 +58,18 @@ export default function PayrollWorkspace(){
   setLoading(true);setError('')
   try{
    const from=monthFirst(month)
-   const [periodRes,closureRes,eligibleRes,missingRes,driverRes,deductionRes,exceptionRes,confirmedRes]=await Promise.all([
+   const [periodRes,closureRes,missingRes,driverRes,deductionRes,exceptionRes,confirmedRes]=await Promise.all([
     supabase.from('payroll_periods').select('*').eq('period_month',from).maybeSingle(),
     supabase.from('payroll_history_closures').select('*').eq('period_month',from).maybeSingle(),
-    supabase.from('payroll_eligible_trip_driver_assignments').select('trip_id',{count:'exact',head:true}).eq('payroll_month',from),
     supabase.from('payroll_approved_trips_missing_driver').select('trip_id',{count:'exact',head:true}),
     supabase.from('fleet_drivers').select('id,full_name,bank_account,active').eq('active',true).order('full_name'),
     supabase.from('payroll_deduction_lines').select('*').eq('period_month',from).order('occurred_at',{ascending:false}),
     supabase.from('payroll_source_exceptions').select('*').eq('status','needs_review').order('source_row_number'),
     supabase.from('trip_driver_candidates').select('id,trip_id,source_date',{count:'exact',head:true}).eq('candidate_status','confirmed')
    ])
-   for(const r of [periodRes,closureRes,eligibleRes,missingRes,driverRes,deductionRes,exceptionRes,confirmedRes])if(r.error)throw r.error
+   for(const r of [periodRes,closureRes,missingRes,driverRes,deductionRes,exceptionRes,confirmedRes])if(r.error)throw r.error
    setPeriod(periodRes.data||null);setClosure(closureRes.data||null)
-   setEligibleCount(eligibleRes.count||0);setApprovedWithoutDriver(missingRes.count||0)
+   setApprovedWithoutDriver(missingRes.count||0)
    setDrivers((driverRes.data||[]) as Driver[])
    setDeductions(deductionRes.data||[])
    setSourceExceptions(exceptionRes.data||[])
@@ -115,7 +113,7 @@ export default function PayrollWorkspace(){
    setDeductionNotes({});setSelectedDeductionDrivers({})
   }catch(e){
    setError(e instanceof Error?e.message:'Цалингийн мэдээлэл татахад алдаа гарлаа.')
-   setSalaryEntries([]);setDeductions([]);setSummaries([]);setPayments([]);setPeriod(null);setEligibleCount(0)
+   setSalaryEntries([]);setDeductions([]);setSummaries([]);setPayments([]);setPeriod(null);setApprovedWithoutDriver(0);setWaitingFinance(0)
   }finally{setLoading(false)}
  },[month])
 
@@ -315,7 +313,7 @@ export default function PayrollWorkspace(){
      <div><b><Wallet size={15}/> Жолоочийн сарын үндсэн цалин оруулах</b><small>Рейс бүрээр салгахгүй. Нэг жолоочийн тухайн сарын нийт үндсэн цалинг нэг дүнгээр оруулна.</small></div>
      <div className="payroll-manual-grid payroll-base-salary-grid">
       <select value={salaryDriver} onChange={e=>setSalaryDriver(e.target.value)} disabled={!draft||closed}>
-       <option value="">Жолооч сонгох...</option>{drivers.map(d=><option key={d.id} value={d.id}>{d.full_name}</option>)}
+       <option value="">Жолооч сонгох...</option>{drivers.filter(d=>!salaryEntries.some(x=>x.driver_id===d.id)).map(d=><option key={d.id} value={d.id}>{d.full_name}</option>)}
       </select>
       <input type="number" min="1" step="0.01" value={salaryAmount} onChange={e=>setSalaryAmount(e.target.value)} placeholder="Үндсэн цалин ₮" disabled={!draft||closed}/>
       <input value={salaryNote} onChange={e=>setSalaryNote(e.target.value)} placeholder="Тайлбар (заавал биш)" disabled={!draft||closed}/>
