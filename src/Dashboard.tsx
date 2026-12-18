@@ -147,6 +147,7 @@ export default function Dashboard({onNavigate,onNewTrip}:Props){
  },[fuelMonthly,months,period])
  const maxMonth=Math.max(1,...totals.monthly.map(x=>x.tons))
  const maxFuelMonth=Math.max(1,...visibleFuelMonthly.map(x=>x.litres))
+ const visibleFuelTotal=visibleFuelMonthly.reduce((sum,item)=>sum+item.litres,0)
  const maxType=Math.max(1,...totals.types.map(x=>x.trips))
 
  return <div className="dashboard-screen">
@@ -167,7 +168,7 @@ export default function Dashboard({onNavigate,onNewTrip}:Props){
   </div>
   <div className="dashboard-mini-kpis">
    <article><Truck size={18}/><div><small>Рейст ашигласан машин</small><b>{loading?'—':fmt(totals.vehicles,0)}</b></div></article>
-   <article><Fuel size={18}/><div><small>Түлшний зарцуулалт</small><b>{loading?'—':fmt(fuelTotals.litres)+' л'}</b></div></article>
+   <article><Fuel size={18}/><div><small>Нийт түлшний зарцуулалт</small><b>{loading?'—':fmt(fuelTotals.litres)+' л'}</b></div></article>
    <article><Activity size={18}/><div><small>Түлшний бүртгэлийн дүн</small><b>{loading?'—':money(fuelTotals.cost)}</b></div></article>
   </div>
   <div className="dashboard-panels">
@@ -177,7 +178,7 @@ export default function Dashboard({onNavigate,onNewTrip}:Props){
    </section>
    <section className="dashboard-panel dashboard-fuel-monthly">
     <div className="dashboard-panel-head"><div><h2>Сар бүрийн түлшний зарцуулалт</h2><p>Хоёр компанийн түлшний литрийн нийлбэр</p></div><span className="dashboard-legend"><i/> Зарцуулалт · л</span></div>
-    {loading?<p className="empty">Түлшний мэдээлэл татаж байна...</p>:visibleFuelMonthly.length?<><div className="dashboard-bars">{visibleFuelMonthly.map(item=><div className="dashboard-bar-column" key={item.month} title={item.month+' · '+fmt(item.litres,0)+' л · '+item.records+' бүртгэл'}><b>{fmt(item.litres,0)}</b><div className="dashboard-bar-track"><i style={{height:Math.max(3,item.litres/maxFuelMonth*100)+'%'}}/></div><small>{monthName(item.month)}</small></div>)}</div><p className="dashboard-fuel-total">Нийт {fmt(fuelTotals.litres)} л · {visibleFuelMonthly.length} сарын мэдээлэл</p></>:<p className="empty">Сонгосон хугацаанд огноо болон литрийн утгатай түлшний бүртгэл олдсонгүй.</p>}
+    {loading?<p className="empty">Түлшний мэдээлэл татаж байна...</p>:visibleFuelMonthly.length?<><div className="dashboard-bars">{visibleFuelMonthly.map(item=><div className="dashboard-bar-column" key={item.month} title={item.month+' · '+fmt(item.litres,0)+' л · '+item.records+' бүртгэл'}><b>{fmt(item.litres,0)}</b><div className="dashboard-bar-track"><i style={{height:Math.max(3,item.litres/maxFuelMonth*100)+'%'}}/></div><small>{monthName(item.month)}</small></div>)}</div><p className="dashboard-fuel-total">Харагдаж буй хугацаа: {fmt(visibleFuelTotal)} л · {visibleFuelMonthly.length} сар</p></>:<p className="empty">Сонгосон хугацаанд огноо болон литрийн утгатай түлшний бүртгэл олдсонгүй.</p>}
    </section>
   </div>
   <section className="dashboard-panel dashboard-types-full">
