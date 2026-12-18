@@ -118,7 +118,7 @@ export default function App(){
  useEffect(()=>{if(db.vehicles.length&&form.vehicle<0)setForm(current=>({...current,vehicle:0}))},[db.vehicles.length,form.vehicle])
  useEffect(()=>{const company={...db.company} as DB['company']&{password?:string};delete company.password;const drivers=db.drivers.map(d=>{const driver={...d} as Driver&{code?:string};delete driver.code;return driver});localStorage.setItem('ikhgoviin-db',JSON.stringify({...db,company,drivers}))},[db])
  const change=<K extends keyof DB>(k:K,v:DB[K])=>setDb(d=>({...d,[k]:v}))
- const syncDrivers=(incoming:Pick<Driver,'id'|'name'|'phone'|'email'|'bankAccount'|'regNumber'|'user'>[])=>setDb(current=>({
+ const syncDrivers=(incoming:{id?:string;name:string;phone:string;email?:string;bankAccount?:string;regNumber?:string;user?:string}[])=>setDb(current=>({
   ...current,
   drivers:incoming.map((driver,index)=>{
    const normalizedName=driver.name.trim().toLocaleLowerCase('mn-MN')
