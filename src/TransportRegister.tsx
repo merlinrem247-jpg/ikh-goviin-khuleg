@@ -78,9 +78,20 @@ const blank:DB={drivers:[],vehicles:[],trips:[],records:[],fuelEntries:[],advanc
 const uid=()=>String(Date.now())+'-'+Math.random().toString(36).slice(2,7)
 const downloadCsv=(filename:string,rows:unknown[][])=>{const csv=rows.map(row=>row.map(v=>'\"'+String(v??'').replace(/\"/g,'\"\"')+'\"').join(',')).join(String.fromCharCode(10));const a=document.createElement('a'),url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.href=url;a.download=filename;a.click();URL.revokeObjectURL(url)}
 const fmt=(n:number)=>new Intl.NumberFormat('mn-MN',{maximumFractionDigits:2}).format(n)
+const plateLatinToCyrillic:Record<string,string>={A:'А',B:'В',C:'С',E:'Е',H:'Н',K:'К',M:'М',O:'О',P:'Р',T:'Т',X:'Х',Y:'У'}
 const normalizePlate=(value:string)=>value.normalize('NFKC').toLocaleUpperCase('mn-MN')
- .replace(/[ABCEHKMOPTXY]/g,c=>({A:'А',B:'В',C:'С',E:'Е',H:'Н',K:'К',M:'М',O:'О',P:'Р',T:'Т',X:'Х',Y:'У'}[c]||c))
+ .replace(/[ABCEHKMOPTXY]/g,c=>plateLatinToCyrillic[c]||c)
  .replace(/[\s\-–—_]/g,'').trim()
+const findRegisteredPlate=(value:string,vehicles:Vehicle[])=>{
+ const primary=normalizePlate(value)
+ const exact=vehicles.find(v=>normalizePlate(v.plate)===primary)
+ if(exact)return exact
+ if(/[Yy]/.test(value)){
+  const alternate=normalizePlate(value.replace(/[Yy]/g,'Ү'))
+  return vehicles.find(v=>normalizePlate(v.plate)===alternate)||null
+ }
+ return null
+}
 
 const today=()=>new Date().toISOString().slice(0,16)
 export default function TransportRegister({drivers:sourceDrivers=[],onDriversChange,vehicles:sourceVehicles=[],section='transport'}:Props){
@@ -267,7 +278,7 @@ export default function TransportRegister({drivers:sourceDrivers=[],onDriversCha
     const salaryColumns=[
       {key:'_route',label:'Тээврийн төрөл / чиглэл',fallback:['__EMPTY']},
       {key:'_load_date',label:'Ачилтын огноо',fallback:['Ачсан огноо']},
-      {key:'_vehicle_plate',label:'Улсын дугаар',fallback:['Буулгасан огноо']},
+      {key:'_vehicle_plate',label:'Улсын дугаар',fallback:['Улсын дугаар','Тээврийн хэрэгслийн дугаар','ТХ дугаар','Машин №']},
       {key:'_load_tons',label:'Ачсан жин (тн)',fallback:['Улсын дугаар']},
       {key:'_unload_tons',label:'Буулгасан жин (тн)',fallback:['Ачсан тн']},
       {key:'_tariff',label:'Тариф / нэгж үнэ',fallback:['Буулгасан тн']},
@@ -309,7 +320,7 @@ export default function TransportRegister({drivers:sourceDrivers=[],onDriversCha
       const raw=displayCell(row,k);
       if(raw==='—')return null;
       const normalized=normalizePlate(raw);
-      return sourceVehicles.find(v=>normalizePlate(v.plate)===normalized)||null;
+      return findRegisteredPlate(raw,sourceVehicles);
     };
     const displayExcelCell=(row:ImportedExcelRow,k:string)=>{
       const value=displayCell(row,k);
