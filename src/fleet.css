@@ -872,3 +872,9 @@ html,body,#root{max-width:100%;overflow-x:hidden}
 .driver-home .table-scroll{max-width:100%;overflow-x:auto!important}
 .driver-home .table-scroll table{min-width:900px}
 @media(max-width:760px){.main{width:100%;margin-left:0}.content{padding:14px 10px}.driver-home .driver-info-grid{grid-template-columns:minmax(0,1fr)!important}.driver-home .driver-stats{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+
+.driver-report-toggle{display:inline-flex;align-items:center;gap:7px;min-height:34px;padding:0 12px;border:1px solid var(--line,#dfe4ec);border-radius:8px;background:#fff;color:var(--text,#273247);font:600 11px Onest,sans-serif;cursor:pointer}
+.driver-report-toggle:hover{background:var(--amber-soft,#fff3d9);border-color:var(--amber,#d58b25)}
+.driver-report-toggle>svg:last-child{transition:transform .18s}
+.driver-report-toggle>svg:last-child.is-open{transform:rotate(180deg)}
+.driver-report-form{padding:12px;border:1px solid var(--line,#e3e8ef);border-radius:10px;background:#fbfaf7;margin:8px 0 14px!important}
