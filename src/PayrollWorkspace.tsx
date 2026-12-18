@@ -75,7 +75,7 @@ export default function PayrollWorkspace(){
    if(confirmedError)throw confirmedError
    const confirmed=confirmedRows||[]
    const tripIds=[...new Set(confirmed.map((x:Row)=>x.trip_id).filter(Boolean))]
-   let waitingTotal=0,waitingMonth=0
+   let waitingTotal=0
    if(tripIds.length){
     const {data:tripStatuses,error:tripError}=await supabase.from('transport_trips')
      .select('id,review_status,loading_at,unloading_at,accounting_period').in('id',tripIds)
@@ -85,11 +85,9 @@ export default function PayrollWorkspace(){
      const t=byId.get(String(c.trip_id))
      if(t?.review_status==='approved')continue
      waitingTotal++
-     const tripMonth=String(t?.accounting_period||t?.unloading_at||t?.loading_at||c.source_date||'').slice(0,7)
-     if(tripMonth===month)waitingMonth++
     }
    }
-   setWaitingFinance(waitingTotal);setWaitingFinanceMonth(waitingMonth)
+   setWaitingFinance(waitingTotal)
 
    if(!periodRes.data){
     setLines([]);setSummaries([]);setPayments([]);setAmounts({})
@@ -205,6 +203,7 @@ export default function PayrollWorkspace(){
  }
 
  const pay=async(driverId:string,net:number)=>{
+  if(!period){setError('Сарын цалингийн мэдээлэл олдсонгүй.');return}
   const d=paymentDrafts[driverId]||{amount:String(net),date:dateToday(),method:'bank_transfer' as const,reference:'',note:''}
   const amount=Number(d.amount)
   if(!Number.isFinite(amount)||amount<=0||!d.date){setError('Олголтын огноо, дүнг зөв оруулна уу.');return}
@@ -326,6 +325,7 @@ export default function PayrollWorkspace(){
 
   {tab==='deductions'&&<section className="payroll-tab-panel">
    <div className="payroll-deduction-summary">
+    <div><small>Баталсан бүх суутгал</small><b>{money(approvedDeduction)}</b></div>
     <div><small>Урьдчилгаа · баталсан</small><b>{money(deductions.filter(x=>x.deduction_type==='advance'&&x.status==='approved').reduce((s,x)=>s+n(x.amount_mnt),0))}</b></div>
     <div><small>Түлш · баталсан</small><b>{money(deductions.filter(x=>x.deduction_type==='fuel'&&x.status==='approved').reduce((s,x)=>s+n(x.amount_mnt),0))}</b></div>
     <div><small>Бусад · баталсан</small><b>{money(deductions.filter(x=>x.deduction_type==='other'&&x.status==='approved').reduce((s,x)=>s+n(x.amount_mnt),0))}</b></div>
