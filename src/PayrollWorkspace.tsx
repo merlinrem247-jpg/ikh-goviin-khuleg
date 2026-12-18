@@ -48,6 +48,7 @@ export default function PayrollWorkspace(){
    setEligibleCount(eligibleRes.count||0)
 
    let waitingMonth=0
+   let waitingTotal=0
    const {data:confirmedCandidates,error:confirmedError}=await supabase.from('trip_driver_candidates')
     .select('id,trip_id,source_date,candidate_status').eq('candidate_status','confirmed')
    if(confirmedError)throw confirmedError
@@ -59,13 +60,14 @@ export default function PayrollWorkspace(){
     const byId=new Map((pendingTrips||[]).map((t:Row)=>[t.id,t]))
     for(const c of confirmed){
      const t=byId.get(c.trip_id)
-     if(!t||t.review_status==='approved')continue
-     const date=String(t.accounting_period||t.unloading_at||t.loading_at||c.source_date||'').slice(0,7)
+     if(t&&t.review_status==='approved')continue
+     waitingTotal++
+     const date=String(t?.accounting_period||t?.unloading_at||t?.loading_at||c.source_date||'').slice(0,7)
      if(date===month)waitingMonth++
     }
    }
    setWaitingFinanceMonth(waitingMonth)
-   setWaitingFinance(confirmed.filter((c:Row)=>true).length-waitingMonth+waitingMonth)
+   setWaitingFinance(waitingTotal)
 
    if(!periodRes.data){
     setLines([]);setSummaries([]);setAmounts({})
