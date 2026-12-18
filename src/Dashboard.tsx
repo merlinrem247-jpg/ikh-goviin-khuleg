@@ -7,7 +7,29 @@ type Props={onNavigate:(page:string)=>void;onNewTrip:()=>void}
 type Totals={count:number;loaded:number;unloaded:number;unloadedCount:number;missingUnload:number;fee:number;vehicles:number;monthly:{month:string;tons:number;trips:number}[];types:{name:string;tons:number;trips:number}[];recent:ImportRow[]}
 const textOf=(row:ImportRow,key:string)=>{const exact=row.row_data?.[key];if(exact!==undefined&&exact!==null)return String(exact).trim();const found=Object.keys(row.row_data||{}).find(k=>k.trim()===key.trim());const value=found?row.row_data[found]:undefined;return value===undefined||value===null?'':String(value).trim()}
 const numberOf=(row:ImportRow,key:string)=>{const raw=textOf(row,key).replace(/[\s,]/g,'').replace(/[₮¥]/g,'');const n=Number(raw);return Number.isFinite(n)?n:0}
-const monthOf=(row:ImportRow)=>{const month=textOf(row,'Огноо');if(/^\d{4}-\d{2}/.test(month))return month.slice(0,7);return textOf(row,'Ачилт хийсэн огноо').slice(0,7)}
+const monthOf=(row:ImportRow)=>{const month=textOf(row,'Огноо');if(/^\d{4}[-/.]\d{1,2}/.test(month))return month.slice(0,7).replace(/[/.]/g,'-');return textOf(row,'Ачилт хийсэн огноо').slice(0,7)}
+const fuelMonthOf=(row:ImportRow)=>{
+ const candidates=['month','Сар','Огноо','Авсан огноо','date','Date','Огноо, цаг','__EMPTY_4','__EMPTY_3']
+ for(const key of candidates){
+  const raw=textOf(row,key)
+  if(!raw)continue
+  let match=raw.match(/^(\d{4})[-/.](\d{1,2})/)
+  if(match)return match[1]+'-'+match[2].padStart(2,'0')
+  match=raw.match(/^(\d{1,2})[./-](\d{1,2})[./-](\d{4})/)
+  if(match)return match[3]+'-'+match[2].padStart(2,'0')
+  match=raw.match(/^(\d{4})\D{1,8}(\d{1,2})\s*(?:сар|month)?/i)
+  if(match)return match[1]+'-'+match[2].padStart(2,'0')
+ }
+ return ''
+}
+const fuelQuantityOf=(row:ImportRow)=>{
+ const preferred=row.sheet_name.trim()==='Түлш ИХ говь'?'__EMPTY_1':'__EMPTY_6'
+ for(const key of [preferred,'Литр','литр','litres','liters','Түлшний хэмжээ','Түлшний хэмжээ (л)']){
+  const quantity=numberOf(row,key)
+  if(quantity>0)return quantity
+ }
+ return 0
+}
 const fmt=(n:number,digits=1)=>new Intl.NumberFormat('mn-MN',{maximumFractionDigits:digits}).format(n)
 const money=(n:number)=>n>=1_000_000_000?fmt(n/1_000_000_000,2)+' тэрбум ₮':n>=1_000_000?fmt(n/1_000_000,1)+' сая ₮':fmt(n,0)+' ₮'
 const monthName=(month:string)=>month.length>=7?month.slice(5,7)+' сар':month
@@ -69,14 +91,28 @@ export default function Dashboard({onNavigate,onNewTrip}:Props){
   let litres=0,cost=0,records=0
   for(const row of fuelRows){
    const isCompany=row.sheet_name.trim()==='Түлш ИХ говь'
-   const qty=numberOf(row,isCompany?'__EMPTY_1':'__EMPTY_6')
+   const qty=fuelQuantityOf(row)
    const amount=numberOf(row,isCompany?'Нийт':'__EMPTY_8')
    if(qty>0){litres+=qty;records+=1}
    cost+=amount
   }
   return {litres,cost,records}
  },[fuelRows])
+ const fuelMonthly=useMemo(()=>{
+  const monthlyMap=new Map<string,{litres:number;records:number}>()
+  for(const row of fuelRows){
+   const month=fuelMonthOf(row)
+   const litres=fuelQuantityOf(row)
+   if(!month||litres<=0)continue
+   const item=monthlyMap.get(month)||{litres:0,records:0}
+   item.litres+=litres
+   item.records+=1
+   monthlyMap.set(month,item)
+  }
+  return Array.from(monthlyMap,([month,value])=>({month,...value})).sort((a,b)=>a.month.localeCompare(b.month))
+ },[fuelRows])
  const maxMonth=Math.max(1,...totals.monthly.map(x=>x.tons))
+ const maxFuelMonth=Math.max(1,...fuelMonthly.map(x=>x.litres))
  const maxType=Math.max(1,...totals.types.map(x=>x.trips))
 
  return <div className="dashboard-screen">
@@ -110,6 +146,12 @@ export default function Dashboard({onNavigate,onNewTrip}:Props){
     {loading?<p className="empty">Мэдээлэл татаж байна...</p>:totals.types.map(item=><div className="dashboard-type-row" key={item.name}><div><b>{item.name}</b><span>{fmt(item.trips,0)} рейс · {fmt(item.tons)} тн</span></div><div className="dashboard-type-track"><i style={{width:(item.trips/maxType*100)+'%'}}/></div></div>)}
    </section>
   </div>
+  <div className="dashboard-panels dashboard-fuel-monthly-wrap">
+   <section className="dashboard-panel dashboard-fuel-monthly">
+    <div className="dashboard-panel-head"><div><h2>Сар бүрийн түлшний зарцуулалт</h2><p>Импортолсон түлшний бүртгэл дэх литрийн нийлбэр</p></div><span className="dashboard-legend"><i/> Зарцуулалт · л</span></div>
+    {loading?<p className="empty">Түлшний мэдээлэл татаж байна...</p>:fuelMonthly.length?<><div className="dashboard-bars">{fuelMonthly.map(item=><div className="dashboard-bar-column" key={item.month} title={item.records+' бүртгэл'}><b>{fmt(item.litres,0)}</b><div className="dashboard-bar-track"><i style={{height:Math.max(3,item.litres/maxFuelMonth*100)+'%'}}/></div><small>{item.month.slice(0,4)} · {item.month.slice(5,7)} сар</small></div>)}</div><p className="dashboard-fuel-total">Нийт {fmt(fuelTotals.litres)} л · {fuelMonthly.length} сарын мэдээлэл</p></>:<p className="empty">Огноо болон литрийн утгатай түлшний бүртгэл олдсонгүй.</p>}
+   </section>
+  </div>
   <div className="dashboard-bottom-grid">
    <section className="dashboard-panel dashboard-attention">
     <div className="dashboard-panel-head"><div><h2>Анхаарах мэдээлэл</h2><p>Excel-д буулгалтын огноо эсвэл жин дутуу бүртгэл</p></div><AlertTriangle size={18}/></div>
@@ -128,6 +170,6 @@ export default function Dashboard({onNavigate,onNewTrip}:Props){
    <div className="dashboard-panel-head"><div><h2>Сүүлийн импортолсон рейсүүд</h2><p>Ачилтын огноогоор эрэмбэлсэн сүүлийн бүртгэл</p></div><button type="button" onClick={()=>onNavigate('trips')}>Бүгдийг харах <ArrowUpRight size={15}/></button></div>
    {loading?<p className="empty">Бүртгэл татаж байна...</p>:<div className="table-scroll"><table><thead><tr><th>АЧИЛТЫН ОГНОО</th><th>УЛСЫН ДУГААР</th><th>ЭЗЭМШИГЧ</th><th>ТЭЭВРИЙН ТӨРӨЛ</th><th>АЧСАН ЖИН</th><th>БУУЛГАСАН ЖИН</th><th>ТЭЭВРИЙН ХӨЛС</th></tr></thead><tbody>{totals.recent.map(row=><tr key={row.id}><td>{textOf(row,'Ачилт хийсэн огноо')||textOf(row,'Огноо')||'—'}</td><td><b className="mono">{textOf(row,'Тээврийн хэрэгслийн дугаар')||'—'}</b></td><td>{textOf(row,'Эзэмшигч')||'—'}</td><td>{textOf(row,'Тээврийн чиглэл')||'—'}</td><td>{fmt(numberOf(row,'Цэвэр жин(кг)'))} тн</td><td>{numberOf(row,'Буулгасан жин')?fmt(numberOf(row,'Буулгасан жин'))+' тн':'—'}</td><td>{money(numberOf(row,'Тээврийн хөлс'))}</td></tr>)}</tbody></table>{!totals.recent.length&&<p className="empty">Одоогоор мэдээлэл алга.</p>}</div>}
   </section>
-  <p className="dashboard-source-note">Эх сурвалж: Supabase дахь “НИЙТ”, “Түлш ИХ говь”, “Түлш Сүүнгийн туяа” импортолсон Excel хуудас. Хугацааны сонголт нь рейсийн үзүүлэлтүүдэд үйлчилнэ; түлшний нийлбэр нь бүх импортолсон хугацааг хамарна.</p>
+  <p className="dashboard-source-note">Эх сурвалж: Supabase дахь “НИЙТ”, “Түлш ИХ говь”, “Түлш Сүүнгийн туяа” импортолсон Excel хуудас. Хугацааны сонголт нь рейсийн үзүүлэлтүүдэд үйлчилнэ; түлшний сарын график бүх импортолсон хугацааг хамарна.</p>
  </div>
 }
