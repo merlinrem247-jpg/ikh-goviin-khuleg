@@ -913,3 +913,9 @@ html,body,#root{max-width:100%;overflow-x:hidden}
 .safety-ack-list .ack-done{background:#e9f7ef;color:#16734f}
 .safety-ack-list .ack-pending{background:#f2f4f7;color:#667085}
 @media(max-width:640px){.safety-document-head{flex-direction:column}.safety-sign-form .modal-actions{flex-wrap:wrap}.safety-sign-form .modal-actions button{width:100%}}
+
+.safety-signature-area{display:grid;gap:7px}
+.safety-signature-title{display:flex;align-items:center;justify-content:space-between;color:#344054;font-size:12px}
+.safety-signature-title button{border:1px solid #d9dee7;background:#fff;color:#667085;border-radius:7px;padding:5px 10px;font-size:11px;cursor:pointer}
+.safety-signature-canvas{display:block;width:100%;height:145px;border:1px dashed #b8c1ce;border-radius:9px;background:repeating-linear-gradient(to bottom,#fff 0,#fff 47px,#edf0f4 48px,#fff 49px);touch-action:none;cursor:crosshair}
+.safety-signature-area small{font-size:10px;color:#8993a1}
