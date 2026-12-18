@@ -27,6 +27,8 @@ export default function PayrollWorkspace(){
  const [closure,setClosure]=useState<Row|null>(null)
  const [lines,setLines]=useState<Line[]>([])
  const [deductions,setDeductions]=useState<Row[]>([])
+ const [sourceExceptions,setSourceExceptions]=useState<Row[]>([])
+ const [selectedDeductionDrivers,setSelectedDeductionDrivers]=useState<Record<string,string>>({})
  const [summaries,setSummaries]=useState<Row[]>([])
  const [payments,setPayments]=useState<Row[]>([])
  const [drivers,setDrivers]=useState<Driver[]>([])
@@ -54,20 +56,22 @@ export default function PayrollWorkspace(){
   setLoading(true);setError('')
   try{
    const from=monthFirst(month)
-   const [periodRes,closureRes,eligibleRes,missingRes,driverRes,deductionRes,confirmedRes]=await Promise.all([
+   const [periodRes,closureRes,eligibleRes,missingRes,driverRes,deductionRes,exceptionRes,confirmedRes]=await Promise.all([
     supabase.from('payroll_periods').select('*').eq('period_month',from).maybeSingle(),
     supabase.from('payroll_history_closures').select('*').eq('period_month',from).maybeSingle(),
     supabase.from('payroll_eligible_trip_driver_assignments').select('trip_id',{count:'exact',head:true}).eq('payroll_month',from),
     supabase.from('payroll_approved_trips_missing_driver').select('trip_id',{count:'exact',head:true}),
     supabase.from('fleet_drivers').select('id,full_name,bank_account,active').eq('active',true).order('full_name'),
     supabase.from('payroll_deduction_lines').select('*').eq('period_month',from).order('occurred_at',{ascending:false}),
+    supabase.from('payroll_source_exceptions').select('*').eq('status','needs_review').order('source_row_number'),
     supabase.from('trip_driver_candidates').select('id,trip_id,source_date',{count:'exact',head:true}).eq('candidate_status','confirmed')
    ])
-   for(const r of [periodRes,closureRes,eligibleRes,missingRes,driverRes,deductionRes,confirmedRes])if(r.error)throw r.error
+   for(const r of [periodRes,closureRes,eligibleRes,missingRes,driverRes,deductionRes,exceptionRes,confirmedRes])if(r.error)throw r.error
    setPeriod(periodRes.data||null);setClosure(closureRes.data||null)
    setEligibleCount(eligibleRes.count||0);setApprovedWithoutDriver(missingRes.count||0)
    setDrivers((driverRes.data||[]) as Driver[])
    setDeductions(deductionRes.data||[])
+   setSourceExceptions(exceptionRes.data||[])
 
    const {data:confirmedRows,error:confirmedError}=await supabase.from('trip_driver_candidates')
     .select('id,trip_id,source_date').eq('candidate_status','confirmed')
@@ -118,7 +122,7 @@ export default function PayrollWorkspace(){
     setPayments(paymentRes.data||[])
     setAmounts(Object.fromEntries(enriched.map(x=>[x.id,String(x.approved_salary_amount_mnt??x.source_salary_amount_mnt??'')])))
    }
-   setDeductionNotes({})
+   setDeductionNotes({});setSelectedDeductionDrivers({})
   }catch(e){
    setError(e instanceof Error?e.message:'Цалингийн мэдээлэл татахад алдаа гарлаа.')
    setLines([]);setDeductions([]);setSummaries([]);setPayments([]);setPeriod(null);setEligibleCount(0)
@@ -164,6 +168,19 @@ export default function PayrollWorkspace(){
    setMessage(action==='approve'?'Суутгал баталгаажлаа. Сарын цалинг батлахад л хасагдана.':action==='exclude'?'Энэ зардлыг жолоочийн цалингаас хасахгүй гэж ангиллаа.':'Суутгалд татгалзсан төлөв бүртгэлээ.')
    await load()
   }catch(e){setError(e instanceof Error?e.message:'Суутгал шийдвэрлэхэд алдаа гарлаа.')}
+  finally{setBusyId(null)}
+ }
+
+ const linkDeductionDriver=async(row:Row)=>{
+  const driverId=selectedDeductionDrivers[row.id]
+  if(!driverId){setError('Жолооч сонгоно уу.');return}
+  setBusyId(row.id);setError('');setMessage('')
+  try{
+   const {error:rpcError}=await supabase.rpc('link_payroll_deduction_driver',{p_deduction_id:row.id,p_driver_id:driverId})
+   if(rpcError)throw rpcError
+   setMessage('Эх суутгалын мөрийг сонгосон жолоочтой аудиттай холболоо.')
+   await load()
+  }catch(e){setError(e instanceof Error?e.message:'Жолооч холбох үед алдаа гарлаа.')}
   finally{setBusyId(null)}
  }
 
@@ -288,7 +305,7 @@ export default function PayrollWorkspace(){
 
   <div className="payroll-flow-tabs">
    <button className={tab==='salary'?'active':''} onClick={()=>setTab('salary')}><FileCheck2 size={15}/> Рейсийн цалин <span>{lines.length}</span></button>
-   <button className={tab==='deductions'?'active':''} onClick={()=>setTab('deductions')}><Receipt size={15}/> Суутгал <span>{deductions.length}</span></button>
+   <button className={tab==='deductions'?'active':''} onClick={()=>setTab('deductions')}><Receipt size={15}/> Суутгал <span>{deductions.length+sourceExceptions.length}</span></button>
    <button className={tab==='payments'?'active':''} onClick={()=>setTab('payments')}><HandCoins size={15}/> Олголт <span>{payments.length}</span></button>
   </div>
 
@@ -347,6 +364,12 @@ export default function PayrollWorkspace(){
        <div><strong>{money(row.amount_mnt)}</strong><small>{row.source_file?row.source_file+' · ':''}{row.source_sheet||''}{row.source_row_number?' · мөр '+row.source_row_number:''}</small><small>{row.paid_at_source?'Эх Excel олгосон огноо: '+row.paid_at_source:''}</small></div>
        <div><span className={'pill '+(row.status==='approved'?'ok':row.status==='historical_settled'||row.status==='not_payroll'?'ok':row.status==='duplicate_review'?'danger':'wait')}>{statusText(row.status)}</span><small>{row.duplicate_candidate?'Давхардлын сэжиг':''}</small></div>
       </div>
+      {!row.driver_id&&['needs_review','duplicate_review'].includes(row.status)&&<div className="payroll-deduction-link">
+       <select value={selectedDeductionDrivers[row.id]||''} onChange={e=>setSelectedDeductionDrivers(v=>({...v,[row.id]:e.target.value}))} disabled={closed}>
+        <option value="">Бүртгэлтэй жолооч сонгох...</option>{drivers.map(d=><option key={d.id} value={d.id}>{d.full_name}</option>)}
+       </select>
+       <button type="button" className="finance-neutral" disabled={closed||busyId===row.id||!selectedDeductionDrivers[row.id]} onClick={()=>void linkDeductionDriver(row)}>Жолооч холбох</button>
+      </div>}
       {['needs_review','duplicate_review'].includes(row.status)&&<div className="payroll-deduction-review">
        <input value={note} onChange={e=>setDeductionNotes(v=>({...v,[row.id]:e.target.value}))} placeholder={row.deduction_type==='fuel'?'Жолооч түлшний зардлыг яагаад хариуцах тухай тайлбар...':'Шалгалтын тайлбар / баримтын дугаар...'} disabled={locked}/>
        <button className="finance-approve" disabled={locked||busyId===row.id||!row.driver_id||row.duplicate_candidate||row.deduction_type==='advance'&&!row.paid_at_source||row.deduction_type==='fuel'&&!note.trim()} onClick={()=>void decideDeduction(row,'approve')}>Баталж суутгах</button>
@@ -357,6 +380,11 @@ export default function PayrollWorkspace(){
      </article>
     })}
     {!visibleDeductions.length&&<div className="payroll-workspace-empty"><Receipt size={22}/><b>Энэ сард суутгалын эх мөр алга.</b></div>}
+   {sourceExceptions.length>0&&<section className="payroll-source-exceptions">
+    <b>Огноо / жолоочийн мэдээлэл дутуу эх мөр · {sourceExceptions.length}</b>
+    <p>Эдгээр Excel мөрөнд ачилтын огноо болон жолоочийн нэр байхгүй тул сарын цалингийн суутгалд автоматаар оруулаагүй.</p>
+    {sourceExceptions.map(x=><div key={x.id}><span>Excel мөр {x.source_row_number}</span><span>{money(x.amount_mnt)}</span><small>Машин {x.source_snapshot?.vehicle_plate||'—'} · Данс ••{String(x.source_snapshot?.bank_account_raw||'').slice(-4)||'—'}</small></div>)}
+   </section>}
    </div>
    <div className="payroll-manual-deduction">
     <div><b><PlusCircle size={15}/> Бусад суутгал нэмэх</b><small>Жолоочид шууд хамаарах, баримттай дүнг л оруулна.</small></div>
