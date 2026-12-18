@@ -62,7 +62,7 @@ export default function App(){
   ...current,
   drivers:incoming.map((driver,index)=>{
    const normalizedName=driver.name.trim().toLocaleLowerCase('mn-MN')
-   const previous=current.drivers.find(existing=>existing.name.trim().toLocaleLowerCase('mn-MN')===normalizedName)
+   const normalizedEmail=(driver.email||'').trim().toLowerCase();const normalizedPhone=(driver.phone||'').replace(/\D/g,'');const previous=current.drivers.find(existing=>existing.name.trim().toLocaleLowerCase('mn-MN')===normalizedName)||(normalizedEmail?current.drivers.find(existing=>(existing.email||'').trim().toLowerCase()===normalizedEmail):undefined)||(normalizedPhone?current.drivers.find(existing=>(existing.phone||'').replace(/\D/g,'')===normalizedPhone):undefined)
    return {
     name:driver.name.trim(),
     phone:driver.phone||'',
