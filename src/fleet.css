@@ -706,3 +706,29 @@ td.actions button+button{margin-left:6px}
 .fuel-station-filter-menu-foot{position:sticky;bottom:-8px;margin-top:5px;padding-top:8px;background:#fff;border-top:1px solid var(--line)}
 .fuel-station-filter-menu-foot .primary{padding:6px 13px;border:0;border-radius:6px;background:#d58b25;color:#fff}
 @media(max-width:1000px){.fuel-station-filter-wrap{flex:1;min-width:155px}}
+
+
+/* Technical register cards and toolbar: compact on the Autopark page */
+.technical-register-summary{gap:8px!important;margin:0 0 9px!important}
+.technical-register-summary .kpi{min-height:74px!important;height:74px;padding:9px 13px!important;gap:4px!important}
+.technical-register-summary .kpi small{font-size:10px!important;line-height:1.2}
+.technical-register-summary .kpi b{font-size:22px!important;line-height:1.05}
+.technical-register-summary .kpi span{font-size:9px!important;line-height:1.2}
+.technical-register{padding:13px 15px!important}
+.technical-register>.head{margin-bottom:7px!important;min-height:34px}
+.technical-register>.head h2{font-size:14px!important}
+.technical-register>.head p{margin:3px 0 0!important;font-size:10px!important}
+.technical-head-actions>button,.technical-head-actions>button:not(.primary){min-height:34px!important;padding:0 12px!important;font-size:11px!important}
+.technical-toolbar{gap:8px!important;margin:9px 0 8px!important}
+.technical-toolbar .role-switch{gap:4px!important;padding:3px!important}
+.technical-toolbar .role-switch button{min-height:32px!important;padding:5px 11px!important;font-size:10px!important}
+.technical-toolbar .search{min-height:34px!important}
+.technical-meta{margin:5px 0 7px!important;font-size:10px!important}
+.technical-table th{padding:8px 10px!important;font-size:9px!important}
+.technical-table td{padding:7px 10px!important;font-size:10px!important}
+.technical-edit-button{min-height:27px!important;padding:0 8px!important;font-size:10px!important}
+@media(max-width:760px){
+ .technical-register-summary .kpi{height:auto;min-height:68px!important}
+ .technical-register{padding:11px!important}
+ .technical-toolbar{margin:8px 0!important}
+}
