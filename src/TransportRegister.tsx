@@ -78,6 +78,10 @@ const blank:DB={drivers:[],vehicles:[],trips:[],records:[],fuelEntries:[],advanc
 const uid=()=>String(Date.now())+'-'+Math.random().toString(36).slice(2,7)
 const downloadCsv=(filename:string,rows:unknown[][])=>{const csv=rows.map(row=>row.map(v=>'\"'+String(v??'').replace(/\"/g,'\"\"')+'\"').join(',')).join(String.fromCharCode(10));const a=document.createElement('a'),url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.href=url;a.download=filename;a.click();URL.revokeObjectURL(url)}
 const fmt=(n:number)=>new Intl.NumberFormat('mn-MN',{maximumFractionDigits:2}).format(n)
+const normalizePlate=(value:string)=>value.normalize('NFKC').toLocaleUpperCase('mn-MN')
+ .replace(/[ABCEHKMOPTXY]/g,c=>({A:'А',B:'В',C:'С',E:'Е',H:'Н',K:'К',M:'М',O:'О',P:'Р',T:'Т',X:'Х',Y:'У'}[c]||c))
+ .replace(/[\s\-–—_]/g,'').trim()
+
 const today=()=>new Date().toISOString().slice(0,16)
 export default function TransportRegister({drivers:sourceDrivers=[],onDriversChange,vehicles:sourceVehicles=[],section='transport'}:Props){
  const [db,setDb]=useState<DB>(()=>{try{return {...blank,...JSON.parse(localStorage.getItem(key)||'{}')}}catch{return blank}})
@@ -182,8 +186,9 @@ export default function TransportRegister({drivers:sourceDrivers=[],onDriversCha
   finally{setSavingRecord(false)}
  }
  const vehicle=(id:string)=>db.vehicles.find(x=>x.id===id)
+ const vehiclePlate=(leg?:Leg)=>leg?.vehiclePlate||vehicle(leg?.vehicleId||'')?.plate||'Машин бүртгэлээс олдоогүй'
  const driverNames=(ids:string[])=>ids.map(id=>db.drivers.find(x=>x.id===id)?.name||'').filter(Boolean).join(', ')||'—'
- const trips=useMemo(()=>db.trips.filter(t=>[t.id,t.mineTicket,t.contract,t.coalType,vehicle(t.mineLeg.vehicleId)?.plate,driverNames(t.mineLeg.driverIds)].join(' ').toLowerCase().includes(search.toLowerCase())),[db,search])
+ const trips=useMemo(()=>db.trips.filter(t=>[t.id,t.mineTicket,t.contract,t.coalType,vehiclePlate(t.mineLeg),driverNames(t.mineLeg.driverIds)].join(' ').toLowerCase().includes(search.toLowerCase())),[db,search])
  const addDriver=()=>{if(!driverDraft.name.trim())return note('Жолоочийн нэр оруулна уу.');if(driverDraft.regNumber.trim()&& !/^[А-ЯӨҮЁ]{2}\d{8}$/i.test(driverDraft.regNumber.trim()))return note('Регистрийн дугаарыг 2 үсэг + 8 тоогоор оруулна уу.');const next=[...db.drivers,{id:uid(),...driverDraft}];setDb(d=>({...d,drivers:next}));onDriversChange?.(next.map(({name,phone,bankAccount,regNumber})=>({name,phone,bankAccount,regNumber})));setDriverDraft({name:'',phone:'',bankAccount:'',regNumber:''});note('Жолоочийн мэдээлэл хадгалагдлаа.')}
  const importedFuelRows=useMemo(()=>{
   const yearCounts=new Map<string,number>()
@@ -233,13 +238,13 @@ export default function TransportRegister({drivers:sourceDrivers=[],onDriversCha
  // Keep these callbacks explicitly referenced for strict TypeScript builds; their UI handlers and calculation are wired below.
  void addFuel; void addAdvance; void addDeduction; void driverTripPay;
  const create=()=>{if(!draft.mineVehicle||!draft.mineDrivers.length||!draft.mineNet||Number(draft.mineNet)<=0)return note('Уурхайн машин, жолооч, цэвэр жинг бүрэн оруулна уу.')
-  const mine:Leg={id:uid(),kind:'mine',vehicleId:draft.mineVehicle,driverIds:draft.mineDrivers,date:draft.mineDate,ticket:draft.mineTicket,gross:0,tare:0,net:Number(draft.mineNet),status:'done'}
+  const mine:Leg={id:uid(),kind:'mine',vehicleId:draft.mineVehicle,vehiclePlate:vehicle(draft.mineVehicle)?.plate,driverIds:draft.mineDrivers,date:draft.mineDate,ticket:draft.mineTicket,gross:0,tare:0,net:Number(draft.mineNet),status:'done'}
   const directPort:Leg={...mine,id:uid(),kind:'port',date:draft.mineDate,ticket:'',gross:0,tare:0,net:0,status:'pending'};const trip:Trip={id:'ИХ-'+new Date().getFullYear()+'-'+String(db.trips.length+1).padStart(5,'0'),createdAt:today(),mode:draft.mode,mineTicket:draft.mineTicket,coalType:draft.coalType,contract:draft.contract,mineLeg:mine,accountingType:draft.accountingType,owner:draft.owner,carrier:draft.carrier,route:draft.route,trailerType:draft.trailerType,loadingScale:draft.loadingScale,loadingRate:Number(draft.loadingRate)||0,unloadDate:draft.unloadDate,unloadNet:Number(draft.unloadNet)||0,unloadTicket:draft.unloadTicket,shortage:Number(draft.shortage)||0,paperwork:Number(draft.paperwork)||0,loadUnloadFee:Number(draft.loadUnloadFee)||0,exchangeRate:Number(draft.exchangeRate)||0,extraCosts:Number(draft.extraCosts)||0,khadMode:draft.mode==='transship'?draft.khadMode:'',portLeg:draft.mode==='direct'?directPort:undefined,status:'Уурхайн ачилт бүртгэгдсэн'}
   setDb(d=>({...d,trips:[trip,...d.trips]}));setShow(false);setDraft({...draft,mineTicket:'',mineNet:'',contract:''});note('Тээврийн бүртгэл үүслээ.')
  }
  const updateTrip=(id:string,patch:Partial<Trip>)=>setDb(d=>({...d,trips:d.trips.map(t=>t.id===id?{...t,...patch}:t)}))
  const addStage=(trip:Trip,kind:'khad'|'port')=>{const isPort=kind==='port',vehicleId=isPort?draft.portVehicle:draft.khadVehicle,driverIds=isPort?draft.portDrivers:draft.khadDrivers,date=isPort?draft.portDate:draft.khadDate;const ticket=isPort?draft.portTicket:draft.khadTicket, gross=Number(isPort?draft.portGross:draft.khadGross), tare=Number(isPort?draft.portTare:draft.khadTare), enteredNet=Number(isPort?draft.portNet:draft.khadNet), net=enteredNet>0?enteredNet:gross-tare;if(!vehicleId||!driverIds.length)return note('Тухайн шатны машин болон жолоочийг сонгоно уу.');if(!(gross>tare&&net>0))return note('Бохир жин, хоосон жинг зөв оруулж цэвэр жинг баталгаажуулна уу.')
-  const leg:Leg={id:uid(),kind,vehicleId,driverIds,date,ticket,gross,tare,net,status:'done'}
+  const leg:Leg={id:uid(),kind,vehicleId,vehiclePlate:vehicle(vehicleId)?.plate,driverIds,date,ticket,gross,tare,net,status:'done'}
   if(kind==='khad')updateTrip(trip.id,{khadIn:leg,status:'Цагаан хаданд хүлээн авсан'})
   else updateTrip(trip.id,{portLeg:leg,status:'Боомтын жин бүртгэгдсэн'})
   setEditing(null);setDraft(d=>({...d,khadTicket:'',khadGross:'',khadTare:'',khadNet:'',portTicket:'',portGross:'',portTare:'',portNet:''}));note(isPort?'Боомтын шат бүртгэгдлээ.':'Цагаан хадны шат бүртгэгдлээ.')
@@ -248,7 +253,7 @@ export default function TransportRegister({drivers:sourceDrivers=[],onDriversCha
  const exportCsv=()=>{const rows=[['Тээврийн дугаар','Төрөл','Гэрээ','Нүүрсний төрөл','Уурхайн машин','Уурхайн жолооч','Ачилтын тн','Цагаан хадны горим','Төлөв'],...trips.map(t=>[t.id,t.mode==='direct'?'Шууд':'Дамжуулан',t.contract,t.coalType,vehicle(t.mineLeg.vehicleId)?.plate,driverNames(t.mineLeg.driverIds),t.mineLeg.net,t.khadMode,t.status])];const csv=rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join(String.fromCharCode(10));const a=document.createElement('a'),url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.href=url;a.download='teevriin-burtgel.csv';a.click();URL.revokeObjectURL(url)}
  const DriverSelect=({value,onChange}:{value:string[];onChange:(v:string[])=>void})=><select multiple value={value} onChange={e=>onChange(Array.from(e.target.selectedOptions).map(o=>o.value))}>{db.drivers.map(d=><option key={d.id} value={d.id}>{d.name}</option>)}</select>
  const VehicleSelect=({value,onChange}:{value:string;onChange:(v:string)=>void})=><select value={value} onChange={e=>onChange(e.target.value)}><option value="">Машин сонгох</option>{db.vehicles.map(v=><option key={v.id} value={v.id}>{v.plate} · {v.trailer}</option>)}</select>
- const legInfo=(leg?:Leg)=><>{leg? <><b>{vehicle(leg.vehicleId)?.plate||'Машин сонгоогүй'}</b><small>{driverNames(leg.driverIds)} · {leg.date.replace('T',' ')}</small>{leg.ticket&&<small>Тасалбар: {leg.ticket}</small>}{leg.net>0&&<small>Цэвэр жин: {fmt(leg.net)} тн</small>}</>:'Одоогоор бүртгээгүй'}</>
+ const legInfo=(leg?:Leg)=><>{leg? <><b>{vehiclePlate(leg)}</b><small>{driverNames(leg.driverIds)} · {leg.date.replace('T',' ')}</small>{leg.ticket&&<small>Тасалбар: {leg.ticket}</small>}{leg.net>0&&<small>Цэвэр жин: {fmt(leg.net)} тн</small>}</>:'Одоогоор бүртгээгүй'}</>
  return <div className="transport-register">
   {section!=='trips'&&section!=='fuel'&&<div className="tr-kpis"><div><Truck/><b>{db.trips.length}</b><small>Нийт тээвэр</small></div><div><Users/><b>{db.drivers.length}</b><small>Жолооч</small></div><div><Package/><b>{fmt(db.trips.reduce((s,t)=>s+t.mineLeg.net,0))} тн</b><small>Уурхайн ачилт</small></div><div><Warehouse/><b>{db.trips.filter(t=>t.khadMode==='warehouse').length}</b><small>Агуулахын горим</small></div></div>}
 
