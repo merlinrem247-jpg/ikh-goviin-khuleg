@@ -83,16 +83,19 @@ export default function TechnicalRegister(){
 
  useEffect(()=>{
   let active=true
-  loadRegisteredTechnicalVehicles().then(vehicles=>{
-   if(!active)return
-   let savedEdits:Record<string,VehicleRow>={}
-   try{savedEdits=JSON.parse(localStorage.getItem('ikhgoviin-technical-vehicle-edits-v1')||'{}') as Record<string,VehicleRow>}catch{}
-   setEdits(savedEdits)
-   setRows(vehicles)
-  }).catch(()=>{
-   if(active)setLoadError('Техникийн мэдээллийг уншихад алдаа гарлаа.')
-  })
-  return()=>{active=false}
+  const refresh=async()=>{
+   try{
+    const vehicles=await loadRegisteredTechnicalVehicles()
+    if(active){setRows(vehicles);setLoadError('')}
+   }catch(error){
+    if(active)setLoadError(error instanceof Error?error.message:'Нэгдсэн техникийн мэдээлэл уншигдсангүй.')
+   }
+  }
+  void refresh()
+  const channel=supabase.channel('technical-vehicles-live')
+   .on('postgres_changes',{event:'*',schema:'public',table:'technical_vehicle_records'},()=>{void refresh()})
+   .subscribe()
+  return()=>{active=false;void supabase.removeChannel(channel)}
  },[])
  useEffect(()=>{
   if(!rows.length)return
@@ -137,81 +140,62 @@ export default function TechnicalRegister(){
   setFormOpen(true)
   document.querySelector('.technical-register')?.scrollIntoView({behavior:'smooth',block:'start'})
  }
- const addVehicle=()=>{
+ const addVehicle=async()=>{
   const plate=draft.plate.trim()
   if(!plate){setLoadError('Улсын дугаараа оруулна уу.');return}
   if(rows.some(v=>v.plate.trim().toLocaleLowerCase()===plate.toLocaleLowerCase()&&v.id!==editingId)){
    setLoadError('Энэ улсын дугаар бүртгэлтэй байна.');return
   }
-  if(editingId){
-   const current=rows.find(v=>v.id===editingId)
-   if(!current){setLoadError('Засах техник олдсонгүй. Хуудсаа шинэчлээд дахин оролдоно уу.');return}
+  setLoadError('')
+  try{
+   const {data:{user},error:userError}=await supabase.auth.getUser()
+   if(userError)throw userError
+   if(!user)throw new Error('Нэвтрэлт дууссан байна. Дахин нэвтэрнэ үү.')
+   const current=editingId?rows.find(v=>v.id===editingId):undefined
+   if(editingId&&!current)throw new Error('Засах техник олдсонгүй. Хуудсаа шинэчлээд дахин оролдоно уу.')
+   const recordKey=editingId||'manual-'+crypto.randomUUID()
    const updated:VehicleRow={
-    ...current,
-    plate,
-    trailerType:draft.trailerType,
-    owner:draft.owner.trim(),
-    chassis:draft.chassis.trim(),
-    trailer1:draft.trailer1.trim(),
-    trailer1Chassis:draft.trailer1Chassis.trim(),
-    trailer2:draft.trailer2.trim(),
-    trailer2Chassis:draft.trailer2Chassis.trim(),
-    customsCode:draft.customsCode.trim(),
-    cNumber:draft.cNumber.trim(),
-    tareKg:draft.tareKg.trim()===''?null:Number(draft.tareKg),
+    id:recordKey,no:current?.no??rows.length+1,plate,
+    trailerType:draft.trailerType,owner:draft.owner.trim(),
+    chassis:draft.chassis.trim(),trailer1:draft.trailer1.trim(),
+    trailer1Chassis:draft.trailer1Chassis.trim(),trailer2:draft.trailer2.trim(),
+    trailer2Chassis:draft.trailer2Chassis.trim(),customsCode:draft.customsCode.trim(),
+    cNumber:draft.cNumber.trim(),tareKg:draft.tareKg.trim()===''?null:Number(draft.tareKg),
     source:draft.source
    }
-   const nextEdits={...edits,[editingId]:updated}
-   setRows(currentRows=>currentRows.map(v=>v.id===editingId?updated:v))
-   setEdits(nextEdits)
-   localStorage.setItem('ikhgoviin-technical-vehicle-edits-v1',JSON.stringify(nextEdits))
+   const {error:saveError}=await supabase.from('technical_vehicle_records').upsert({
+    record_key:recordKey,record_data:updated,is_manual:current?recordKey.startsWith('manual-'):true,
+    is_deleted:false,created_by:user.id,updated_by:user.id,updated_at:new Date().toISOString()
+   },{onConflict:'record_key'})
+   if(saveError)throw saveError
+   const refreshed=await loadRegisteredTechnicalVehicles()
+   setRows(refreshed)
+   window.dispatchEvent(new Event('ikhgoviin-technical-vehicles-updated'))
    resetForm()
    setLoadError('')
-   return
+  }catch(error){
+   setLoadError(error instanceof Error?error.message:'Техникийн бүртгэл хадгалагдсангүй.')
   }
-  const next:VehicleRow={
-   id:'manual-'+Date.now()+'-'+Math.random().toString(36).slice(2,8),
-   no:rows.length+1,
-   plate,
-   trailerType:draft.trailerType,
-   owner:draft.owner.trim(),
-   chassis:draft.chassis.trim(),
-   trailer1:draft.trailer1.trim(),
-   trailer1Chassis:draft.trailer1Chassis.trim(),
-   trailer2:draft.trailer2.trim(),
-   trailer2Chassis:draft.trailer2Chassis.trim(),
-   customsCode:draft.customsCode.trim(),
-   cNumber:draft.cNumber.trim(),
-   tareKg:draft.tareKg.trim()===''?null:Number(draft.tareKg),
-   source:draft.source
-  }
-  const added=[...rows,next]
-  setRows(added)
-  let stored:VehicleRow[]=[]
-  try{stored=JSON.parse(localStorage.getItem('ikhgoviin-technical-vehicles-v2')||'[]') as VehicleRow[]}catch{}
-  localStorage.setItem('ikhgoviin-technical-vehicles-v2',JSON.stringify([...stored,next]))
-  resetForm()
-  setLoadError('')
  }
- const deleteVehicle=(vehicle:VehicleRow)=>{
+ const deleteVehicle=async(vehicle:VehicleRow)=>{
   if(!vehicle.id)return
-  const confirmed=window.confirm(`“${vehicle.plate}” техникийг бүртгэлээс устгах уу? Энэ үйлдлийг буцаах боломжгүй.`)
+  const confirmed=window.confirm(`“${vehicle.plate}” техникийг жагсаалтаас нуух уу? Өгөгдөл устахгүй, түүхэнд хадгалагдана.`)
   if(!confirmed)return
-  let deletedIds:string[]=[]
-  try{deletedIds=JSON.parse(localStorage.getItem('ikhgoviin-technical-vehicles-deleted-v1')||'[]') as string[]}catch{}
-  if(!deletedIds.includes(vehicle.id))deletedIds.push(vehicle.id)
-  localStorage.setItem('ikhgoviin-technical-vehicles-deleted-v1',JSON.stringify(deletedIds))
-  const nextRows=rows.filter(row=>row.id!==vehicle.id)
-  setRows(nextRows)
-  const nextEdits={...edits}
-  delete nextEdits[vehicle.id]
-  setEdits(nextEdits)
-  localStorage.setItem('ikhgoviin-technical-vehicle-edits-v1',JSON.stringify(nextEdits))
-  let stored:VehicleRow[]=[]
-  try{stored=JSON.parse(localStorage.getItem('ikhgoviin-technical-vehicles-v2')||'[]') as VehicleRow[]}catch{}
-  localStorage.setItem('ikhgoviin-technical-vehicles-v2',JSON.stringify(stored.filter(row=>row.id!==vehicle.id)))
-  if(editingId===vehicle.id)resetForm()
-  setLoadError('')
+  try{
+   const {data:{user},error:userError}=await supabase.auth.getUser()
+   if(userError)throw userError
+   const {error}=await supabase.from('technical_vehicle_records').upsert({
+    record_key:vehicle.id,record_data:vehicle,is_manual:vehicle.id.startsWith('manual-'),
+    is_deleted:true,updated_by:user?.id||null,updated_at:new Date().toISOString()
+   },{onConflict:'record_key'})
+   if(error)throw error
+   setRows(current=>current.filter(row=>row.id!==vehicle.id))
+   if(editingId===vehicle.id)resetForm()
+   setLoadError('')
+   window.dispatchEvent(new Event('ikhgoviin-technical-vehicles-updated'))
+  }catch(error){
+   setLoadError(error instanceof Error?error.message:'Техникийн бүртгэлийг шинэчилж чадсангүй.')
+  }
  }
  const exportCsv=()=>{
   const data=[columns.map(([,label])=>label),...filtered.map((v,index)=>columns.map(([key])=>key==='no'?index+1:v[key]??''))]
