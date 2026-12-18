@@ -473,7 +473,7 @@ export default function TransportRegister({drivers:sourceDrivers=[],onDriversCha
         </div>
        </div>
        </div>
-       {importedLoading ? <p className="empty">Excel мэдээлэл татаж байна...</p> : (
+       {importedLoading ? <p className="empty">Excel мэдээлэл татаж байна...</p> : (<>
         <div ref={importedTopScrollRef} className="excel-top-scroll" aria-label="Хүснэгтийг хэвтээ чиглэлд гүйлгэх" onScroll={e=>{const bottom=importedTableScrollRef.current;if(bottom&&bottom.scrollLeft!==e.currentTarget.scrollLeft)bottom.scrollLeft=e.currentTarget.scrollLeft}}>
          <div style={{height:1,width:0}}/>
         </div>
@@ -494,7 +494,7 @@ export default function TransportRegister({drivers:sourceDrivers=[],onDriversCha
          </table>
          {!visibleRows.length && <p className="empty">{importedRows.length?'Хайлтад тохирох мөр олдсонгүй.':'Энэ Excel хуудсанд импортолсон мөр алга.'}</p>}
         </div>
-       )}
+       </>)}
        <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',gap:12,padding:'10px 12px',margin:'8px 0',background:'#f8fafc',border:'1px solid #e2e8f0',borderRadius:10}}>
         <span style={{fontSize:13,color:'#475569'}}>Харагдаж буй {pageRows.length} мөр</span>
         <div style={{display:'flex',gap:8}}>
