@@ -848,3 +848,27 @@ td.actions button+button{margin-left:6px}
 .driver-home .table-scroll table{width:100%;min-width:900px}
 @media(max-width:760px){.driver-home .driver-info-grid{grid-template-columns:minmax(0,1fr)}.driver-home .driver-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:420px){.driver-home .driver-stats{grid-template-columns:minmax(0,1fr)}}
+
+/* Driver dashboard: tighter cards and no page-level horizontal scrolling */
+html,body,#root{max-width:100%;overflow-x:hidden}
+.main{min-width:0;width:calc(100% - 250px)}
+.content{min-width:0;max-width:100%;width:100%}
+.driver-home{gap:10px!important;min-width:0;width:100%;overflow:hidden}
+.driver-home .driver-hero{min-height:76px!important;padding:12px 16px!important}
+.driver-home .driver-avatar{width:36px!important;height:36px!important}
+.driver-home .driver-identity h2{font-size:16px!important}
+.driver-home .driver-identity p{font-size:11px!important}
+.driver-home .driver-stats{gap:8px!important;margin:0 0 2px!important}
+.driver-home .driver-stat{min-height:68px!important;padding:9px 12px!important}
+.driver-home .driver-stat b{font-size:18px!important;margin:5px 0 2px!important}
+.driver-home .driver-stat small,.driver-home .driver-stat span{font-size:9px!important}
+.driver-home .driver-info-grid{align-items:start!important;gap:9px!important;margin:0!important}
+.driver-home .driver-info-card{min-height:0!important;padding:10px 13px!important;margin:0!important}
+.driver-home .driver-info-card dl>div{padding:5px 0!important}
+.driver-home .driver-info-card dt,.driver-home .driver-info-card dd{font-size:10px!important}
+.driver-home .driver-section-title{margin-bottom:7px!important}
+.driver-home .driver-trips,.driver-home .driver-report-panel{padding:11px 13px!important;margin:0!important}
+.driver-home .driver-trips .head{margin-bottom:6px!important}
+.driver-home .table-scroll{max-width:100%;overflow-x:auto!important}
+.driver-home .table-scroll table{min-width:900px}
+@media(max-width:760px){.main{width:100%;margin-left:0}.content{padding:14px 10px}.driver-home .driver-info-grid{grid-template-columns:minmax(0,1fr)!important}.driver-home .driver-stats{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
