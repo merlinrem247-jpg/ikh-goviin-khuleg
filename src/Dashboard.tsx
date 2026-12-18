@@ -9,16 +9,46 @@ const textOf=(row:ImportRow,key:string)=>{const exact=row.row_data?.[key];if(exa
 const numberOf=(row:ImportRow,key:string)=>{const raw=textOf(row,key).replace(/[\s,]/g,'').replace(/[₮¥]/g,'');const n=Number(raw);return Number.isFinite(n)?n:0}
 const monthOf=(row:ImportRow)=>{const month=textOf(row,'Огноо');if(/^\d{4}[-/.]\d{1,2}/.test(month))return month.slice(0,7).replace(/[/.]/g,'-');return textOf(row,'Ачилт хийсэн огноо').slice(0,7)}
 const fuelMonthOf=(row:ImportRow)=>{
- const candidates=['month','Сар','Огноо','Авсан огноо','date','Date','Огноо, цаг','__EMPTY_4','__EMPTY_3']
- for(const key of candidates){
+ const dateCandidates=['Огноо','Ачилт хийсэн огноо','Авсан огноо','Огноо, цаг','__EMPTY_2','date','Date']
+ const yearFromDate=()=>{
+  for(const key of dateCandidates){
+   const raw=textOf(row,key)
+   if(!raw)continue
+   let match=raw.match(/^(\d{4})[-/.](\d{1,2})/)
+   if(match)return match[1]
+   match=raw.match(/^(\d{1,2})\/(\d{1,2})\/(\d{2}|\d{4})$/)
+   if(match)return match[3].length===2?'20'+match[3]:match[3]
+   match=raw.match(/^(\d{1,2})[.-](\d{1,2})[.-](\d{2}|\d{4})$/)
+   if(match)return match[3].length===2?'20'+match[3]:match[3]
+  }
+  return ''
+ }
+ for(const key of ['Сар','month','Month','__EMPTY']){
   const raw=textOf(row,key)
   if(!raw)continue
   let match=raw.match(/^(\d{4})[-/.](\d{1,2})/)
   if(match)return match[1]+'-'+match[2].padStart(2,'0')
-  match=raw.match(/^(\d{1,2})[./-](\d{1,2})[./-](\d{4})/)
-  if(match)return match[3]+'-'+match[2].padStart(2,'0')
-  match=raw.match(/^(\d{4})\D{1,8}(\d{1,2})\s*(?:сар|month)?/i)
+  match=raw.match(/^(\d{1,2})\s*(?:сар|month)\b/i)
+  if(match){
+   const year=yearFromDate()
+   if(year)return year+'-'+match[1].padStart(2,'0')
+  }
+ }
+ for(const key of dateCandidates){
+  const raw=textOf(row,key)
+  if(!raw)continue
+  let match=raw.match(/^(\d{4})[-/.](\d{1,2})/)
   if(match)return match[1]+'-'+match[2].padStart(2,'0')
+  match=raw.match(/^(\d{1,2})\/(\d{1,2})\/(\d{2}|\d{4})$/)
+  if(match){
+   const year=match[3].length===2?'20'+match[3]:match[3]
+   return year+'-'+match[1].padStart(2,'0')
+  }
+  match=raw.match(/^(\d{1,2})[.-](\d{1,2})[.-](\d{2}|\d{4})$/)
+  if(match){
+   const year=match[3].length===2?'20'+match[3]:match[3]
+   return year+'-'+match[2].padStart(2,'0')
+  }
  }
  return ''
 }
@@ -141,17 +171,15 @@ export default function Dashboard({onNavigate,onNewTrip}:Props){
     <div className="dashboard-panel-head"><div><h2>Сар бүрийн ачилтын хэмжээ</h2><p>Нийт импортолсон рейсийн ачилтын цэвэр жин</p></div><span className="dashboard-legend"><i/> Ачилт · тн</span></div>
     {loading?<p className="empty">Графикийн мэдээлэл татаж байна...</p>:totals.monthly.length?<div className="dashboard-bars">{totals.monthly.map(item=><div className="dashboard-bar-column" key={item.month}><b>{fmt(item.tons,0)}</b><div className="dashboard-bar-track"><i style={{height:Math.max(3,item.tons/maxMonth*100)+'%'}}/></div><small>{monthName(item.month)}</small></div>)}</div>:<p className="empty">График харуулах мэдээлэл алга.</p>}
    </section>
-   <section className="dashboard-panel">
-    <div className="dashboard-panel-head"><div><h2>Тээврийн төрлөөр</h2><p>Рейсийн тоо болон ачилтын хэмжээ</p></div></div>
-    {loading?<p className="empty">Мэдээлэл татаж байна...</p>:totals.types.map(item=><div className="dashboard-type-row" key={item.name}><div><b>{item.name}</b><span>{fmt(item.trips,0)} рейс · {fmt(item.tons)} тн</span></div><div className="dashboard-type-track"><i style={{width:(item.trips/maxType*100)+'%'}}/></div></div>)}
-   </section>
-  </div>
-  <div className="dashboard-panels dashboard-fuel-monthly-wrap">
    <section className="dashboard-panel dashboard-fuel-monthly">
-    <div className="dashboard-panel-head"><div><h2>Сар бүрийн түлшний зарцуулалт</h2><p>Импортолсон түлшний бүртгэл дэх литрийн нийлбэр</p></div><span className="dashboard-legend"><i/> Зарцуулалт · л</span></div>
-    {loading?<p className="empty">Түлшний мэдээлэл татаж байна...</p>:fuelMonthly.length?<><div className="dashboard-bars">{fuelMonthly.map(item=><div className="dashboard-bar-column" key={item.month} title={item.records+' бүртгэл'}><b>{fmt(item.litres,0)}</b><div className="dashboard-bar-track"><i style={{height:Math.max(3,item.litres/maxFuelMonth*100)+'%'}}/></div><small>{item.month.slice(0,4)} · {item.month.slice(5,7)} сар</small></div>)}</div><p className="dashboard-fuel-total">Нийт {fmt(fuelTotals.litres)} л · {fuelMonthly.length} сарын мэдээлэл</p></>:<p className="empty">Огноо болон литрийн утгатай түлшний бүртгэл олдсонгүй.</p>}
+    <div className="dashboard-panel-head"><div><h2>Сар бүрийн түлшний зарцуулалт</h2><p>Хоёр компанийн түлшний литрийн нийлбэр</p></div><span className="dashboard-legend"><i/> Зарцуулалт · л</span></div>
+    {loading?<p className="empty">Түлшний мэдээлэл татаж байна...</p>:fuelMonthly.length?<><div className="dashboard-bars">{fuelMonthly.map(item=><div className="dashboard-bar-column" key={item.month} title={item.records+' бүртгэл'}><b>{fmt(item.litres,0)}</b><div className="dashboard-bar-track"><i style={{height:Math.max(3,item.litres/maxFuelMonth*100)+'%'}}/></div><small>{item.month.slice(0,4)} · {item.month.slice(5,7)} сар</small></div>)}</div><p className="dashboard-fuel-total">Нийт {fmt(fuelTotals.litres)} л · {fuelMonthly.length} сарын мэдээлэл</p></>:<p className="empty">Огноо болон литрийн утгатай түлшний бүртгэл олдсонгүй. Сар / огноо / литрийн баганыг шалгана уу.</p>}
    </section>
   </div>
+  <section className="dashboard-panel dashboard-types-full">
+   <div className="dashboard-panel-head"><div><h2>Тээврийн төрлөөр</h2><p>Рейсийн тоо болон ачилтын хэмжээ</p></div></div>
+   {loading?<p className="empty">Мэдээлэл татаж байна...</p>:totals.types.map(item=><div className="dashboard-type-row" key={item.name}><div><b>{item.name}</b><span>{fmt(item.trips,0)} рейс · {fmt(item.tons)} тн</span></div><div className="dashboard-type-track"><i style={{width:(item.trips/maxType*100)+'%'}}/></div></div>)}
+  </section>
   <div className="dashboard-bottom-grid">
    <section className="dashboard-panel dashboard-attention">
     <div className="dashboard-panel-head"><div><h2>Анхаарах мэдээлэл</h2><p>Excel-д буулгалтын огноо эсвэл жин дутуу бүртгэл</p></div><AlertTriangle size={18}/></div>
