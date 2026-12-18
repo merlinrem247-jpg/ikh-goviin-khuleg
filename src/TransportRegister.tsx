@@ -7,6 +7,23 @@ type Vehicle={id:string;plate:string;trailer:string;owner:string;ownership?:'com
 type Leg={id:string;kind:'mine'|'khad'|'port';vehicleId:string;driverIds:string[];date:string;ticket:string;gross:number;tare:number;net:number;status:'pending'|'done'}
 type Trip={id:string;createdAt:string;mode:'direct'|'transship';mineTicket:string;coalType:string;contract:string;mineLeg:Leg;khadMode:'transload'|'warehouse'|'';khadIn?:Leg;khadOut?:Leg;portLeg?:Leg;status:string;accountingType?:string;owner?:string;carrier?:string;route?:string;trailerType?:string;loadingScale?:string;loadingRate?:number;unloadDate?:string;unloadNet?:number;unloadTicket?:string;shortage?:number;paperwork?:number;loadUnloadFee?:number;exchangeRate?:number;extraCosts?:number}
 type ImportedExcelRow={id:string;row_number:number;row_data:Record<string,unknown>;sheet_name:string}
+const salaryEditLabels:Record<string,string>={
+ _route:'Тээврийн төрөл / чиглэл',route:'Тээврийн чиглэл',_load_date:'Ачилтын огноо',load_date:'Ачилтын огноо',
+ _vehicle_plate:'Улсын дугаар',vehicle_plate:'Улсын дугаар',_load_tons:'Ачсан жин (тн)',load_tons:'Ачсан жин (тн)',
+ _unload_tons:'Буулгасан жин (тн)',unload_tons:'Буулгасан жин (тн)',_tariff:'Тариф / нэгж үнэ',tariff:'Тариф / нэгж үнэ',
+ _total_yuan:'Нийт юань',total_yuan:'Нийт юань',_driver_name:'Жолоочийн нэр',driver_name:'Жолоочийн нэр',
+ _bank_account:'Банкны дансны дугаар',bank_account:'Банкны дансны дугаар',_phone:'Утасны дугаар',phone:'Утасны дугаар',
+ _registration:'Регистрийн дугаар',registration:'Регистрийн дугаар',_total_amount:'Нийт тооцоолсон дүн',total_amount:'Нийт тооцоолсон дүн',
+ _rate:'Ханш / тариф',rate:'Ханш / тариф',_scale_fee:'Пүүний төлбөр',scale_fee:'Пүүний төлбөр',
+ _loading_fee:'Ачилтын мөнгө',loading_fee:'Ачилтын мөнгө',_salary:'Бодогдсон цалин',salary:'Бодогдсон цалин',
+ _advance:'Урьдчилгаа',advance:'Урьдчилгаа',_paid_amount:'Олгосон мөнгө',paid_amount:'Олгосон мөнгө',
+ _paid_date:'Олгосон огноо',paid_date:'Олгосон огноо',_source_row:'Эх Excel-ийн мөр',source_row:'Эх Excel-ийн мөр',
+ _source_sheet:'Эх Excel-ийн хуудас',source_sheet:'Эх Excel-ийн хуудас',_scale_fee:'Пүүний төлбөр'
+}
+const salaryEditNumberFields=new Set(['_load_tons','load_tons','_unload_tons','unload_tons','_tariff','tariff','_total_yuan','total_yuan','_total_amount','total_amount','_rate','rate','_scale_fee','scale_fee','_loading_fee','loading_fee','_salary','salary','_advance','advance','_paid_amount','paid_amount','_source_row','source_row'])
+const salaryEditDateFields=new Set(['_load_date','load_date','_paid_date','paid_date'])
+const parseFuelNumber=(value:unknown)=>{const n=Number(String(value??'').replace(/,/g,'').replace(/\s/g,''));return Number.isFinite(n)?n:0}
+const parseFuelDate=(value:unknown)=>{const raw=String(value??'').trim();let m=raw.match(/^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})/);if(m)return m[1]+'-'+m[2].padStart(2,'0')+'-'+m[3].padStart(2,'0');m=raw.match(/^(\d{1,2})\/(\d{1,2})\/(\d{2}|\d{4})$/);if(m){const y=m[3].length===2?'20'+m[3]:m[3];return y+'-'+m[1].padStart(2,'0')+'-'+m[2].padStart(2,'0')}return ''}
 type ExcelRecord={id:string;sheet:string;date:string;tripNo:string;vehicle:string;driver:string;ticket:string;weight:string;amount:string;note:string;values?:Record<string,string>;computed?:Record<string,string>}
 type FuelEntry={id:string;date:string;vehicleId:string;driverId:string;station?:string;litres:number;unitPrice:number;note:string}
 type AdvanceEntry={id:string;date:string;driverId:string;amount:number;note:string}
@@ -74,6 +91,10 @@ export default function TransportRegister({drivers:sourceDrivers=[],onDriversCha
  const [draft,setDraft]=useState({mode:'direct' as 'direct'|'transship',coalType:'Нүүрс',contract:'',mineTicket:'',mineVehicle:'',mineDrivers:[] as string[],mineDate:today(),mineNet:'',accountingType:'Үндсэн тээвэр',owner:'',carrier:'Их говийн хүлэгүүд ХХК',route:'',trailerType:'Давхар',loadingScale:'',loadingRate:'',unloadDate:'',unloadNet:'',unloadTicket:'',shortage:'0',paperwork:'0',loadUnloadFee:'0',exchangeRate:'',extraCosts:'0',khadMode:'transload' as 'transload'|'warehouse',khadVehicle:'',khadDrivers:[] as string[],khadDate:today(),portVehicle:'',portDrivers:[] as string[],portDate:today(),khadTicket:'',khadGross:'',khadTare:'',khadNet:'',portTicket:'',portGross:'',portTare:'',portNet:''})
  const [driverDraft,setDriverDraft]=useState({name:'',phone:'',bankAccount:'',regNumber:''})
  const [fuelDraft,setFuelDraft]=useState({date:today().slice(0,10),vehicleId:'',driverId:'',station:'',litres:'',unitPrice:'',note:''})
+ const [fuelFormOpen,setFuelFormOpen]=useState(false)
+ const [fuelImportedRows,setFuelImportedRows]=useState<ImportedExcelRow[]>([])
+ const [fuelImportedLoading,setFuelImportedLoading]=useState(false)
+ const [fuelImportedError,setFuelImportedError]=useState('')
  const [fuelSearch,setFuelSearch]=useState(''),[fuelStationFilter,setFuelStationFilter]=useState('Бүгд'),[fuelOwnershipFilter,setFuelOwnershipFilter]=useState('Бүгд'),[fuelFrom,setFuelFrom]=useState(''),[fuelTo,setFuelTo]=useState(''),[importedFrom,setImportedFrom]=useState(()=>{const d=new Date();d.setDate(d.getDate()-6);return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10)}),[importedTo,setImportedTo]=useState(()=>new Date(Date.now()-new Date().getTimezoneOffset()*60000).toISOString().slice(0,10))
  const [advanceDraft,setAdvanceDraft]=useState({date:today().slice(0,10),driverId:'',amount:'',note:''})
  const [deductionDraft,setDeductionDraft]=useState({date:today().slice(0,10),driverId:'',amount:'',reason:''})
@@ -82,6 +103,23 @@ export default function TransportRegister({drivers:sourceDrivers=[],onDriversCha
  useEffect(()=>{localStorage.setItem(key,JSON.stringify(db))},[db])
  const importedSheetByTab:Record<string,string>={total:'НИЙТ',main:'Үндсэн',roadST:'Зам Сүүнгийн туяа',roadS:'Зам сүүн',salary:'Цалин'}
  useEffect(()=>{setImportedPage(0);setImportedSearch('')},[tab])
+ useEffect(()=>{
+  if(section!=='fuel'){setFuelImportedRows([]);return}
+  let active=true;setFuelImportedLoading(true);setFuelImportedError('')
+  ;(async()=>{try{
+   const all:ImportedExcelRow[]=[]
+   for(const sheetName of ['Түлш ИХ говь','Түлш Сүүнгийн туяа ']){
+    for(let offset=0;offset<10000;offset+=1000){
+     const {data,error}=await supabase.from('transport_excel_imports').select('id,row_number,row_data,sheet_name').eq('sheet_name',sheetName).order('row_number',{ascending:true}).range(offset,offset+999)
+     if(error)throw error
+     const batch=(data||[]) as ImportedExcelRow[];all.push(...batch);if(batch.length<1000)break
+    }
+   }
+   if(active)setFuelImportedRows(all)
+  }catch(error){if(active){setFuelImportedError(error instanceof Error?error.message:'Өмнөх түлшний Excel мэдээлэл татахад алдаа гарлаа.');setFuelImportedRows([])}}
+  finally{if(active)setFuelImportedLoading(false)}})()
+  return()=>{active=false}
+ },[section])
  useEffect(()=>{setImportedPage(0)},[importedFrom,importedTo,importedSearch])
  useEffect(()=>{const sheetName=importedSheetByTab[tab];if(!sheetName){setImportedRows([]);return}let active=true;setImportedLoading(true);setImportedError('');(async()=>{try{const all:ImportedExcelRow[]=[];for(let offset=0;offset<20000;offset+=1000){const {data,error}=await supabase.from('transport_excel_imports').select('id,row_number,row_data,sheet_name').eq('sheet_name',sheetName).order('row_number',{ascending:false}).order('imported_at',{ascending:false}).range(offset,offset+999);if(error)throw error;const batch=(data||[]) as ImportedExcelRow[];all.push(...batch);if(batch.length<1000)break}if(active)setImportedRows(all)}catch(e){if(active){setImportedError(e instanceof Error?e.message:'Excel мэдээлэл татахад алдаа гарлаа.');setImportedRows([])}}finally{if(active)setImportedLoading(false)}})();return()=>{active=false}},[tab])
  useEffect(()=>{if(!searchOpen)return;const term=importedSearch.trim().toLocaleLowerCase();if(term.length<2){setSearchResults([]);setSearchLoading(false);return}let active=true;const timer=window.setTimeout(async()=>{setSearchLoading(true);setSearchResults([]);setSearchPage(0);try{const sheetName=importedSheetByTab[tab];if(!sheetName)throw new Error('Excel хуудас олдсонгүй.');let offset=0;const all:ImportedExcelRow[]=[];while(true){const {data,error}=await supabase.from('transport_excel_imports').select('id,row_number,row_data,sheet_name').eq('sheet_name',sheetName).order('row_number').range(offset,offset+999);if(error)throw error;const batch=(data||[]) as ImportedExcelRow[];all.push(...batch);if(batch.length<1000)break;offset+=1000;if(!active)return}const found=all.filter(row=>!(sheetName==='Зам Сүүнгийн туяа'&&(['ПОСТ','САР'].includes(String(row.row_data?.__EMPTY||'').trim())||String(row.row_data?.__EMPTY_1||'').trim()==='ПОСТ'))&&Object.values(row.row_data||{}).some(value=>String(value??'').toLocaleLowerCase().includes(term)));if(active)setSearchResults(found)}catch(error){if(active)setImportedError(error instanceof Error?error.message:'Хайлт хийхэд алдаа гарлаа.')}finally{if(active)setSearchLoading(false)}},300);return()=>{active=false;window.clearTimeout(timer)}},[searchOpen,importedSearch,tab])
@@ -113,7 +151,7 @@ export default function TransportRegister({drivers:sourceDrivers=[],onDriversCha
  const driverNames=(ids:string[])=>ids.map(id=>db.drivers.find(x=>x.id===id)?.name||'').filter(Boolean).join(', ')||'—'
  const trips=useMemo(()=>db.trips.filter(t=>[t.id,t.mineTicket,t.contract,t.coalType,vehicle(t.mineLeg.vehicleId)?.plate,driverNames(t.mineLeg.driverIds)].join(' ').toLowerCase().includes(search.toLowerCase())),[db,search])
  const addDriver=()=>{if(!driverDraft.name.trim())return note('Жолоочийн нэр оруулна уу.');if(driverDraft.regNumber.trim()&& !/^[А-ЯӨҮЁ]{2}\d{8}$/i.test(driverDraft.regNumber.trim()))return note('Регистрийн дугаарыг 2 үсэг + 8 тоогоор оруулна уу.');const next=[...db.drivers,{id:uid(),...driverDraft}];setDb(d=>({...d,drivers:next}));onDriversChange?.(next.map(({name,phone,bankAccount,regNumber})=>({name,phone,bankAccount,regNumber})));setDriverDraft({name:'',phone:'',bankAccount:'',regNumber:''});note('Жолоочийн мэдээлэл хадгалагдлаа.')}
- const addFuel=()=>{const litres=Number(fuelDraft.litres),unitPrice=Number(fuelDraft.unitPrice),station=fuelDraft.station.trim();if(!fuelDraft.vehicleId||!fuelDraft.driverId||!station||litres<=0||unitPrice<=0)return note('ШТС, машин, жолооч, литр, нэгж үнийг бүрэн оруулна уу.');const entry:FuelEntry={id:uid(),...fuelDraft,station,litres,unitPrice};setDb(d=>({...d,fuelEntries:[entry,...(d.fuelEntries||[])],fuelStations:[...new Set([...(d.fuelStations||[]),station])]}));setFuelDraft({...fuelDraft,station,litres:'',unitPrice:'',note:''});note('Түлшний бүртгэл хадгалагдлаа.')}
+ const addFuel=()=>{const litres=Number(fuelDraft.litres),unitPrice=Number(fuelDraft.unitPrice),station=fuelDraft.station.trim();if(!fuelDraft.vehicleId||!fuelDraft.driverId||!station||litres<=0||unitPrice<=0)return note('ШТС, машин, жолооч, литр, нэгж үнийг бүрэн оруулна уу.');const entry:FuelEntry={id:uid(),...fuelDraft,station,litres,unitPrice};setDb(d=>({...d,fuelEntries:[entry,...(d.fuelEntries||[])],fuelStations:[...new Set([...(d.fuelStations||[]),station])]}));setFuelDraft({...fuelDraft,station,litres:'',unitPrice:'',note:''});setFuelFormOpen(false);note('Түлшний бүртгэл хадгалагдлаа.')}
  const addAdvance=()=>{const amount=Number(advanceDraft.amount);if(!advanceDraft.driverId||amount<=0)return note('Жолооч болон урьдчилгааны дүнг оруулна уу.');setDb(d=>({...d,advances:[{id:uid(),...advanceDraft,amount},...(d.advances||[])]}));setAdvanceDraft({...advanceDraft,amount:'',note:''});note('Урьдчилгаа бүртгэгдлээ.')}
  const addDeduction=()=>{const amount=Number(deductionDraft.amount);if(!deductionDraft.driverId||amount<=0||!deductionDraft.reason.trim())return note('Жолооч, дүн, шалтгааныг бүрэн оруулна уу.');setDb(d=>({...d,deductions:[{id:uid(),...deductionDraft,amount,status:'pending'},...(d.deductions||[])]}));setDeductionDraft({...deductionDraft,amount:'',reason:''});note('Суутгал шалгуулахаар бүртгэгдлээ.')}
  const driverTripPay=(t:Trip)=>{const net=t.unloadNet||t.mineLeg.net;const gross=(t.loadingRate||0)*net;const base=Math.max(0,gross-(t.shortage||0)-(t.paperwork||0)-(t.loadUnloadFee||0))*(t.exchangeRate||0)*.9;return base/Math.max(1,t.mineLeg.driverIds.length)}
