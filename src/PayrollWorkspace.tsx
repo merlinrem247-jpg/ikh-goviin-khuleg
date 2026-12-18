@@ -1,5 +1,5 @@
 import {useCallback,useEffect,useMemo,useState} from 'react'
-import {AlertCircle,CheckCircle2,Clock,FileCheck2,RefreshCw,Search,ShieldCheck,Wallet,Receipt,HandCoins,Fuel,PlusCircle,Check, Ban} from 'lucide-react'
+import {AlertCircle,CheckCircle2,Clock,FileCheck2,RefreshCw,Search,ShieldCheck,Wallet,Receipt,HandCoins,Fuel,PlusCircle,Check} from 'lucide-react'
 import {supabase} from './lib/supabase'
 
 type Row=Record<string,any>
@@ -32,7 +32,6 @@ export default function PayrollWorkspace(){
  const [drivers,setDrivers]=useState<Driver[]>([])
  const [eligibleCount,setEligibleCount]=useState(0)
  const [waitingFinance,setWaitingFinance]=useState(0)
- const [waitingFinanceMonth,setWaitingFinanceMonth]=useState(0)
  const [approvedWithoutDriver,setApprovedWithoutDriver]=useState(0)
  const [amounts,setAmounts]=useState<Record<string,string>>({})
  const [deductionNotes,setDeductionNotes]=useState<Record<string,string>>({})
