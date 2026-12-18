@@ -1253,3 +1253,38 @@ html,body,#root{max-width:100%;overflow-x:hidden}
  .driver-register-toolbar .search{flex-basis:100%;min-width:100%}
  .driver-register-meta{justify-content:space-between}
 }
+
+/* Duplicate horizontal control above wide Excel tables */
+.excel-top-scroll{display:none;width:100%;height:15px;overflow-x:auto;overflow-y:hidden;margin:0 0 5px;border:1px solid #e7e9ed;border-radius:7px;background:#f7f8fa;cursor:ew-resize;overscroll-behavior-x:contain;scrollbar-width:auto}
+.excel-top-scroll>div{height:1px;min-width:1px}
+.excel-top-scroll::-webkit-scrollbar{height:11px}
+.excel-top-scroll::-webkit-scrollbar-track{background:#f1f2f4;border-radius:8px}
+.excel-top-scroll::-webkit-scrollbar-thumb{background:#9ba3af;border:2px solid #f1f2f4;border-radius:8px}
+.excel-top-scroll::-webkit-scrollbar-thumb:hover{background:#737e8d}
+/* Finance review: keep the everyday screen focused and leave specialist tools available */
+.finance-review-head-actions{display:flex;align-items:center;gap:8px;margin-left:auto}
+.finance-review-head-actions .finance-refresh{margin-left:0}
+.finance-details-toggle{display:flex;align-items:center;gap:6px;min-height:36px;padding:0 11px;border:1px solid #e5e7eb;border-radius:9px;background:#fff;color:#596779;font-size:11px;font-weight:650;white-space:nowrap;cursor:pointer}
+.finance-details-toggle:hover{border-color:#d5a04e;background:#fffaf1;color:#956019}
+.finance-details-toggle svg,.finance-note-toggle svg{transition:transform .18s ease}
+.finance-details-toggle svg.is-open,.finance-note-toggle svg.is-open{transform:rotate(90deg)}
+.finance-details-toggle span{display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;padding:0 5px;border-radius:10px;background:#f0f2f5;color:#687487;font-size:9px}
+.finance-review-summary-simple{grid-template-columns:repeat(2,minmax(0,1fr))}
+.finance-review-summary-simple>div{gap:5px;min-height:96px}
+.finance-review-summary-simple b{font-size:25px}
+.finance-review-summary-simple span{color:#8993a1;font-size:10px;line-height:1.45}
+.finance-primary-mode{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 16px;border-bottom:1px solid var(--line,#e5e7eb);background:#fbfcfd}
+.finance-primary-mode>span{display:flex;align-items:center;gap:7px;color:#34445a;font-size:12px;font-weight:700}
+.finance-primary-mode>span svg{color:#b77924}
+.finance-primary-mode small{color:#8a94a1;font-size:10px}
+.finance-note-control{padding:0 16px 10px}
+.finance-note-toggle{display:inline-flex;align-items:center;gap:5px;padding:4px 0;border:0;background:transparent;color:#778394;font-size:10px;cursor:pointer}
+.finance-note-toggle:hover{color:#9a671e}
+.finance-note-control .finance-review-note{padding:5px 0 2px}
+.finance-review .finance-review-footnote{line-height:1.45}
+@media(max-width:650px){
+ .finance-review-head-actions{width:100%;margin:5px 0 0}
+ .finance-review-head-actions .finance-details-toggle{flex:1;justify-content:center}
+ .finance-review-summary-simple{grid-template-columns:1fr}
+ .finance-primary-mode{align-items:flex-start;flex-direction:column;gap:4px}
+}
