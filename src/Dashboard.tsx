@@ -141,8 +141,12 @@ export default function Dashboard({onNavigate,onNewTrip}:Props){
   }
   return Array.from(monthlyMap,([month,value])=>({month,...value})).sort((a,b)=>a.month.localeCompare(b.month))
  },[fuelRows])
+ const visibleFuelMonthly=useMemo(()=>{
+  const matching=fuelMonthly.filter(item=>months.includes(item.month))
+  return period==='all'?matching:matching.filter(item=>item.month===period)
+ },[fuelMonthly,months,period])
  const maxMonth=Math.max(1,...totals.monthly.map(x=>x.tons))
- const maxFuelMonth=Math.max(1,...fuelMonthly.map(x=>x.litres))
+ const maxFuelMonth=Math.max(1,...visibleFuelMonthly.map(x=>x.litres))
  const maxType=Math.max(1,...totals.types.map(x=>x.trips))
 
  return <div className="dashboard-screen">
@@ -173,7 +177,7 @@ export default function Dashboard({onNavigate,onNewTrip}:Props){
    </section>
    <section className="dashboard-panel dashboard-fuel-monthly">
     <div className="dashboard-panel-head"><div><h2>Сар бүрийн түлшний зарцуулалт</h2><p>Хоёр компанийн түлшний литрийн нийлбэр</p></div><span className="dashboard-legend"><i/> Зарцуулалт · л</span></div>
-    {loading?<p className="empty">Түлшний мэдээлэл татаж байна...</p>:fuelMonthly.length?<><div className="dashboard-bars">{fuelMonthly.map(item=><div className="dashboard-bar-column" key={item.month} title={item.month+' · '+fmt(item.litres,0)+' л · '+item.records+' бүртгэл'}><b>{fmt(item.litres,0)}</b><div className="dashboard-bar-track"><i style={{height:Math.max(3,item.litres/maxFuelMonth*100)+'%'}}/></div><small>{monthName(item.month)}</small></div>)}</div><p className="dashboard-fuel-total">Нийт {fmt(fuelTotals.litres)} л · {fuelMonthly.length} сарын мэдээлэл</p></>:<p className="empty">Огноо болон литрийн утгатай түлшний бүртгэл олдсонгүй. Сар / огноо / литрийн баганыг шалгана уу.</p>}
+    {loading?<p className="empty">Түлшний мэдээлэл татаж байна...</p>:visibleFuelMonthly.length?<><div className="dashboard-bars">{visibleFuelMonthly.map(item=><div className="dashboard-bar-column" key={item.month} title={item.month+' · '+fmt(item.litres,0)+' л · '+item.records+' бүртгэл'}><b>{fmt(item.litres,0)}</b><div className="dashboard-bar-track"><i style={{height:Math.max(3,item.litres/maxFuelMonth*100)+'%'}}/></div><small>{monthName(item.month)}</small></div>)}</div><p className="dashboard-fuel-total">Нийт {fmt(fuelTotals.litres)} л · {visibleFuelMonthly.length} сарын мэдээлэл</p></>:<p className="empty">Сонгосон хугацаанд огноо болон литрийн утгатай түлшний бүртгэл олдсонгүй.</p>}
    </section>
   </div>
   <section className="dashboard-panel dashboard-types-full">
@@ -198,6 +202,6 @@ export default function Dashboard({onNavigate,onNewTrip}:Props){
    <div className="dashboard-panel-head"><div><h2>Сүүлийн импортолсон рейсүүд</h2><p>Ачилтын огноогоор эрэмбэлсэн сүүлийн бүртгэл</p></div><button type="button" onClick={()=>onNavigate('trips')}>Бүгдийг харах <ArrowUpRight size={15}/></button></div>
    {loading?<p className="empty">Бүртгэл татаж байна...</p>:<div className="table-scroll"><table><thead><tr><th>АЧИЛТЫН ОГНОО</th><th>УЛСЫН ДУГААР</th><th>ЭЗЭМШИГЧ</th><th>ТЭЭВРИЙН ТӨРӨЛ</th><th>АЧСАН ЖИН</th><th>БУУЛГАСАН ЖИН</th><th>ТЭЭВРИЙН ХӨЛС</th></tr></thead><tbody>{totals.recent.map(row=><tr key={row.id}><td>{textOf(row,'Ачилт хийсэн огноо')||textOf(row,'Огноо')||'—'}</td><td><b className="mono">{textOf(row,'Тээврийн хэрэгслийн дугаар')||'—'}</b></td><td>{textOf(row,'Эзэмшигч')||'—'}</td><td>{textOf(row,'Тээврийн чиглэл')||'—'}</td><td>{fmt(numberOf(row,'Цэвэр жин(кг)'))} тн</td><td>{numberOf(row,'Буулгасан жин')?fmt(numberOf(row,'Буулгасан жин'))+' тн':'—'}</td><td>{money(numberOf(row,'Тээврийн хөлс'))}</td></tr>)}</tbody></table>{!totals.recent.length&&<p className="empty">Одоогоор мэдээлэл алга.</p>}</div>}
   </section>
-  <p className="dashboard-source-note">Эх сурвалж: Supabase дахь “НИЙТ”, “Түлш ИХ говь”, “Түлш Сүүнгийн туяа” импортолсон Excel хуудас. Хугацааны сонголт нь рейсийн үзүүлэлтүүдэд үйлчилнэ; түлшний сарын график бүх импортолсон хугацааг хамарна.</p>
+  <p className="dashboard-source-note">Эх сурвалж: Supabase дахь “НИЙТ”, “Түлш ИХ говь”, “Түлш Сүүнгийн туяа” импортолсон Excel хуудас. Хугацааны сонголт нь рейсийн үзүүлэлт болон түлшний сарын графикт хамт үйлчилнэ.</p>
  </div>
 }
