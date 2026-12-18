@@ -146,7 +146,7 @@ export default function TechnicalRegister(){
  const exportCsv=()=>{
   const data=[columns.map(([,label])=>label),...filtered.map(v=>columns.map(([key])=>v[key]??''))]
   const csv='\\uFEFF'+data.map(r=>r.map(x=>'"'+String(x).replace(/"/g,'""')+'"').join(',')).join('\\n')
-  const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}))
+  const url=URL.createObjectURL(new Blob(['\uFEFF'+csv],{type:'text/csv;charset=utf-8'}))
   const a=document.createElement('a');a.href=url;a.download='tekhnikhiin-burtgel.csv';a.click();URL.revokeObjectURL(url)
  }
 
