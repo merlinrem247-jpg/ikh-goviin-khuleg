@@ -91,6 +91,7 @@ export default function App(){
  const nowLocal=()=>new Date(Date.now()-new Date().getTimezoneOffset()*60000).toISOString().slice(0,16)
  const [form,setForm]=useState({waybill:'',sender:'ETT',buyer:'',carrier:db.company.name,loadType:'Экспорт',product:'Нүүрс',date:nowLocal().slice(0,10),driver:0,vehicle:-1,entryDate:nowLocal(),exitDate:nowLocal(),incomingWeight:0,outgoingWeight:0,container:'',driverReg:'',driverPhone:db.drivers[0]?.phone??'',trailer:'',contract:'',loadingPlace:db.routes[0]?.name.split(' → ')[0]??'',destination:db.routes[0]?.name.split(' → ')[1]??'',cPermit:'',seal:'',weighbridgeOperator:'',route:0,loaded:80,fuel:db.routes[0]?.fuel??0})
  useEffect(()=>{
+  if(!authUser)return
   let active=true
   const syncVehicles=async()=>{
    try{
@@ -109,8 +110,11 @@ export default function App(){
   void syncVehicles()
   const onUpdated=()=>void syncVehicles()
   window.addEventListener('ikhgoviin-technical-vehicles-updated',onUpdated)
-  return()=>{active=false;window.removeEventListener('ikhgoviin-technical-vehicles-updated',onUpdated)}
- },[])
+  const channel=supabase.channel('app-technical-vehicles-live')
+   .on('postgres_changes',{event:'*',schema:'public',table:'technical_vehicle_records'},()=>void syncVehicles())
+   .subscribe()
+  return()=>{active=false;window.removeEventListener('ikhgoviin-technical-vehicles-updated',onUpdated);void supabase.removeChannel(channel)}
+ },[authUser?.id])
  useEffect(()=>{if(db.vehicles.length&&form.vehicle<0)setForm(current=>({...current,vehicle:0}))},[db.vehicles.length,form.vehicle])
  useEffect(()=>{const company={...db.company} as DB['company']&{password?:string};delete company.password;const drivers=db.drivers.map(d=>{const driver={...d} as Driver&{code?:string};delete driver.code;return driver});localStorage.setItem('ikhgoviin-db',JSON.stringify({...db,company,drivers}))},[db])
  const change=<K extends keyof DB>(k:K,v:DB[K])=>setDb(d=>({...d,[k]:v}))
