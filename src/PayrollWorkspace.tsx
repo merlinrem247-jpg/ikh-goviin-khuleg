@@ -258,6 +258,7 @@ export default function PayrollWorkspace(){
  const approvedDeduction=deductions.filter(x=>x.status==='approved'&&x.effect!=='add').reduce((s,x)=>s+n(x.amount_mnt),0)
  const approvedAddition=deductions.filter(x=>x.status==='approved'&&x.effect==='add').reduce((s,x)=>s+n(x.amount_mnt),0)
  const pendingDeduction=deductions.filter(x=>['needs_review','duplicate_review'].includes(x.status)).length
+ const pendingDriverAdjustment=deductions.filter(x=>['needs_review','duplicate_review'].includes(x.status)&&x.driver_id&&salaryEntries.some(s=>s.driver_id===x.driver_id)).length
  const totalPaid=summaries.reduce((s,x)=>s+n(x.paid_amount_mnt),0)
  const remaining=summaries.reduce((s,x)=>s+n(x.balance_due_mnt),0)
  const draft=period?.status==='draft'
@@ -335,8 +336,8 @@ export default function PayrollWorkspace(){
      {!salaryEntries.length&&<p className="empty">Одоогоор үндсэн цалин оруулаагүй байна.</p>}
     </div>
     <div className="payroll-approval-strip">
-     <span>Баталсан үндсэн цалин: <b>{money(approvedGross)}</b> · Баталсан: <b>{salaryEntries.filter(x=>x.status==='approved').length}</b> · Нягтлах: <b>{pendingSalary}</b></span>
-     <button className="primary" disabled={!draft||closed||pendingSalary>0||salaryEntries.length===0||salaryEntries.some(x=>x.status!=='approved')||pendingDeduction>0||busy} onClick={()=>void approvePeriod()}><Check size={14}/> Сарын цалин батлах</button>
+     <span>Баталсан үндсэн цалин: <b>{money(approvedGross)}</b> · Баталсан: <b>{salaryEntries.filter(x=>x.status==='approved').length}</b> · Цалинтай холбогдсон нягтлах тохируулга: <b>{pendingDriverAdjustment}</b></span>
+     <button className="primary" disabled={!draft||closed||pendingSalary>0||salaryEntries.length===0||salaryEntries.some(x=>x.status!=='approved')||pendingDriverAdjustment>0||busy} onClick={()=>void approvePeriod()}><Check size={14}/> Сарын цалин батлах</button>
     </div>
    </>}
   </section>}
