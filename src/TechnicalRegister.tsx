@@ -74,7 +74,6 @@ export default function TechnicalRegister(){
  const emptyDraft={plate:'',chassis:'',trailer1:'',trailer1Chassis:'',trailer2:'',trailer2Chassis:'',customsCode:'',cNumber:'',tareKg:'',trailerType:'Давхар',owner:'',source:'Их говийн хүлэгүүд'}
  const [draft,setDraft]=useState(emptyDraft)
  const [rows,setRows]=useState<VehicleRow[]>([])
- const [edits,setEdits]=useState<Record<string,VehicleRow>>({})
  const [source,setSource]=useState('Бүгд')
  const [query,setQuery]=useState('')
  const [loadError,setLoadError]=useState('')
