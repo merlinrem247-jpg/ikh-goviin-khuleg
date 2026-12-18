@@ -889,3 +889,27 @@ html,body,#root{max-width:100%;overflow-x:hidden}
 .driver-profile-edit-hint,.driver-profile-hint{grid-column:1/-1;margin:0;color:#7b8491;font-size:10px;line-height:1.5}
 .driver-profile-edit>.primary{justify-self:start;display:inline-flex;align-items:center;gap:7px;min-height:34px;padding:0 13px}
 @media(max-width:600px){.driver-profile-edit{grid-template-columns:minmax(0,1fr)}}
+
+/* HSE instructions and digital acknowledgements */
+.safety-workspace{display:grid;gap:16px}
+.safety-compose{display:grid;gap:12px}
+.safety-compose label,.safety-sign-form>label{display:grid;gap:6px;color:#475569;font-size:12px;font-weight:650}
+.safety-compose input,.safety-compose textarea,.safety-sign-form input{width:100%;padding:10px 12px;border:1px solid #d8dfe8;border-radius:9px;background:#fff;color:#172033;font:13px Onest,sans-serif}
+.safety-compose textarea{resize:vertical;line-height:1.65}
+.safety-compose>.primary,.safety-sign-open{display:inline-flex;align-items:center;gap:8px;justify-self:start;min-height:36px;padding:0 14px}
+.safety-document{padding:16px 0;border-top:1px solid #e9edf2}
+.safety-document:first-of-type{border-top:0}
+.safety-document-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.safety-document-head small{color:#8993a1;font-size:10px}
+.safety-document-head h3{margin:5px 0 0;color:#182338;font-size:15px}
+.safety-document-body{margin:12px 0 14px;padding:14px;border:1px solid #e8ebef;border-radius:9px;background:#fbfaf7;color:#344054;font-size:13px;line-height:1.75;white-space:pre-wrap}
+.safety-sign-form{display:grid;gap:12px;padding:14px;border:1px solid #e4e8ef;border-radius:10px;background:#fbfcfe}
+.safety-consent{display:flex!important;grid-template-columns:auto 1fr;align-items:flex-start;gap:9px!important;font-weight:500!important;line-height:1.55}
+.safety-consent input{width:16px;height:16px;margin-top:2px;accent-color:#bd842c}
+.safety-signed{display:flex;align-items:center;gap:8px;color:#13835d;font-size:12px;font-weight:650}
+.safety-ack-list{display:flex;flex-wrap:wrap;gap:8px}
+.safety-ack-list span{display:flex;align-items:center;gap:5px;padding:6px 9px;border-radius:20px;font-size:11px}
+.safety-ack-list small{margin-left:3px;opacity:.75}
+.safety-ack-list .ack-done{background:#e9f7ef;color:#16734f}
+.safety-ack-list .ack-pending{background:#f2f4f7;color:#667085}
+@media(max-width:640px){.safety-document-head{flex-direction:column}.safety-sign-form .modal-actions{flex-wrap:wrap}.safety-sign-form .modal-actions button{width:100%}}
