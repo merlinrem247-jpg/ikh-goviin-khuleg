@@ -319,7 +319,6 @@ export default function TransportRegister({drivers:sourceDrivers=[],onDriversCha
       if(!isVehicleExcelField(k))return null;
       const raw=displayCell(row,k);
       if(raw==='—')return null;
-      const normalized=normalizePlate(raw);
       return findRegisteredPlate(raw,sourceVehicles);
     };
     const displayExcelCell=(row:ImportedExcelRow,k:string)=>{
