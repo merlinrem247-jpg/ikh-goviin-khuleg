@@ -755,3 +755,22 @@ td.actions button+button{margin-left:6px}
  .excel-import-toolbar>button{flex:1 1 auto}
  .excel-import-pagination-top{width:100%}
 }
+
+
+/* Fuel register: show paging above the table and keep station checkboxes compact */
+.fuel-pagination-top{margin:7px 0 8px;padding:7px 10px;min-height:42px;background:#f2f5fb;border-color:#e1e7f0}
+.fuel-pagination-top>span{font-size:10px;color:#64748b}
+.fuel-pagination-top>div{display:flex;gap:6px}
+.fuel-pagination-top button{min-height:29px;padding:0 10px;font-size:10px}
+.fuel-station-filter-menu{width:270px;max-height:310px;display:flex;flex-direction:column;gap:3px}
+.fuel-station-filter-search{position:sticky;top:31px;z-index:2;display:flex;align-items:center;gap:7px;padding:6px 7px;background:#fff;border-bottom:1px solid var(--line)}
+.fuel-station-filter-search input{width:100%;min-width:0;height:29px;min-height:29px;padding:0 6px;border:0!important;outline:0;background:#fff!important;box-shadow:none!important;font-size:11px!important}
+.fuel-station-filter-menu .fuel-station-filter-option{display:flex!important;flex-direction:row!important;align-items:center!important;gap:8px!important;min-height:29px!important;margin:0!important;padding:4px 6px!important;font-size:11px!important;line-height:1.2}
+.fuel-station-filter-menu .fuel-station-filter-option input[type="checkbox"]{display:block!important;width:15px!important;min-width:15px!important;max-width:15px!important;height:15px!important;min-height:15px!important;max-height:15px!important;flex:0 0 15px!important;margin:0!important;padding:0!important;accent-color:#c8872a}
+.fuel-station-filter-menu .fuel-station-filter-option span{flex:1;min-width:0}
+.fuel-station-filter-menu .fuel-station-filter-option small{flex:0 0 auto;font-size:10px}
+@media(max-width:760px){
+ .fuel-pagination-top{align-items:center;flex-direction:row}
+ .fuel-pagination-top>div{width:auto}
+ .fuel-station-filter-menu{width:min(270px,84vw)}
+}
