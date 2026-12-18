@@ -73,7 +73,7 @@ calc:v=>({total:money(num(v.litres)*num(v.unitPrice))})},
 {key:'__EMPTY',label:'Тээврийн төрөл'},{key:'Ачсан огноо',label:'Ачсан огноо',kind:'date'},{key:'Буулгасан огноо',label:'Улсын дугаар'},{key:'Улсын дугаар',label:'Ачсан тн',kind:'number'},{key:'Ачсан тн',label:'Буулгасан тн',kind:'number'},{key:'__EMPTY_1',label:'Бодогдсон нийт юань',kind:'number'},{key:'Бодогдсон нийт юань',label:'Жолоочийн нэр'},{key:'Жолоочийн нэрс',label:'Дансны дугаар'},{key:'Утас',label:'Утас'},{key:'Буудал',label:'Бодогдсон юань',kind:'number'},{key:'Бодогдсон юань',label:'Ханш',kind:'number'},{key:'Пүүний төлбөр',label:'Пүүний төлбөр',kind:'number'},{key:'Ачилтын мөнгө',label:'Ачилтын мөнгө',kind:'number'},{key:'__EMPTY_2',label:'Бодогдсон цалин',kind:'number'},{key:'Урьдчилгаа ',label:'Урьдчилгаа',kind:'number'},{key:'Олгосон мөнгө ',label:'Олгосон огноо',kind:'date'}],
 calc:v=>{const gross=num(v['Буудал']),rate=num(v['Бодогдсон юань']),salary=num(v['__EMPTY_2']);return {gross:money(gross),exchangeRate:money(rate),salary:money(salary),paid:money(salary-num(v['Урьдчилгаа ']))}}}
 }
-type Props={drivers?:{name:string;phone:string;email?:string;bankAccount?:string;regNumber?:string}[];onDriversChange?:(drivers:{name:string;phone:string;email?:string;bankAccount?:string;regNumber?:string}[])=>void;vehicles?:{id?:string;plate:string;model?:string;trailer?:string;source?:string;chassis?:string;owner?:string}[];section?:'transport'|'fleet'|'settlement'|'fuel'|'trips'}
+type Props={drivers?:{id?:string;name:string;phone:string;email?:string;bankAccount?:string;regNumber?:string}[];onDriversChange?:(drivers:{id?:string;name:string;phone:string;email?:string;bankAccount?:string;regNumber?:string}[])=>void;vehicles?:{id?:string;plate:string;model?:string;trailer?:string;source?:string;chassis?:string;owner?:string}[];section?:'transport'|'fleet'|'settlement'|'fuel'|'trips'}
 const key='ikhgoviin-transport-register-v1'
 const blank:DB={drivers:[],vehicles:[],trips:[],records:[],fuelEntries:[],advances:[],deductions:[]}
 const uid=()=>String(Date.now())+'-'+Math.random().toString(36).slice(2,7)
@@ -153,10 +153,61 @@ export default function TransportRegister({drivers:sourceDrivers=[],onDriversCha
    const oldPlateById=new Map(previousVehicles.map(v=>[v.id,v.plate]))
    const keepPlate=(leg?:Leg)=>leg?{...leg,vehiclePlate:leg.vehiclePlate||oldPlateById.get(leg.vehicleId)||vehicles.find(v=>v.id===leg.vehicleId)?.plate||undefined}:undefined
    const trips=current.trips.map(t=>({...t,mineLeg:keepPlate(t.mineLeg)!,khadIn:keepPlate(t.khadIn),khadOut:keepPlate(t.khadOut),portLeg:keepPlate(t.portLeg)}))
-   const drivers=sourceDrivers.map((d,i)=>({...current.drivers.find(x=>x.name===d.name),id:current.drivers.find(x=>x.name===d.name)?.id||'main-driver-'+i,...d}))
+   const drivers=sourceDrivers.map((d,i)=>({...current.drivers.find(x=>x.id===d.id||x.name===d.name),id:d.id||current.drivers.find(x=>x.name===d.name)?.id||'main-driver-'+i,...d}))
    return {...current,drivers,vehicles:sourceVehicles.length?vehicles:current.vehicles,trips}
   })
  },[sourceDrivers,sourceVehicles]);
+ const loadSharedDrivers=async()=>{
+  const {data,error}=await supabase.from('fleet_drivers')
+   .select('id,full_name,phone,email,reg_number,bank_account,active,created_at')
+   .eq('active',true).order('created_at',{ascending:true})
+  if(error)throw error
+  const mapped:Driver[]=(data||[]).map((row:any)=>({
+   id:row.id,name:row.full_name||'',phone:row.phone||'',email:row.email||'',
+   bankAccount:row.bank_account||'',regNumber:row.reg_number||''
+  }))
+  setDb(current=>({...current,drivers:mapped}))
+  onDriversChange?.(mapped.map(({id,name,phone,email,bankAccount,regNumber})=>({id,name,phone,email,bankAccount,regNumber})))
+  return mapped
+ }
+ useEffect(()=>{
+  let active=true
+  const migrateAndLoad=async()=>{
+   try{
+    const {data:existing,error:readError}=await supabase.from('fleet_drivers')
+     .select('id,full_name,phone,email,legacy_key,active')
+    if(readError)throw readError
+    // Bring local-only entries into the shared table once, without replacing newer cloud values.
+    for(const d of sourceDrivers){
+     const email=(d.email||'').trim().toLowerCase()
+     const phone=(d.phone||'').replace(/\D/g,'')
+     const name=d.name.trim().toLocaleLowerCase('mn-MN')
+     const matched=(existing||[]).find((x:any)=>
+      (email&&String(x.email||'').trim().toLowerCase()===email)||
+      (phone&&String(x.phone||'').replace(/\D/g,'')===phone)||
+      String(x.full_name||'').trim().toLocaleLowerCase('mn-MN')===name
+     )
+     if(!matched&&d.name.trim()){
+      const stable=email||phone||name.replace(/\s+/g,'-')
+      const {error:insertError}=await supabase.from('fleet_drivers').upsert({
+       full_name:d.name.trim(),phone:d.phone||'',email:d.email||null,
+       reg_number:d.regNumber||null,bank_account:d.bankAccount||null,
+       legacy_key:'app-driver:'+stable,active:true
+      },{onConflict:'legacy_key',ignoreDuplicates:true})
+      if(insertError)throw insertError
+     }
+    }
+    if(active)await loadSharedDrivers()
+   }catch(error){
+    if(active)note(error instanceof Error?'Жолоочийн нэгдсэн бүртгэл уншигдсангүй: '+error.message:'Жолоочийн нэгдсэн бүртгэлтэй холбогдож чадсангүй.')
+   }
+  }
+  void migrateAndLoad()
+  const channel=supabase.channel('fleet-drivers-live-register')
+   .on('postgres_changes',{event:'*',schema:'public',table:'fleet_drivers'},()=>{if(active)void loadSharedDrivers().catch(error=>note(error instanceof Error?error.message:'Жолоочийн мэдээлэл шинэчлэгдсэнгүй.'))})
+   .subscribe()
+  return()=>{active=false;void supabase.removeChannel(channel)}
+ },[])
  useEffect(()=>{localStorage.setItem(key,JSON.stringify(db))},[db])
  const importedSheetByTab:Record<string,string>={total:'НИЙТ',main:'Үндсэн',salary:'Цалин'}
  useEffect(()=>{setImportedPage(0);setImportedSearch('')},[tab])
@@ -213,12 +264,42 @@ export default function TransportRegister({drivers:sourceDrivers=[],onDriversCha
  const visibleAdvances=useMemo(()=>(db.advances||[]).filter(x=>[x.date,db.drivers.find(d=>d.id===x.driverId)?.name,x.amount,x.note].join(' ').toLocaleLowerCase('mn-MN').includes(advanceSearch.trim().toLocaleLowerCase('mn-MN'))),[db.advances,db.drivers,advanceSearch])
  const visibleDeductions=useMemo(()=>(db.deductions||[]).filter(x=>[x.date,db.drivers.find(d=>d.id===x.driverId)?.name,x.amount,x.reason,x.status].join(' ').toLocaleLowerCase('mn-MN').includes(deductionSearch.trim().toLocaleLowerCase('mn-MN'))),[db.deductions,db.drivers,deductionSearch])
  const resetDriverDraft=()=>{setDriverDraft({name:'',phone:'',email:'',bankAccount:'',regNumber:''});setEditingDriverId(null)}
- const addDriver=()=>{if(!driverDraft.name.trim())return note('Жолоочийн нэр оруулна уу.');if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(driverDraft.email.trim()))return note('Gmail хаягаа зөв оруулна уу.');if(driverDraft.regNumber.trim()&& !/^[А-ЯӨҮЁ]{2}\d{8}$/i.test(driverDraft.regNumber.trim()))return note('Регистрийн дугаарыг 2 үсэг + 8 тоогоор оруулна уу.');const duplicate=db.drivers.find(d=>d.id!==editingDriverId&&((d.email||'').toLowerCase()===(driverDraft.email||'').trim().toLowerCase()||(driverDraft.regNumber&&d.regNumber===driverDraft.regNumber)));if(duplicate)return note('Ижил Gmail эсвэл регистрийн дугаартай жолооч бүртгэлтэй байна.');const next=editingDriverId?db.drivers.map(d=>d.id===editingDriverId?{...d,...driverDraft,name:driverDraft.name.trim(),email:driverDraft.email.trim().toLowerCase()}:d):[...db.drivers,{id:uid(),...driverDraft,name:driverDraft.name.trim(),email:driverDraft.email.trim().toLowerCase()}];setDb(d=>({...d,drivers:next}));onDriversChange?.(next.map(({name,phone,email,bankAccount,regNumber})=>({name,phone,email,bankAccount,regNumber})));resetDriverDraft();note(editingDriverId?'Жолоочийн мэдээлэл шинэчлэгдлээ.':'Жолоочийн мэдээлэл хадгалагдлаа.')}
+ const addDriver=async()=>{
+  if(!driverDraft.name.trim())return note('Жолоочийн нэр оруулна уу.')
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(driverDraft.email.trim()))return note('Gmail хаягаа зөв оруулна уу.')
+  if(driverDraft.regNumber.trim()&&!/^[А-ЯӨҮЁ]{2}\d{8}$/i.test(driverDraft.regNumber.trim()))return note('Регистрийн дугаарыг 2 үсэг + 8 тоогоор оруулна уу.')
+  const duplicate=db.drivers.find(d=>d.id!==editingDriverId&&((d.email||'').toLowerCase()===(driverDraft.email||'').trim().toLowerCase()||(driverDraft.regNumber&&d.regNumber===driverDraft.regNumber)))
+  if(duplicate)return note('Ижил Gmail эсвэл регистрийн дугаартай жолооч бүртгэлтэй байна.')
+  try{
+   const payload={full_name:driverDraft.name.trim(),phone:driverDraft.phone.trim(),email:driverDraft.email.trim().toLowerCase(),reg_number:driverDraft.regNumber.trim()||null,bank_account:driverDraft.bankAccount.trim()||null,active:true,updated_at:new Date().toISOString()}
+   if(editingDriverId){
+    const {error}=await supabase.from('fleet_drivers').update(payload).eq('id',editingDriverId)
+    if(error)throw error
+   }else{
+    const {error}=await supabase.from('fleet_drivers').insert({...payload,legacy_key:'register-driver:'+driverDraft.email.trim().toLowerCase()})
+    if(error)throw error
+   }
+   await loadSharedDrivers()
+   resetDriverDraft()
+   note(editingDriverId?'Жолоочийн мэдээлэл шинэчлэгдлээ.':'Жолоочийн мэдээлэл нэгдсэн санд хадгалагдлаа.')
+  }catch(error){note(error instanceof Error?'Жолооч хадгалахад алдаа гарлаа: '+error.message:'Жолооч хадгалахад алдаа гарлаа.')}
+ }
  const editDriver=(driver:Driver)=>{setDriverDraft({name:driver.name,phone:driver.phone||'',email:driver.email||'',bankAccount:driver.bankAccount||'',regNumber:driver.regNumber||''});setEditingDriverId(driver.id);requestAnimationFrame(()=>document.querySelector('.driver-register-grid')?.scrollIntoView({behavior:'smooth',block:'center'}))}
  const exportDrivers=()=>downloadCsv('joloochiin-burtgel.csv',[['Нэр','Утас','Gmail','Регистр','Банкны данс','Бүртгэлийн дугаар'],...visibleDrivers.map(d=>[d.name,d.phone,d.email,d.regNumber,d.bankAccount,d.id])])
  const openNewDriver=()=>{resetDriverDraft();requestAnimationFrame(()=>document.querySelector('.driver-register-grid')?.scrollIntoView({behavior:'smooth',block:'center'}))}
  const deleteDriver=(driver:Driver)=>{const linkedTrip=db.trips.some(t=>t.mineLeg.driverIds.includes(driver.id)||!!t.khadIn?.driverIds.includes(driver.id)||!!t.portLeg?.driverIds.includes(driver.id));const linkedFuel=(db.fuelEntries||[]).some(x=>x.driverId===driver.id);const linkedAdvance=(db.advances||[]).some(x=>x.driverId===driver.id);const linkedDeduction=(db.deductions||[]).some(x=>x.driverId===driver.id);if(linkedTrip||linkedFuel||linkedAdvance||linkedDeduction)return note('Энэ жолооч рейс, түлш эсвэл цалингийн түүхтэй тул устгах боломжгүй. Түүхийг хадгалахын тулд бүртгэлийг үлдээнэ үү.');setPendingDeleteDriver(driver)}
- const confirmDeleteDriver=()=>{if(!pendingDeleteDriver)return;const driver=pendingDeleteDriver;const next=db.drivers.filter(d=>d.id!==driver.id);setDb(d=>({...d,drivers:next}));onDriversChange?.(next.map(({name,phone,email,bankAccount,regNumber})=>({name,phone,email,bankAccount,regNumber})));if(editingDriverId===driver.id)resetDriverDraft();setPendingDeleteDriver(null);note('Жолоочийн бүртгэл устгагдлаа.')}
+ const confirmDeleteDriver=async()=>{
+  if(!pendingDeleteDriver)return
+  const driver=pendingDeleteDriver
+  try{
+   const {error}=await supabase.from('fleet_drivers').update({active:false,updated_at:new Date().toISOString()}).eq('id',driver.id)
+   if(error)throw error
+   await loadSharedDrivers()
+   if(editingDriverId===driver.id)resetDriverDraft()
+   setPendingDeleteDriver(null)
+   note('Жолоочийн бүртгэлийг идэвхгүй болголоо. Түүх хадгалагдсан.')
+  }catch(error){note(error instanceof Error?error.message:'Жолоочийн бүртгэлийг шинэчилж чадсангүй.')}
+ }
  const importedFuelRows=useMemo(()=>{
   const yearCounts=new Map<string,number>()
   for(const row of fuelImportedRows){
