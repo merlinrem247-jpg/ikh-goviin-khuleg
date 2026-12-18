@@ -152,7 +152,7 @@ export default function TransportRegister({drivers:sourceDrivers=[],onDriversCha
   })
  },[sourceDrivers,sourceVehicles]);
  useEffect(()=>{localStorage.setItem(key,JSON.stringify(db))},[db])
- const importedSheetByTab:Record<string,string>={total:'НИЙТ',main:'Үндсэн',roadST:'Зам Сүүнгийн туяа',roadS:'Зам сүүн',salary:'Цалин'}
+ const importedSheetByTab:Record<string,string>={total:'НИЙТ',main:'Үндсэн',salary:'Цалин'}
  useEffect(()=>{setImportedPage(0);setImportedSearch('')},[tab])
  useEffect(()=>{
   if(section!=='fuel'){setFuelImportedRows([]);return}
@@ -275,7 +275,7 @@ export default function TransportRegister({drivers:sourceDrivers=[],onDriversCha
  return <div className="transport-register">
   {section!=='trips'&&section!=='fuel'&&<div className="tr-kpis"><div><Truck/><b>{db.trips.length}</b><small>Нийт тээвэр</small></div><div><Users/><b>{db.drivers.length}</b><small>Жолооч</small></div><div><Package/><b>{fmt(db.trips.reduce((s,t)=>s+t.mineLeg.net,0))} тн</b><small>Уурхайн ачилт</small></div><div><Warehouse/><b>{db.trips.filter(t=>t.khadMode==='warehouse').length}</b><small>Агуулахын горим</small></div></div>}
 
-  {section!=='trips'&&section!=='fuel'&&<div className="tr-tabs tr-excel-tabs">{((section==='transport'?[['movement','Тээврийн явц'],['main','Үндсэн']]:section==='fleet'?[['vehicles','Машины бүртгэл'],['drivers','Жолоочийн бүртгэл'],['roadST','Зам · Сүүнгийн туяа'],['roadS','Зам · Сүүн']]:section==='settlement'?[['payroll','Сарын цалин'],['drivercalc','Хуучин локал тооцоо'],['advances','Урьдчилгаа'],['deductions','Түлшний зөрчил'],['salary','Excel цалин']]:section==='fuel'?[['fuel','Түлшний бүртгэл']]:[]) as string[][]).map(([id,label])=><button className={tab===id?'active':''} onClick={()=>setTab(id)} key={id}>{label}</button>)}</div>}
+  {section!=='trips'&&section!=='fuel'&&<div className="tr-tabs tr-excel-tabs">{((section==='transport'?[['movement','Тээврийн явц'],['main','Үндсэн']]:section==='fleet'?[['vehicles','Машины бүртгэл'],['drivers','Жолоочийн бүртгэл']]:section==='settlement'?[['payroll','Сарын цалин'],['drivercalc','Хуучин локал тооцоо'],['advances','Урьдчилгаа'],['deductions','Түлшний зөрчил'],['salary','Excel цалин']]:section==='fuel'?[['fuel','Түлшний бүртгэл']]:[]) as string[][]).map(([id,label])=><button className={tab===id?'active':''} onClick={()=>setTab(id)} key={id}>{label}</button>)}</div>}
    {(()=> {
     const map: Record<string,string> = {total:'НИЙТ',main:'Үндсэн',roadST:'Зам Сүүнгийн туяа',roadS:'Зам сүүн',salary:'Цалин'};
     const sheet = map[tab];
