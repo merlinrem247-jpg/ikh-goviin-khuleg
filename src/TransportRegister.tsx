@@ -126,7 +126,7 @@ export default function TransportRegister({drivers:sourceDrivers=[],onDriversCha
  const [fuelImportedLoading,setFuelImportedLoading]=useState(false)
  const [fuelImportedError,setFuelImportedError]=useState('')
  const [fuelPage,setFuelPage]=useState(0)
- const [fuelSearch,setFuelSearch]=useState(''),[fuelStationFilter,setFuelStationFilter]=useState<string[]>([]),[fuelStationFilterOpen,setFuelStationFilterOpen]=useState(false),[fuelOwnershipFilter,setFuelOwnershipFilter]=useState('Бүгд'),[fuelFrom,setFuelFrom]=useState(''),[fuelTo,setFuelTo]=useState(''),[importedFrom,setImportedFrom]=useState(''),[importedTo,setImportedTo]=useState('')
+ const [fuelSearch,setFuelSearch]=useState(''),[fuelStationFilter,setFuelStationFilter]=useState<string[]>([]),[fuelStationFilterOpen,setFuelStationFilterOpen]=useState(false),[fuelStationSearch,setFuelStationSearch]=useState(''),[fuelOwnershipFilter,setFuelOwnershipFilter]=useState('Бүгд'),[fuelFrom,setFuelFrom]=useState(''),[fuelTo,setFuelTo]=useState(''),[importedFrom,setImportedFrom]=useState(''),[importedTo,setImportedTo]=useState('')
  const [advanceDraft,setAdvanceDraft]=useState({date:today().slice(0,10),driverId:'',amount:'',note:''})
  const [deductionDraft,setDeductionDraft]=useState({date:today().slice(0,10),driverId:'',amount:'',reason:''})
  useEffect(()=>{setTab(section==='fuel'?'fuel':section==='fleet'?'vehicles':section==='settlement'?'salary':section==='trips'?'total':'movement')},[section])
@@ -414,7 +414,8 @@ export default function TransportRegister({drivers:sourceDrivers=[],onDriversCha
      </button>
      {fuelStationFilterOpen&&<div className="fuel-station-filter-menu">
       <div className="fuel-station-filter-menu-head"><b>ШТС сонгох</b><button type="button" onClick={()=>setFuelStationFilter([])}>Бүгдийг сонгох</button></div>
-      {fuelStationOptions.map(name=><label key={name} className="fuel-station-filter-option"><input type="checkbox" checked={fuelStationFilter.includes(name)} onChange={e=>setFuelStationFilter(current=>e.target.checked?[...current,name]:current.filter(x=>x!==name))}/><span>{name}</span><small>{fuelStationCounts.get(name)||0}</small></label>)}
+      <div className="fuel-station-filter-search"><Search size={13}/><input value={fuelStationSearch} onChange={e=>setFuelStationSearch(e.target.value)} placeholder="ШТС-ийн нэр хайх..."/></div>
+      {fuelStationOptions.filter(name=>name.toLocaleLowerCase('mn-MN').includes(fuelStationSearch.trim().toLocaleLowerCase('mn-MN'))).map(name=><label key={name} className="fuel-station-filter-option"><input type="checkbox" checked={fuelStationFilter.includes(name)} onChange={e=>setFuelStationFilter(current=>e.target.checked?[...current,name]:current.filter(x=>x!==name))}/><span>{name}</span><small>{fuelStationCounts.get(name)||0}</small></label>)}
       <div className="fuel-station-filter-menu-foot"><button type="button" onClick={()=>setFuelStationFilter([])}>Цэвэрлэх</button><button type="button" className="primary" onClick={()=>setFuelStationFilterOpen(false)}>Болсон</button></div>
      </div>}
     </div>
@@ -422,8 +423,12 @@ export default function TransportRegister({drivers:sourceDrivers=[],onDriversCha
     <label>Эхлэх огноо<input type="date" value={fuelFrom} onChange={e=>setFuelFrom(e.target.value)}/></label>
     <label>Дуусах огноо<input type="date" min={fuelFrom||undefined} value={fuelTo} onChange={e=>setFuelTo(e.target.value)}/></label>
     <button type="button" onClick={()=>downloadCsv('tulshnii-burtgel.csv',[['Огноо','ШТС','Машин','Эх үүсвэр','Жолооч','Литр','Нэгж үнэ','Нийт','Тайлбар'],...visibleFuelRows.map(x=>[x.date,x.station,x.vehicle,x.ownership,x.driver,x.litres,x.unitPrice,x.total,x.note])])}><Download size={15}/> Татах</button>
-    <button type="button" onClick={()=>{setFuelSearch('');setFuelStationFilter([]);setFuelStationFilterOpen(false);setFuelOwnershipFilter('Бүгд');setFuelFrom('');setFuelTo('')}}>Арилгах</button>
+    <button type="button" onClick={()=>{setFuelSearch('');setFuelStationFilter([]);setFuelStationFilterOpen(false);setFuelStationSearch('');setFuelOwnershipFilter('Бүгд');setFuelFrom('');setFuelTo('')}}>Арилгах</button>
    </div>
+   {visibleFuelRows.length>0&&<div className="fuel-pagination fuel-pagination-top">
+    <span>Нийт {visibleFuelRows.length.toLocaleString('mn-MN')} бүртгэл · {fuelPage+1} / {fuelPageCount} хуудас · {fuelPage*fuelPageSize+1}–{Math.min((fuelPage+1)*fuelPageSize,visibleFuelRows.length)}</span>
+    <div><button type="button" disabled={fuelPage===0} onClick={()=>setFuelPage(p=>Math.max(0,p-1))}>← Өмнөх</button><button type="button" disabled={fuelPage+1>=fuelPageCount} onClick={()=>setFuelPage(p=>Math.min(fuelPageCount-1,p+1))}>Дараах →</button></div>
+   </div>}
    <div className="table-scroll fuel-table-scroll">
     <table className="fuel-table">
      <thead><tr><th>ОГНОО</th><th>ШТС</th><th>МАШИН</th><th>ЭХ ҮҮСВЭР</th><th>ЖОЛООЧ</th><th>ЛИТР</th><th>НЭГЖ ҮНЭ</th><th>НИЙТ</th><th>ТАЙЛБАР</th></tr></thead>
