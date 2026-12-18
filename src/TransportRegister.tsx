@@ -144,7 +144,7 @@ export default function TransportRegister({drivers:sourceDrivers=[],onDriversCha
    const oldPlateById=new Map(previousVehicles.map(v=>[v.id,v.plate]))
    const keepPlate=(leg?:Leg)=>leg?{...leg,vehiclePlate:leg.vehiclePlate||oldPlateById.get(leg.vehicleId)||vehicles.find(v=>v.id===leg.vehicleId)?.plate||undefined}:undefined
    const trips=current.trips.map(t=>({...t,mineLeg:keepPlate(t.mineLeg)!,khadIn:keepPlate(t.khadIn),khadOut:keepPlate(t.khadOut),portLeg:keepPlate(t.portLeg)}))
-   const drivers=sourceDrivers.length?sourceDrivers.map((d,i)=>({...current.drivers.find(x=>x.name===d.name),id:current.drivers.find(x=>x.name===d.name)?.id||'main-driver-'+i,...d})):current.drivers
+   const drivers=sourceDrivers.map((d,i)=>({...current.drivers.find(x=>x.name===d.name),id:current.drivers.find(x=>x.name===d.name)?.id||'main-driver-'+i,...d}))
    return {...current,drivers,vehicles:sourceVehicles.length?vehicles:current.vehicles,trips}
   })
  },[sourceDrivers,sourceVehicles]);
