@@ -10,7 +10,6 @@ type Filter='suggested'|'needs_review'|'unmatched'|'confirmed'|'rejected'|'all'
 const PAGE_SIZE=30
 const clean=(v:unknown)=>String(v??'').trim()||'—'
 const nfmt=(v:unknown)=>v===null||v===undefined||v===''?'—':new Intl.NumberFormat('mn-MN',{maximumFractionDigits:2}).format(Number(v))+' ₮'
-const dateLabel=(v:unknown)=>v?new Date(String(v)+'T00:00:00').toLocaleDateString('mn-MN'):'—'
 const timeLabel=(v:unknown)=>v?new Date(String(v)).toLocaleString('mn-MN',{dateStyle:'short',timeStyle:'short'}):'—'
 const maskAccount=(v:unknown)=>{
  const raw=String(v??'').trim()
