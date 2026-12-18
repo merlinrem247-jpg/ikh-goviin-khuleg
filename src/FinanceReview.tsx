@@ -20,6 +20,8 @@ const clean=(value:unknown)=>String(value??'').trim()||'—'
 
 export default function FinanceReview(){
   const [tab,setTab]=useState<Tab>('trips')
+  const [advancedOpen,setAdvancedOpen]=useState(false)
+  const [noteOpen,setNoteOpen]=useState(false)
   const [filter,setFilter]=useState<ReviewFilter>('pending')
   const [query,setQuery]=useState('')
   const [reviewNote,setReviewNote]=useState('')
@@ -176,27 +178,29 @@ export default function FinanceReview(){
   return <div className="finance-review">
     <section className="finance-review-intro">
       <div className="finance-review-intro-icon"><ShieldCheck size={22}/></div>
-      <div><h2>Санхүүгийн хяналт</h2><p>Excel-ээс шилжүүлсэн мэдээллийг тулгаж баталгаажуулна. Баталсан мэдээлэл аудитын түүхэд бүртгэгдэнэ.</p></div>
-      <button type="button" className="finance-refresh" onClick={()=>void refresh()} disabled={refreshing||loading}><RefreshCw size={15} className={refreshing?'spin':''}/>{refreshing?'Шинэчилж байна':'Шинэчлэх'}</button>
+      <div><h2>Санхүүгийн тулгалт</h2><p>Рейсийн орлого, тооцоог нягталж баталгаажуулах үндсэн хэсэг.</p></div>
+      <div className="finance-review-head-actions"><button type="button" className="finance-details-toggle" aria-expanded={advancedOpen} onClick={()=>setAdvancedOpen(v=>!v)}><ChevronRight size={15} className={advancedOpen?'is-open':''}/>{advancedOpen?'Нэмэлт хэсгүүдийг хаах':'Нэмэлт шалгалтууд'} <span>5</span></button><button type="button" className="finance-refresh" onClick={()=>void refresh()} disabled={refreshing||loading}><RefreshCw size={15} className={refreshing?'spin':''}/>{refreshing?'Шинэчилж байна':'Шинэчлэх'}</button></div>
     </section>
 
-    <div className="finance-review-summary">
-      <div><small>Хүлээгдэж буй рейс</small><b>{counts.trips.toLocaleString('mn-MN')}</b></div>
-      <div><small>Хүлээгдэж буй түлш</small><b>{counts.fuel.toLocaleString('mn-MN')}</b></div>
-      <div><small>Хүлээгдэж буй суутгал</small><b>{counts.adjustments.toLocaleString('mn-MN')}</b></div>
-      <div className="warning"><small>Зөрүү / давхардлын сэжиг</small><b>{(counts.mismatches+counts.duplicates).toLocaleString('mn-MN')}</b></div>
+    <div className="finance-review-summary finance-review-summary-simple">
+      <div><small>Нягтлах бүртгэл</small><b>{(counts.trips+counts.fuel+counts.road+counts.adjustments+counts.drivers).toLocaleString('mn-MN')}</b><span>Рейс {counts.trips.toLocaleString('mn-MN')} · Түлш {counts.fuel.toLocaleString('mn-MN')} · Зам {counts.road.toLocaleString('mn-MN')} · Суутгал {counts.adjustments.toLocaleString('mn-MN')}</span></div>
+      <div className="warning"><small>Зөрүү / давхардлын сэжиг</small><b>{(counts.mismatches+counts.duplicates).toLocaleString('mn-MN')}</b><span>Зөрүү {counts.mismatches.toLocaleString('mn-MN')} · Давхардал {counts.duplicates.toLocaleString('mn-MN')}</span></div>
     </div>
 
     <section className="panel finance-review-panel">
-      <div className="finance-review-tabs">
-        {tabs.map(item=>{const Icon=item.icon;return <button type="button" key={item.id} className={tab===item.id?'active':''} onClick={()=>{setTab(item.id);setPage(0);setFilter(item.id==='history'||item.id==='drivers'?'all':'pending');setQuery('');setMessage('')}}><Icon size={16}/>{item.label}{item.count>0&&<span>{item.count.toLocaleString('mn-MN')}</span>}</button>})}
-      </div>
+      {advancedOpen&&<div className="finance-review-tabs" aria-label="Нэмэлт тулгалтын хэсгүүд">
+        {tabs.map(item=>{const Icon=item.icon;return <button type="button" key={item.id} className={tab===item.id?'active':''} onClick={()=>{setTab(item.id);setPage(0);setFilter(item.id==='history'||item.id==='drivers'?'all':'pending');setQuery('');setMessage('');setAdvancedOpen(item.id!=='trips')}}><Icon size={16}/>{item.label}{item.count>0&&<span>{item.count.toLocaleString('mn-MN')}</span>}</button>})}
+      </div>}
+      {!advancedOpen&&<div className="finance-primary-mode"><span><Truck size={15}/> Үндсэн шалгалт · Рейс</span><small>Нэмэлт тулгалтуудыг шаардлагатай үед нээнэ.</small></div>}
       {tab!=='drivers'&&<>
       <div className="finance-review-toolbar">
         <div className="finance-review-search"><Search size={16}/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Машины дугаар, эзэмшигч, чиглэл хайх..."/></div>
         {tab!=='history'&&<label className="finance-review-filter"><Filter size={14}/><select value={filter} onChange={e=>{setFilter(e.target.value as ReviewFilter);setPage(0)}}><option value="pending">Хүлээгдэж буй</option><option value="approved">Баталсан</option><option value="rejected">Татгалзсан</option><option value="all">Бүгд</option></select></label>}
       </div>
-      <div className="finance-review-note"><label>Шалгалтын тайлбар (заавал биш)<input value={reviewNote} onChange={e=>setReviewNote(e.target.value)} placeholder="Жишээ: Пүүний баримттай тулгасан"/></label><small>Батлах эсвэл татгалзах үед тайлбар аудитын түүхэд хадгалагдана.</small></div>
+      <div className="finance-note-control">
+       <button type="button" className="finance-note-toggle" aria-expanded={noteOpen} onClick={()=>setNoteOpen(v=>!v)}>{noteOpen?'Тайлбар нуух':'Шалгалтын тайлбар нэмэх (сонголттой)'} <ChevronRight size={13} className={noteOpen?'is-open':''}/></button>
+       {noteOpen&&<div className="finance-review-note"><label>Шалгалтын тайлбар<input value={reviewNote} onChange={e=>setReviewNote(e.target.value)} placeholder="Жишээ: Пүүний баримттай тулгасан"/></label><small>Батлах эсвэл татгалзах үед тайлбар түүхэд хадгалагдана.</small></div>}
+      </div>
       </>}
       {message&&<div className="finance-feedback success"><CheckCircle2 size={15}/>{message}<button onClick={()=>setMessage('')}><X size={13}/></button></div>}
       {error&&<div className="finance-feedback error"><AlertTriangle size={15}/>{error}</div>}
@@ -221,6 +225,6 @@ export default function FinanceReview(){
       )}
 {tab!=='drivers'&&<div className="finance-review-footer"><span>{total.toLocaleString('mn-MN')} мөр · {Math.min(total,page*PAGE_SIZE+1)}–{Math.min(total,(page+1)*PAGE_SIZE)}</span><div><button disabled={page===0||loading} onClick={()=>setPage(p=>Math.max(0,p-1))}><ChevronLeft size={16}/> Өмнөх</button><b>{page+1}</b><button disabled={(page+1)*PAGE_SIZE>=total||loading} onClick={()=>setPage(p=>p+1)}>Дараах <ChevronRight size={16}/></button></div></div>}
     </section>
-    <div className="finance-review-footnote"><AlertTriangle size={15}/><span>Зөрүүтэй болон давхардлын сэжигтэй түлш, замын төлбөрийг батлах боломжгүй. Баталсан бүртгэл ч жолооч, рейстэй холбогдоогүй бол цалингаас автоматаар суутгагдахгүй.</span></div>
+    <div className="finance-review-footnote"><ShieldCheck size={15}/><span>Баталсан мэдээллийн өөрчлөлт түүхэд хадгалагдана. Зөрүүтэй болон давхардсан мэдээллийг эх баримттай тулгаж баталгаажуулна.</span></div>
   </div>
 }
