@@ -126,7 +126,7 @@ export default function TransportRegister({drivers:sourceDrivers=[],onDriversCha
  const [fuelImportedLoading,setFuelImportedLoading]=useState(false)
  const [fuelImportedError,setFuelImportedError]=useState('')
  const [fuelPage,setFuelPage]=useState(0)
- const [fuelSearch,setFuelSearch]=useState(''),[fuelStationFilter,setFuelStationFilter]=useState<string[]>([]),[fuelStationFilterOpen,setFuelStationFilterOpen]=useState(false),[fuelOwnershipFilter,setFuelOwnershipFilter]=useState('Бүгд'),[fuelFrom,setFuelFrom]=useState(''),[fuelTo,setFuelTo]=useState(''),[importedFrom,setImportedFrom]=useState(()=>{const d=new Date();d.setDate(d.getDate()-6);return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10)}),[importedTo,setImportedTo]=useState(()=>new Date(Date.now()-new Date().getTimezoneOffset()*60000).toISOString().slice(0,10))
+ const [fuelSearch,setFuelSearch]=useState(''),[fuelStationFilter,setFuelStationFilter]=useState<string[]>([]),[fuelStationFilterOpen,setFuelStationFilterOpen]=useState(false),[fuelOwnershipFilter,setFuelOwnershipFilter]=useState('Бүгд'),[fuelFrom,setFuelFrom]=useState(''),[fuelTo,setFuelTo]=useState(''),[importedFrom,setImportedFrom]=useState(''),[importedTo,setImportedTo]=useState('')
  const [advanceDraft,setAdvanceDraft]=useState({date:today().slice(0,10),driverId:'',amount:'',note:''})
  const [deductionDraft,setDeductionDraft]=useState({date:today().slice(0,10),driverId:'',amount:'',reason:''})
  useEffect(()=>{setTab(section==='fuel'?'fuel':section==='fleet'?'vehicles':section==='settlement'?'salary':section==='trips'?'total':'movement')},[section])
