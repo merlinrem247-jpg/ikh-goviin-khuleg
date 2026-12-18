@@ -3,7 +3,6 @@ import {AlertCircle,CheckCircle2,Clock,FileCheck2,RefreshCw,Search,ShieldCheck,W
 import {supabase} from './lib/supabase'
 
 type Row=Record<string,any>
-type Line=Row&{driver_name?:string;trip_code?:string;vehicle_plate?:string;route_name?:string;trip_date?:string}
 type Driver=Row&{id:string;full_name:string}
 type Tab='salary'|'deductions'|'payments'
 type DeductionFilter='all'|'advance'|'fuel'|'other'
@@ -14,7 +13,7 @@ const monthFirst=(m:string)=>m+'-01'
 const money=(v:unknown)=>v===null||v===undefined||v===''?'—':new Intl.NumberFormat('mn-MN',{maximumFractionDigits:2}).format(Number(v))+' ₮'
 const n=(v:unknown)=>Number(v)||0
 const statusText=(v:string)=>({
- approved:'Баталсан',missing_amount:'Дүн дутуу',rejected:'Хассан',needs_review:'Нягтлах',
+ approved:'Баталсан',draft:'Ноорог',missing_amount:'Дүн дутуу',rejected:'Хассан',needs_review:'Нягтлах',
  duplicate_review:'Давхардал нягтлах',historical_settled:'Түүхэн хаалттай',not_payroll:'Цалингаас хасахгүй',
  unpaid:'Олгоогүй',partial:'Хэсэгчлэн олгосон',paid:'Бүрэн олгосон'
 } as Record<string,string>)[v]||v
@@ -25,7 +24,7 @@ export default function PayrollWorkspace(){
  const [month,setMonth]=useState(monthNow())
  const [period,setPeriod]=useState<Row|null>(null)
  const [closure,setClosure]=useState<Row|null>(null)
- const [lines,setLines]=useState<Line[]>([])
+ const [salaryEntries,setSalaryEntries]=useState<Row[]>([])
  const [deductions,setDeductions]=useState<Row[]>([])
  const [sourceExceptions,setSourceExceptions]=useState<Row[]>([])
  const [selectedDeductionDrivers,setSelectedDeductionDrivers]=useState<Record<string,string>>({})
@@ -35,15 +34,19 @@ export default function PayrollWorkspace(){
  const [eligibleCount,setEligibleCount]=useState(0)
  const [waitingFinance,setWaitingFinance]=useState(0)
  const [approvedWithoutDriver,setApprovedWithoutDriver]=useState(0)
- const [amounts,setAmounts]=useState<Record<string,string>>({})
+ const [salaryAmounts,setSalaryAmounts]=useState<Record<string,string>>({})
+ const [salaryNotes,setSalaryNotes]=useState<Record<string,string>>({})
+ const [salaryDriver,setSalaryDriver]=useState('')
+ const [salaryAmount,setSalaryAmount]=useState('')
+ const [salaryNote,setSalaryNote]=useState('')
  const [deductionNotes,setDeductionNotes]=useState<Record<string,string>>({})
  const [paymentDrafts,setPaymentDrafts]=useState<Record<string,PaymentDraft>>({})
  const [manualDriver,setManualDriver]=useState('')
  const [manualAmount,setManualAmount]=useState('')
  const [manualDesc,setManualDesc]=useState('')
  const [manualEvidence,setManualEvidence]=useState('')
+ const [manualEffect,setManualEffect]=useState<'deduct'|'add'>('deduct')
  const [query,setQuery]=useState('')
- const [lineFilter,setLineFilter]=useState('all')
  const [deductionFilter,setDeductionFilter]=useState<DeductionFilter>('all')
  const [tab,setTab]=useState<Tab>('salary')
  const [loading,setLoading]=useState(true)
@@ -93,39 +96,26 @@ export default function PayrollWorkspace(){
    setWaitingFinance(waitingTotal)
 
    if(!periodRes.data){
-    setLines([]);setSummaries([]);setPayments([]);setAmounts({})
+    setSalaryEntries([]);setSummaries([]);setPayments([]);setSalaryAmounts({});setSalaryNotes({})
    }else{
-    const [lineRes,summaryRes,paymentRes]=await Promise.all([
-     supabase.from('payroll_trip_lines').select('*').eq('payroll_period_id',periodRes.data.id).order('created_at',{ascending:false}),
+    const [salaryRes,summaryRes,paymentRes]=await Promise.all([
+     supabase.from('payroll_driver_salary_entries').select('*').eq('payroll_period_id',periodRes.data.id).order('created_at',{ascending:false}),
      supabase.from('payroll_items').select('*').eq('payroll_period_id',periodRes.data.id),
      supabase.from('payroll_payment_records').select('*').eq('payroll_period_id',periodRes.data.id).order('payment_date',{ascending:false})
     ])
-    for(const r of [lineRes,summaryRes,paymentRes])if(r.error)throw r.error
-    const sourceLines=(lineRes.data||[]) as Line[]
-    const driverIds=[...new Set(sourceLines.map(x=>String(x.driver_id)).filter(Boolean))]
-    const tripIdsForLines=[...new Set(sourceLines.map(x=>String(x.trip_id)).filter(Boolean))]
-    const [lineDrivers,lineTrips]=await Promise.all([
-     driverIds.length?supabase.from('fleet_drivers').select('id,full_name').in('id',driverIds):Promise.resolve({data:[],error:null} as any),
-     tripIdsForLines.length?supabase.from('transport_trips').select('id,trip_code,vehicle_plate_snapshot,route_name,loading_at,unloading_at').in('id',tripIdsForLines):Promise.resolve({data:[],error:null} as any)
-    ])
-    if(lineDrivers.error)throw lineDrivers.error
-    if(lineTrips.error)throw lineTrips.error
-    const nameMap=new Map<string,string>((lineDrivers.data||[]).map((d:Row)=>[String(d.id),String(d.full_name)] as [string,string]))
-    const tripMap=new Map<string,Row>((lineTrips.data||[]).map((t:Row)=>[String(t.id),t] as [string,Row]))
-    const enriched:Line[]=sourceLines.map(line=>{
-     const t=tripMap.get(String(line.trip_id))||{}
-     return {...line,driver_name:nameMap.get(String(line.driver_id))||'—',trip_code:t.trip_code||'—',
-      vehicle_plate:t.vehicle_plate_snapshot||'—',route_name:t.route_name||'—',trip_date:t.unloading_at||t.loading_at}
-    })
-    setLines(enriched)
+    for(const r of [salaryRes,summaryRes,paymentRes])if(r.error)throw r.error
+    const nameMap=new Map<string,string>((driverRes.data||[]).map((d:Row)=>[String(d.id),String(d.full_name)] as [string,string]))
+    const entries=(salaryRes.data||[]) as Row[]
+    setSalaryEntries(entries.map(x=>({...x,driver_name:nameMap.get(String(x.driver_id))||'—'})))
     setSummaries((summaryRes.data||[]).map((x:Row)=>({...x,driver_name:nameMap.get(String(x.driver_id))||'—'})))
     setPayments(paymentRes.data||[])
-    setAmounts(Object.fromEntries(enriched.map(x=>[x.id,String(x.approved_salary_amount_mnt??x.source_salary_amount_mnt??'')])))
+    setSalaryAmounts(Object.fromEntries(entries.map(x=>[String(x.driver_id),String(x.base_salary_mnt??'')])))
+    setSalaryNotes(Object.fromEntries(entries.map(x=>[String(x.driver_id),String(x.note??'')])))
    }
    setDeductionNotes({});setSelectedDeductionDrivers({})
   }catch(e){
    setError(e instanceof Error?e.message:'Цалингийн мэдээлэл татахад алдаа гарлаа.')
-   setLines([]);setDeductions([]);setSummaries([]);setPayments([]);setPeriod(null);setEligibleCount(0)
+   setSalaryEntries([]);setDeductions([]);setSummaries([]);setPayments([]);setPeriod(null);setEligibleCount(0)
   }finally{setLoading(false)}
  },[month])
 
@@ -143,16 +133,33 @@ export default function PayrollWorkspace(){
   finally{setBusy(false)}
  }
 
- const approveSalary=async(line:Line)=>{
-  const salary=Number(String(amounts[line.id]??'').replace(/,/g,'').trim())
-  if(!Number.isFinite(salary)||salary<=0){setError('Цалингийн дүнг 0-ээс их зөв оруулна уу.');return}
-  setBusyId(line.id);setError('');setMessage('')
+ const saveBaseSalary=async(driverId:string)=>{
+  if(!period){setError('Эхлээд сарын ноорог үүсгэнэ үү.');return}
+  const raw=salaryAmounts[driverId]??(driverId===salaryDriver?salaryAmount:'')
+  const amount=Number(String(raw).replace(/,/g,'').trim())
+  if(!Number.isFinite(amount)||amount<=0){setError('Үндсэн цалинг 0-ээс их оруулна уу.');return}
+  setBusyId(driverId);setError('');setMessage('')
   try{
-   const {error:rpcError}=await supabase.rpc('approve_payroll_trip_line',{p_payroll_trip_line_id:line.id,p_salary_amount_mnt:salary})
+   const {error:rpcError}=await supabase.rpc('save_payroll_driver_salary',{
+    p_payroll_period_id:period.id,p_driver_id:driverId,p_base_salary_mnt:amount,
+    p_note:(salaryNotes[driverId]??(driverId===salaryDriver?salaryNote:'')).trim()||null
+   })
    if(rpcError)throw rpcError
-   setMessage('Рейсийн цалингийн дүн баталгаажлаа.')
+   setSalaryDriver('');setSalaryAmount('');setSalaryNote('')
+   setMessage('Жолоочийн сарын үндсэн цалин хадгалагдлаа. Одоо баталгаажуулна уу.')
    await load()
-  }catch(e){setError(e instanceof Error?e.message:'Цалингийн мөр батлахад алдаа гарлаа.')}
+  }catch(e){setError(e instanceof Error?e.message:'Үндсэн цалин хадгалахад алдаа гарлаа.')}
+  finally{setBusyId(null)}
+ }
+
+ const approveBaseSalary=async(row:Row)=>{
+  setBusyId(row.driver_id);setError('');setMessage('')
+  try{
+   const {error:rpcError}=await supabase.rpc('approve_payroll_driver_salary',{p_salary_entry_id:row.id})
+   if(rpcError)throw rpcError
+   setMessage('Жолоочийн үндсэн цалин баталгаажлаа.')
+   await load()
+  }catch(e){setError(e instanceof Error?e.message:'Үндсэн цалин батлахад алдаа гарлаа.')}
   finally{setBusyId(null)}
  }
 
@@ -206,12 +213,12 @@ export default function PayrollWorkspace(){
    const {data:{user},error:userError}=await supabase.auth.getUser()
    if(userError)throw userError
    const {error:insertError}=await supabase.from('payroll_deduction_lines').insert({
-    period_month:monthFirst(month),driver_id:manualDriver,deduction_type:'other',amount_mnt:amount,
+    period_month:monthFirst(month),driver_id:manualDriver,deduction_type:'other',effect:manualEffect,amount_mnt:amount,
     description:manualDesc.trim(),evidence_reference:manualEvidence.trim(),status:'needs_review',
     created_by:user?.id||null,review_note:'Гараар оруулсан; санхүү баталсны дараа цалингаас хасна.'
    })
    if(insertError)throw insertError
-   setManualDriver('');setManualAmount('');setManualDesc('');setManualEvidence('')
+   setManualDriver('');setManualAmount('');setManualDesc('');setManualEvidence('');setManualEffect('deduct')
    setMessage('Бусад суутгалын ноорог нэмэгдлээ. Баталгаажтал цалингаас хасагдахгүй.')
    await load()
   }catch(e){setError(e instanceof Error?e.message:'Суутгал нэмэхэд алдаа гарлаа.')}
@@ -239,15 +246,6 @@ export default function PayrollWorkspace(){
   finally{setBusyId(null)}
  }
 
- const visibleLines=useMemo(()=>{
-  const q=query.trim().toLocaleLowerCase('mn-MN')
-  return lines.filter(row=>{
-   const statusOk=lineFilter==='all'||row.line_status===lineFilter
-   const textOk=!q||[row.trip_code,row.vehicle_plate,row.driver_name,row.route_name,row.source_snapshot?.source_row_number].map(x=>String(x??'')).join(' ').toLocaleLowerCase('mn-MN').includes(q)
-   return statusOk&&textOk
-  })
- },[lines,query,lineFilter])
-
  const visibleDeductions=useMemo(()=>{
   const q=query.trim().toLocaleLowerCase('mn-MN')
   return deductions.filter(row=>{
@@ -257,9 +255,10 @@ export default function PayrollWorkspace(){
   })
  },[deductions,query,deductionFilter])
 
- const approvedGross=lines.filter(x=>x.line_status==='approved').reduce((s,x)=>s+n(x.approved_salary_amount_mnt),0)
- const pendingSalary=lines.filter(x=>['needs_review','missing_amount'].includes(x.line_status)).length
- const approvedDeduction=deductions.filter(x=>x.status==='approved').reduce((s,x)=>s+n(x.amount_mnt),0)
+ const approvedGross=salaryEntries.filter(x=>x.status==='approved').reduce((s,x)=>s+n(x.base_salary_mnt),0)
+ const pendingSalary=salaryEntries.filter(x=>x.status==='draft').length
+ const approvedDeduction=deductions.filter(x=>x.status==='approved'&&x.effect!=='add').reduce((s,x)=>s+n(x.amount_mnt),0)
+ const approvedAddition=deductions.filter(x=>x.status==='approved'&&x.effect==='add').reduce((s,x)=>s+n(x.amount_mnt),0)
  const pendingDeduction=deductions.filter(x=>['needs_review','duplicate_review'].includes(x.status)).length
  const totalPaid=summaries.reduce((s,x)=>s+n(x.paid_amount_mnt),0)
  const remaining=summaries.reduce((s,x)=>s+n(x.balance_due_mnt),0)
@@ -289,15 +288,15 @@ export default function PayrollWorkspace(){
   {closed&&<div className="payroll-workspace-history"><ShieldCheck size={17}/><span><b>Түүхэн хаалттай · 2026 оны 10-р сараас өмнөх сар</b><br/>{historyNote}<br/><small>Дахин суутгах болон дахин олголт үүсгэхгүй. Банкны хуулгаар тулгасан төлөв биш.</small></span></div>}
 
   <div className="payroll-workspace-kpis">
-   <div><small>Санхүүгээр батлагдсан, жолоочтой рейс</small><b>{eligibleCount.toLocaleString('mn-MN')}</b></div>
-   <div><small>Батлагдсан ч жолооч холбоогүй</small><b>{approvedWithoutDriver.toLocaleString('mn-MN')}</b></div>
-   <div><small>Жолооч холбоотой, санхүү хүлээж буй</small><b>{waitingFinance.toLocaleString('mn-MN')}</b></div>
+   <div><small>Бүртгэсэн жолооч</small><b>{salaryEntries.length.toLocaleString('mn-MN')}</b></div>
    <div><small>Баталсан үндсэн цалин</small><b>{money(approvedGross)}</b></div>
+   <div><small>Баталсан нэмэгдэл</small><b>{money(approvedAddition)}</b></div>
+   <div><small>Баталсан суутгал</small><b>{money(approvedDeduction)}</b></div>
    <div><small>Суутгал нягтлах мөр</small><b>{pendingDeduction.toLocaleString('mn-MN')}</b></div>
    <div className="total"><small>Олголтын үлдэгдэл</small><b>{money(remaining)}</b></div>
   </div>
 
-  <div className="payroll-workspace-notice"><ShieldCheck size={16}/><span>Эх Excel-ийн “Бодогдсон цалин” багана ихэнх мөрөнд хоосон. Иймээс __EMPTY_2-г зөвхөн эх Excel-ийн санал болгосон дүн гэж харуулна; санхүү хүн тус бүрээр батална. Урьдчилгаа, түлш, бусад зардлыг мөн тусад нь шалгаж зөвшөөрсний дараа хасна.</span></div>
+  <div className="payroll-workspace-notice"><ShieldCheck size={16}/><span>Жолооч бүрийн сарын үндсэн цалинг санхүү гараар нэг удаа оруулж батална. Илүү авсан урьдчилгаа, зээл, түлш тосыг суутгана; өмнө дутуу олгосон мөнгийг нэмж олгох мөрөөр бүртгэнэ.</span></div>
   {approvedWithoutDriver>0&&<div className="payroll-workspace-pending"><Clock size={15}/><span>Санхүүгээр батлагдсан боловч жолооч холбоогүй рейс: <b>{approvedWithoutDriver.toLocaleString('mn-MN')}</b>.</span></div>}
   {waitingFinance>0&&<div className="payroll-workspace-pending"><Clock size={15}/><span>Жолооч холбогдсон боловч санхүүгийн баталгааг хүлээж буй рейс: <b>{waitingFinance.toLocaleString('mn-MN')}</b>.</span></div>}
   {message&&<div className="finance-feedback success"><CheckCircle2 size={15}/>{message}</div>}
@@ -311,36 +310,42 @@ export default function PayrollWorkspace(){
 
   {loading?<div className="finance-loading"><span className="login-spinner"/>Цалингийн мэдээлэл уншиж байна...</div>:<>
   {tab==='salary'&&<section className="payroll-tab-panel">
-   {!period?<div className="payroll-workspace-empty"><FileCheck2 size={24}/><b>Энэ сард цалингийн ноорог үүсгээгүй байна.</b><span>Түүхэн хаалттай сар биш бол “Сарын ноорог үүсгэх” товчоор батлагдсан рейсүүдийг татна.</span></div>:<>
-    <div className="payroll-lines-toolbar">
-     <div className="finance-review-search"><Search size={15}/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Рейс, машин, жолооч хайх..."/></div>
-     <select value={lineFilter} onChange={e=>setLineFilter(e.target.value)}>
-      <option value="all">Бүх төлөв</option><option value="needs_review">Нягтлах</option><option value="missing_amount">Дүн дутуу</option><option value="approved">Баталсан</option><option value="historical_settled">Түүхэн хаалттай</option><option value="rejected">Хассан</option>
-     </select>
+   {!period?<div className="payroll-workspace-empty"><FileCheck2 size={24}/><b>Энэ сард цалингийн ноорог үүсгээгүй байна.</b><span>Эхлээд “Сарын ноорог үүсгэх” товчийг дарна.</span></div>:<>
+    <div className="payroll-manual-deduction payroll-base-salary-entry">
+     <div><b><Wallet size={15}/> Жолоочийн сарын үндсэн цалин оруулах</b><small>Рейс бүрээр салгахгүй. Нэг жолоочийн тухайн сарын нийт үндсэн цалинг нэг дүнгээр оруулна.</small></div>
+     <div className="payroll-manual-grid payroll-base-salary-grid">
+      <select value={salaryDriver} onChange={e=>setSalaryDriver(e.target.value)} disabled={!draft||closed}>
+       <option value="">Жолооч сонгох...</option>{drivers.map(d=><option key={d.id} value={d.id}>{d.full_name}</option>)}
+      </select>
+      <input type="number" min="1" step="0.01" value={salaryAmount} onChange={e=>setSalaryAmount(e.target.value)} placeholder="Үндсэн цалин ₮" disabled={!draft||closed}/>
+      <input value={salaryNote} onChange={e=>setSalaryNote(e.target.value)} placeholder="Тайлбар (заавал биш)" disabled={!draft||closed}/>
+      <button className="primary" disabled={!draft||closed||busy||!salaryDriver||!salaryAmount} onClick={()=>void saveBaseSalary(salaryDriver)}>Үндсэн цалин хадгалах</button>
+     </div>
     </div>
+    <div className="payroll-lines-toolbar"><div className="finance-review-search"><Search size={15}/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Жолооч хайх..."/></div></div>
     <div className="table-scroll">
      <table className="payroll-lines-table">
-      <thead><tr><th>РЕЙС · ОГНОО</th><th>МАШИН · ЧИГЛЭЛ</th><th>ЖОЛООЧ</th><th>ЭХ EXCEL-ИЙН ДҮН</th><th>БАТЛАХ ДҮН (₮)</th><th>ТӨЛӨВ</th></tr></thead>
-      <tbody>{visibleLines.map(line=><tr key={line.id}>
-       <td><b>{line.trip_code}</b><small>{line.trip_date?new Date(line.trip_date).toLocaleDateString('mn-MN'):'—'} · Excel мөр {line.source_snapshot?.source_row_number||'—'}</small></td>
-       <td><b>{line.vehicle_plate}</b><small>{line.route_name}</small></td>
-       <td>{line.driver_name}</td>
-       <td><b>{money(line.source_salary_amount_mnt)}</b><small>__EMPTY_2 · эх гарчиг баталгаагүй</small></td>
-       <td>{line.line_status==='approved'?<b>{money(line.approved_salary_amount_mnt)}</b>:['historical_settled','rejected'].includes(line.line_status)?'—':<div className="payroll-amount-input"><input type="number" min="1" step="0.01" value={amounts[line.id]||''} onChange={e=>setAmounts(v=>({...v,[line.id]:e.target.value}))} placeholder="Батлах дүн"/><button type="button" className="finance-approve" disabled={busyId===line.id||!draft||closed} onClick={()=>void approveSalary(line)}>{busyId===line.id?'...':'Батлах'}</button></div>}</td>
-       <td><span className={'pill '+(line.line_status==='approved'?'ok':line.line_status==='historical_settled'?'ok':line.line_status==='missing_amount'?'danger':'wait')}>{statusText(line.line_status)}</span></td>
+      <thead><tr><th>ЖОЛООЧ</th><th>ҮНДСЭН ЦАЛИН (₮)</th><th>ТАЙЛБАР</th><th>ТӨЛӨВ</th><th>ҮЙЛДЭЛ</th></tr></thead>
+      <tbody>{salaryEntries.filter(row=>!query.trim()||String(row.driver_name||'').toLocaleLowerCase('mn-MN').includes(query.trim().toLocaleLowerCase('mn-MN'))).map(row=><tr key={row.id}>
+       <td><b>{row.driver_name}</b></td>
+       <td><input className="payroll-base-amount" type="number" min="1" step="0.01" value={salaryAmounts[row.driver_id]??''} onChange={e=>setSalaryAmounts(v=>({...v,[row.driver_id]:e.target.value}))} disabled={!draft||closed}/></td>
+       <td><input className="payroll-base-note" value={salaryNotes[row.driver_id]??''} onChange={e=>setSalaryNotes(v=>({...v,[row.driver_id]:e.target.value}))} disabled={!draft||closed} placeholder="Тайлбар"/></td>
+       <td><span className={'pill '+(row.status==='approved'?'ok':'wait')}>{statusText(row.status)}</span></td>
+       <td><div className="payroll-base-actions"><button className="finance-neutral" disabled={!draft||closed||busyId===row.driver_id} onClick={()=>void saveBaseSalary(row.driver_id)}>Хадгалах</button><button className="finance-approve" disabled={!draft||closed||row.status==='approved'||busyId===row.driver_id} onClick={()=>void approveBaseSalary(row)}>{row.status==='approved'?'Баталсан':'Батлах'}</button></div></td>
       </tr>)}</tbody>
      </table>
-     {!visibleLines.length&&<p className="empty">Энэ шүүлтүүрт цалингийн мөр алга.</p>}
+     {!salaryEntries.length&&<p className="empty">Одоогоор үндсэн цалин оруулаагүй байна.</p>}
     </div>
     <div className="payroll-approval-strip">
-     <span>Нягтлах: <b>{pendingSalary}</b> · Баталсан: <b>{lines.filter(x=>x.line_status==='approved').length}</b> · Баталсан үндсэн цалин: <b>{money(approvedGross)}</b></span>
-     <button className="primary" disabled={!draft||closed||pendingSalary>0||lines.filter(x=>x.line_status==='approved').length===0||busy} onClick={()=>void approvePeriod()}><Check size={14}/> Сарын цалин батлах</button>
+     <span>Баталсан үндсэн цалин: <b>{money(approvedGross)}</b> · Баталсан: <b>{salaryEntries.filter(x=>x.status==='approved').length}</b> · Нягтлах: <b>{pendingSalary}</b></span>
+     <button className="primary" disabled={!draft||closed||pendingSalary>0||salaryEntries.length===0||salaryEntries.some(x=>x.status!=='approved')||pendingDeduction>0||busy} onClick={()=>void approvePeriod()}><Check size={14}/> Сарын цалин батлах</button>
     </div>
    </>}
   </section>}
 
   {tab==='deductions'&&<section className="payroll-tab-panel">
    <div className="payroll-deduction-summary">
+    <div><small>Нэмж олгох · баталсан</small><b>{money(approvedAddition)}</b></div>
     <div><small>Баталсан бүх суутгал</small><b>{money(approvedDeduction)}</b></div>
     <div><small>Урьдчилгаа · баталсан</small><b>{money(deductions.filter(x=>x.deduction_type==='advance'&&x.status==='approved').reduce((s,x)=>s+n(x.amount_mnt),0))}</b></div>
     <div><small>Түлш · баталсан</small><b>{money(deductions.filter(x=>x.deduction_type==='fuel'&&x.status==='approved').reduce((s,x)=>s+n(x.amount_mnt),0))}</b></div>
@@ -360,7 +365,7 @@ export default function PayrollWorkspace(){
      const note=deductionNotes[row.id]||''
      return <article className="payroll-deduction-row" key={row.id}>
       <div className="payroll-deduction-main">
-       <div><span className={'payroll-type '+row.deduction_type}>{row.deduction_type==='fuel'?<Fuel size={13}/>:row.deduction_type==='advance'?<Wallet size={13}/>:<Receipt size={13}/>} {deductionText(row.deduction_type)}</span><b>{row.source_driver_name||drivers.find(d=>d.id===row.driver_id)?.full_name||'Жолооч тодорхойгүй'}</b><small>{row.vehicle_plate_snapshot||'Машин —'} · {row.occurred_at||row.period_month}</small></div>
+       <div><span className={'payroll-type '+row.deduction_type}>{row.deduction_type==='fuel'?<Fuel size={13}/>:row.deduction_type==='advance'?<Wallet size={13}/>:<Receipt size={13}/>} {row.effect==='add'?'Нэмж олгох':'Суутгах'} · {deductionText(row.deduction_type)}</span><b>{row.source_driver_name||drivers.find(d=>d.id===row.driver_id)?.full_name||'Жолооч тодорхойгүй'}</b><small>{row.vehicle_plate_snapshot||'Машин —'} · {row.occurred_at||row.period_month}</small></div>
        <div><strong>{money(row.amount_mnt)}</strong><small>{row.source_file?row.source_file+' · ':''}{row.source_sheet||''}{row.source_row_number?' · мөр '+row.source_row_number:''}</small><small>{row.paid_at_source?'Эх Excel олгосон огноо: '+row.paid_at_source:''}</small></div>
        <div><span className={'pill '+(row.status==='approved'?'ok':row.status==='historical_settled'||row.status==='not_payroll'?'ok':row.status==='duplicate_review'?'danger':'wait')}>{statusText(row.status)}</span><small>{row.duplicate_candidate?'Давхардлын сэжиг':''}</small></div>
       </div>
@@ -372,7 +377,7 @@ export default function PayrollWorkspace(){
       </div>}
       {['needs_review','duplicate_review'].includes(row.status)&&<div className="payroll-deduction-review">
        <input value={note} onChange={e=>setDeductionNotes(v=>({...v,[row.id]:e.target.value}))} placeholder={row.deduction_type==='fuel'?'Жолооч түлшний зардлыг яагаад хариуцах тухай тайлбар...':'Шалгалтын тайлбар / баримтын дугаар...'} disabled={locked}/>
-       <button className="finance-approve" disabled={locked||busyId===row.id||!row.driver_id||row.duplicate_candidate||row.deduction_type==='advance'&&!row.paid_at_source||row.deduction_type==='fuel'&&!note.trim()} onClick={()=>void decideDeduction(row,'approve')}>Баталж суутгах</button>
+       <button className="finance-approve" disabled={locked||busyId===row.id||!row.driver_id||row.duplicate_candidate||row.deduction_type==='advance'&&!row.paid_at_source||row.deduction_type==='fuel'&&!note.trim()} onClick={()=>void decideDeduction(row,'approve')}>{row.effect==='add'?'Нэмэгдэл батлах':'Баталж суутгах'}</button>
        <button className="finance-reject" disabled={locked||busyId===row.id||!note.trim()} onClick={()=>void decideDeduction(row,'reject')}>Татгалзах</button>
        <button className="finance-neutral" disabled={locked||busyId===row.id||!note.trim()} onClick={()=>void decideDeduction(row,'exclude')}>Цалингаас хасахгүй</button>
       </div>}
@@ -390,6 +395,7 @@ export default function PayrollWorkspace(){
     <div><b><PlusCircle size={15}/> Бусад суутгал нэмэх</b><small>Жолоочид шууд хамаарах, баримттай дүнг л оруулна.</small></div>
     <div className="payroll-manual-grid">
      <select value={manualDriver} onChange={e=>setManualDriver(e.target.value)} disabled={!draft||closed}><option value="">Жолооч сонгох...</option>{drivers.map(d=><option key={d.id} value={d.id}>{d.full_name}</option>)}</select>
+     <select value={manualEffect} onChange={e=>setManualEffect(e.target.value as 'deduct'|'add')} disabled={!draft||closed}><option value="deduct">Илүү авсан · суутгах</option><option value="add">Дутуу олгосон · нэмж олгох</option></select>
      <input value={manualAmount} onChange={e=>setManualAmount(e.target.value)} type="number" min="1" placeholder="Дүн ₮" disabled={!draft||closed}/>
      <input value={manualDesc} onChange={e=>setManualDesc(e.target.value)} placeholder="Суутгалын шалтгаан" disabled={!draft||closed}/>
      <input value={manualEvidence} onChange={e=>setManualEvidence(e.target.value)} placeholder="Баримтын № / лавлагаа" disabled={!draft||closed}/>
@@ -401,20 +407,21 @@ export default function PayrollWorkspace(){
   {tab==='payments'&&<section className="payroll-tab-panel">
    {!period||period.status==='draft'?<div className="payroll-workspace-empty"><HandCoins size={22}/><b>Олголтын бүртгэл нээгдээгүй байна.</b><span>Эхлээд рейсийн үндсэн цалин, зөвшөөрсөн суутгалыг шалгаад “Сарын цалин батлах” үйлдлийг хийнэ.</span></div>:<>
     <div className="payroll-payment-kpis">
-     <div><small>Баталсан үндсэн цалин</small><b>{money(summaries.reduce((s,x)=>s+n(x.gross_pay_mnt),0))}</b></div>
+     <div><small>Баталсан үндсэн цалин</small><b>{money(summaries.reduce((s,x)=>s+n(x.base_salary_mnt??x.gross_pay_mnt),0))}</b></div>
+     <div><small>Нэмж олгох</small><b>{money(summaries.reduce((s,x)=>s+n(x.additions_mnt),0))}</b></div>
      <div><small>Зөвшөөрсөн суутгал</small><b>{money(summaries.reduce((s,x)=>s+n(x.deductions_approved_mnt),0))}</b></div>
      <div><small>Нийт олгосон</small><b>{money(totalPaid)}</b></div>
      <div><small>Олголтын үлдэгдэл</small><b>{money(remaining)}</b></div>
     </div>
     <div className="payroll-deduction-policy"><HandCoins size={15}/><span>Энэ дэлгэц банкны шилжүүлэг хийхгүй. Санхүүгийн ажилтан банк/кассаар бодитоор олгосны дараа гүйлгээний дугаар эсвэл баримтын лавлагааг оруулж бүртгэнэ.</span></div>
     <div className="table-scroll"><table className="payroll-lines-table payroll-payment-table">
-     <thead><tr><th>ЖОЛООЧ</th><th>ҮНДСЭН ЦАЛИН</th><th>СУУТГАЛ</th><th>ГАРТ ОЛГОХ</th><th>ӨМНӨ ОЛГОСОН</th><th>ҮЛДЭГДЭЛ</th><th>ТӨЛӨВ</th><th>ШИНЭ ОЛГОЛТ</th></tr></thead>
+     <thead><tr><th>ЖОЛООЧ</th><th>ҮНДСЭН ЦАЛИН</th><th>НЭМЭГДЭЛ</th><th>СУУТГАЛ</th><th>ГАРТ ОЛГОХ</th><th>ӨМНӨ ОЛГОСОН</th><th>ҮЛДЭГДЭЛ</th><th>ТӨЛӨВ</th><th>ШИНЭ ОЛГОЛТ</th></tr></thead>
      <tbody>{summaries.map(row=>{
       const d=paymentDrafts[row.driver_id]||{amount:String(row.balance_due_mnt??''),date:dateToday(),method:'bank_transfer' as const,reference:'',note:''}
       const draftChange=(patch:Partial<PaymentDraft>)=>setPaymentDrafts(v=>({...v,[row.driver_id]:{...d,...patch}}))
       const left=n(row.balance_due_mnt)
       return <tr key={row.id}>
-       <td><b>{row.driver_name}</b></td><td>{money(row.gross_pay_mnt)}</td><td>{money(row.deductions_approved_mnt)}</td><td><b>{money(row.net_pay_mnt)}</b></td><td>{money(row.paid_amount_mnt)}</td><td><b>{money(left)}</b></td>
+       <td><b>{row.driver_name}</b></td><td>{money(row.base_salary_mnt??row.gross_pay_mnt)}</td><td>{money(row.additions_mnt)}</td><td>{money(row.deductions_approved_mnt)}</td><td><b>{money(row.net_pay_mnt)}</b></td><td>{money(row.paid_amount_mnt)}</td><td><b>{money(left)}</b></td>
        <td><span className={'pill '+(row.payment_status==='paid'?'ok':'wait')}>{statusText(row.payment_status)}</span></td>
        <td><div className="payroll-payment-form">
         <input type="date" value={d.date} onChange={e=>draftChange({date:e.target.value})}/>
