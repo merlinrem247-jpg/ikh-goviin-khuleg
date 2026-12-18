@@ -269,7 +269,7 @@ export default function PayrollWorkspace(){
  return <div className="payroll-workspace">
   <div className="payroll-workspace-head">
    <div className="payroll-workspace-icon"><Wallet size={21}/></div>
-   <div><h2>Жолоочийн цалин · Суутгал · Олголт</h2><p>Рейсийн баталгаажсан цалин, тусдаа суутгал, бодит олголтыг эх баримтаар хянана.</p></div>
+   <div><h2>Жолоочийн цалин · Суутгал · Олголт</h2><p>Сарын үндсэн цалин, нэмэгдэл, баталгаатай суутгал болон олголтыг хянана.</p></div>
    <button type="button" className="finance-refresh" onClick={()=>void load()} disabled={loading||busy}><RefreshCw size={14}/> Шинэчлэх</button>
   </div>
 
@@ -278,6 +278,7 @@ export default function PayrollWorkspace(){
    <div className="payroll-period-status">
     <span className={'pill '+(closed?'ok':period?.status==='paid'?'ok':period?.status==='approved'?'ok':'wait')}>{closed?'Түүхэн хаалт':period?statusText(period.status):'Ноорог үүсгээгүй'}</span>
     <small>Валют: MNT · төгрөг</small>
+    {period?.period_start_date&&period?.period_end_date&&<small>Хамрах хугацаа: {String(period.period_start_date).slice(0,10)} – {String(period.period_end_date).slice(0,10)}</small>}
    </div>
    <button type="button" className="primary" onClick={()=>void prepare()} disabled={!canPrepare||busy||loading}>
     <FileCheck2 size={15}/>{busy?'Боловсруулж байна...':period?'Ноорог шинэчлэх':'Сарын ноорог үүсгэх'}
@@ -285,6 +286,7 @@ export default function PayrollWorkspace(){
   </div>
 
   {closed&&<div className="payroll-workspace-history"><ShieldCheck size={17}/><span><b>Түүхэн хаалттай · 2026 оны 10-р сараас өмнөх сар</b><br/>{historyNote}<br/><small>Дахин суутгах болон дахин олголт үүсгэхгүй. Банкны хуулгаар тулгасан төлөв биш.</small></span></div>}
+  {period&&String(period.period_start_date||'').slice(0,10)>monthFirst(month)&&<div className="payroll-workspace-history"><ShieldCheck size={17}/><span><b>Өмнөх мэдээлэл түүхэн хаалттай</b><br/>2026-12-17 хүртэлх хуучин бүртгэлийг өмнө нь олгогдсон гэж үзэн дахин цалин, суутгалд оруулахгүй. Шинэ бүртгэлийг 2026-12-18-наас эхлүүлнэ.<br/><small>Удирдлагын мэдэгдэлд үндэслэсэн хаалт; банкны гүйлгээг нэг бүрчлэн баталгаажуулсан гэсэн үг биш.</small></span></div>}
 
   <div className="payroll-workspace-kpis">
    <div><small>Бүртгэсэн жолооч</small><b>{salaryEntries.length.toLocaleString('mn-MN')}</b></div>
