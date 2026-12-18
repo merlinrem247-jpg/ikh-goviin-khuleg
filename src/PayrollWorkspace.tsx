@@ -301,7 +301,7 @@ export default function PayrollWorkspace(){
   {error&&<div className="finance-feedback error"><AlertCircle size={15}/>{error}</div>}
 
   <div className="payroll-flow-tabs">
-   <button className={tab==='salary'?'active':''} onClick={()=>setTab('salary')}><FileCheck2 size={15}/> Рейсийн цалин <span>{lines.length}</span></button>
+   <button className={tab==='salary'?'active':''} onClick={()=>setTab('salary')}><FileCheck2 size={15}/> Үндсэн цалин <span>{salaryEntries.length}</span></button>
    <button className={tab==='deductions'?'active':''} onClick={()=>setTab('deductions')}><Receipt size={15}/> Суутгал <span>{deductions.length+sourceExceptions.length}</span></button>
    <button className={tab==='payments'?'active':''} onClick={()=>setTab('payments')}><HandCoins size={15}/> Олголт <span>{payments.length}</span></button>
   </div>
