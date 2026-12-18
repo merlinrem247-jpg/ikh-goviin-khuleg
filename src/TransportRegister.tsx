@@ -3,8 +3,8 @@ import {Plus,Search,Truck,Users,Package,ArrowRight,CheckCircle2,Warehouse,Downlo
 import { supabase } from './lib/supabase'
 import TechnicalRegister from './TechnicalRegister'
 type Driver={id:string;name:string;phone:string;bankAccount?:string;regNumber?:string}
-type Vehicle={id:string;plate:string;trailer:string;owner:string;ownership?:'company'|'private'}
-type Leg={id:string;kind:'mine'|'khad'|'port';vehicleId:string;driverIds:string[];date:string;ticket:string;gross:number;tare:number;net:number;status:'pending'|'done'}
+type Vehicle={id:string;plate:string;trailer:string;owner:string;ownership?:'company'|'private';source?:string;chassis?:string}
+type Leg={id:string;kind:'mine'|'khad'|'port';vehicleId:string;vehiclePlate?:string;driverIds:string[];date:string;ticket:string;gross:number;tare:number;net:number;status:'pending'|'done'}
 type Trip={id:string;createdAt:string;mode:'direct'|'transship';mineTicket:string;coalType:string;contract:string;mineLeg:Leg;khadMode:'transload'|'warehouse'|'';khadIn?:Leg;khadOut?:Leg;portLeg?:Leg;status:string;accountingType?:string;owner?:string;carrier?:string;route?:string;trailerType?:string;loadingScale?:string;loadingRate?:number;unloadDate?:string;unloadNet?:number;unloadTicket?:string;shortage?:number;paperwork?:number;loadUnloadFee?:number;exchangeRate?:number;extraCosts?:number}
 type ImportedExcelRow={id:string;row_number:number;row_data:Record<string,unknown>;sheet_name:string}
 const salaryEditLabels:Record<string,string>={
@@ -72,7 +72,7 @@ calc:v=>({total:money(num(v.litres)*num(v.unitPrice))})},
 {key:'__EMPTY',label:'Тээврийн төрөл'},{key:'Ачсан огноо',label:'Ачсан огноо',kind:'date'},{key:'Буулгасан огноо',label:'Улсын дугаар'},{key:'Улсын дугаар',label:'Ачсан тн',kind:'number'},{key:'Ачсан тн',label:'Буулгасан тн',kind:'number'},{key:'__EMPTY_1',label:'Бодогдсон нийт юань',kind:'number'},{key:'Бодогдсон нийт юань',label:'Жолоочийн нэр'},{key:'Жолоочийн нэрс',label:'Дансны дугаар'},{key:'Утас',label:'Утас'},{key:'Буудал',label:'Бодогдсон юань',kind:'number'},{key:'Бодогдсон юань',label:'Ханш',kind:'number'},{key:'Пүүний төлбөр',label:'Пүүний төлбөр',kind:'number'},{key:'Ачилтын мөнгө',label:'Ачилтын мөнгө',kind:'number'},{key:'__EMPTY_2',label:'Бодогдсон цалин',kind:'number'},{key:'Урьдчилгаа ',label:'Урьдчилгаа',kind:'number'},{key:'Олгосон мөнгө ',label:'Олгосон огноо',kind:'date'}],
 calc:v=>{const gross=num(v['Буудал']),rate=num(v['Бодогдсон юань']),salary=num(v['__EMPTY_2']);return {gross:money(gross),exchangeRate:money(rate),salary:money(salary),paid:money(salary-num(v['Урьдчилгаа ']))}}}
 }
-type Props={drivers?:{name:string;phone:string;bankAccount?:string;regNumber?:string}[];onDriversChange?:(drivers:{name:string;phone:string;bankAccount?:string;regNumber?:string}[])=>void;vehicles?:{plate:string;model?:string}[];section?:'transport'|'fleet'|'settlement'|'fuel'|'trips'}
+type Props={drivers?:{name:string;phone:string;bankAccount?:string;regNumber?:string}[];onDriversChange?:(drivers:{name:string;phone:string;bankAccount?:string;regNumber?:string}[])=>void;vehicles?:{id?:string;plate:string;model?:string;trailer?:string;source?:string;chassis?:string;owner?:string}[];section?:'transport'|'fleet'|'settlement'|'fuel'|'trips'}
 const key='ikhgoviin-transport-register-v1'
 const blank:DB={drivers:[],vehicles:[],trips:[],records:[],fuelEntries:[],advances:[],deductions:[]}
 const uid=()=>String(Date.now())+'-'+Math.random().toString(36).slice(2,7)
@@ -115,7 +115,24 @@ export default function TransportRegister({drivers:sourceDrivers=[],onDriversCha
  const [advanceDraft,setAdvanceDraft]=useState({date:today().slice(0,10),driverId:'',amount:'',note:''})
  const [deductionDraft,setDeductionDraft]=useState({date:today().slice(0,10),driverId:'',amount:'',reason:''})
  useEffect(()=>{setTab(section==='fuel'?'fuel':section==='fleet'?'vehicles':section==='settlement'?'salary':section==='trips'?'total':'movement')},[section])
- useEffect(()=>{if(sourceDrivers.length||sourceVehicles.length){setDb(current=>({...current,drivers:sourceDrivers.length?sourceDrivers.map((d,i)=>({...current.drivers.find(x=>x.name===d.name),id:current.drivers.find(x=>x.name===d.name)?.id||'main-driver-'+i,...d})):current.drivers,vehicles:sourceVehicles.length?(current.vehicles.length?current.vehicles:sourceVehicles.map((v,i)=>({id:'main-vehicle-'+i,plate:v.plate,trailer:'Бүртгэлтэй',owner:v.model||''}))):current.vehicles}))}},[sourceDrivers,sourceVehicles]);
+ useEffect(()=>{
+  if(!sourceDrivers.length&&!sourceVehicles.length)return
+  setDb(current=>{
+   const normalize=(value:string)=>value.normalize('NFKC').toLocaleUpperCase('mn-MN').replace(/[\s\-–—_]/g,'').trim()
+   const previousVehicles=current.vehicles
+   const idByPlate=new Map(previousVehicles.map(v=>[normalize(v.plate),v.id]))
+   const vehicles=sourceVehicles.map(v=>({
+    id:idByPlate.get(normalize(v.plate))||v.id||'technical-'+normalize(v.plate),
+    plate:v.plate.trim(),trailer:v.trailer||'Бүртгэлтэй',
+    owner:v.owner||v.source||'',source:v.source,chassis:v.chassis
+   }))
+   const oldPlateById=new Map(previousVehicles.map(v=>[v.id,v.plate]))
+   const keepPlate=(leg?:Leg)=>leg?{...leg,vehiclePlate:leg.vehiclePlate||oldPlateById.get(leg.vehicleId)||vehicles.find(v=>v.id===leg.vehicleId)?.plate||undefined}:undefined
+   const trips=current.trips.map(t=>({...t,mineLeg:keepPlate(t.mineLeg)!,khadIn:keepPlate(t.khadIn),khadOut:keepPlate(t.khadOut),portLeg:keepPlate(t.portLeg)}))
+   const drivers=sourceDrivers.length?sourceDrivers.map((d,i)=>({...current.drivers.find(x=>x.name===d.name),id:current.drivers.find(x=>x.name===d.name)?.id||'main-driver-'+i,...d})):current.drivers
+   return {...current,drivers,vehicles:sourceVehicles.length?vehicles:current.vehicles,trips}
+  })
+ },[sourceDrivers,sourceVehicles]);
  useEffect(()=>{localStorage.setItem(key,JSON.stringify(db))},[db])
  const importedSheetByTab:Record<string,string>={total:'НИЙТ',main:'Үндсэн',roadST:'Зам Сүүнгийн туяа',roadS:'Зам сүүн',salary:'Цалин'}
  useEffect(()=>{setImportedPage(0);setImportedSearch('')},[tab])
