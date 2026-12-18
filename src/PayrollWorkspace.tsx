@@ -14,7 +14,7 @@ const money=(v:unknown)=>v===null||v===undefined||v===''?'—':new Intl.NumberFo
 const n=(v:unknown)=>Number(v)||0
 const statusText=(v:string)=>({
  approved:'Баталсан',draft:'Ноорог',missing_amount:'Дүн дутуу',rejected:'Хассан',needs_review:'Нягтлах',
- duplicate_review:'Давхардал нягтлах',historical_settled:'Түүхэн хаалттай',not_payroll:'Цалингаас хасахгүй',
+ duplicate_review:'Давхардал нягтлах',historical_settled:'Өмнө олгосон · хаалттай',not_payroll:'Цалингаас хасахгүй',
  unpaid:'Олгоогүй',partial:'Хэсэгчлэн олгосон',paid:'Бүрэн олгосон'
 } as Record<string,string>)[v]||v
 const deductionText=(v:string)=>v==='advance'?'Урьдчилгаа':v==='fuel'?'Түлш':'Бусад суутгал'
