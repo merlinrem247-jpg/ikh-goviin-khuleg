@@ -930,3 +930,57 @@ html,body,#root{max-width:100%;overflow-x:hidden}
 .safety-image-preview button{display:flex;align-items:center;gap:5px;padding:7px 10px;border:1px solid #ead5d5;border-radius:8px;background:#fff;color:#a34141;font-size:11px;cursor:pointer}
 .safety-document-image{display:block;width:auto;max-width:100%;max-height:560px;object-fit:contain;margin:14px 0;border:1px solid #e2e6ec;border-radius:12px;background:#fff}
 @media(max-width:640px){.safety-image-upload-head{align-items:flex-start;flex-direction:column;gap:3px}.safety-document-image{max-height:360px}}
+
+/* Finance review workspace */
+.finance-review{display:grid;gap:14px}
+.finance-review-intro{display:flex;align-items:center;gap:14px;padding:16px 18px;border:1px solid var(--line,#e3e6ec);border-radius:14px;background:var(--panel,#fff)}
+.finance-review-intro-icon{width:42px;height:42px;display:grid;place-items:center;flex:0 0 42px;border-radius:12px;background:#edf5ff;color:#2563eb}
+.finance-review-intro h2{margin:0 0 4px;font-size:17px}
+.finance-review-intro p{margin:0;color:var(--muted,#7b8492);font-size:12px;line-height:1.5}
+.finance-refresh{margin-left:auto;display:flex;align-items:center;gap:7px;white-space:nowrap;border:1px solid var(--line,#dfe3e9);border-radius:9px;padding:9px 12px;background:#fff;color:#344054;font-size:12px;cursor:pointer}
+.finance-review-summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.finance-review-summary>div{display:grid;gap:7px;padding:14px 16px;border:1px solid var(--line,#e3e6ec);border-radius:12px;background:var(--panel,#fff)}
+.finance-review-summary small{color:var(--muted,#7b8492);font-size:11px}
+.finance-review-summary b{font-size:22px;font-weight:750;font-variant-numeric:tabular-nums;color:#25334a}
+.finance-review-summary .warning b{color:#b45309}
+.finance-review-panel{padding:0;overflow:hidden}
+.finance-review-tabs{display:flex;gap:4px;padding:12px 14px 0;border-bottom:1px solid var(--line,#e5e7eb);overflow-x:auto}
+.finance-review-tabs button{display:flex;align-items:center;gap:7px;white-space:nowrap;border:0;border-bottom:2px solid transparent;background:transparent;color:#647084;padding:11px 12px;font-size:12px;font-weight:650;cursor:pointer}
+.finance-review-tabs button.active{color:#a96512;border-bottom-color:#d58b2c}
+.finance-review-tabs button span{display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:19px;padding:0 5px;border-radius:10px;background:#f1f3f6;color:#596579;font-size:10px}
+.finance-review-toolbar{display:flex;align-items:center;gap:10px;padding:13px 16px 8px}
+.finance-review-search{display:flex;align-items:center;gap:8px;flex:1;min-width:180px;padding:0 11px;border:1px solid var(--line,#dfe3e9);border-radius:9px;background:#fff;color:#8893a3}
+.finance-review-search input{width:100%;height:36px;border:0;outline:0;background:transparent;color:#263449;font-size:12px}
+.finance-review-filter{display:flex;align-items:center;gap:6px;border:1px solid var(--line,#dfe3e9);border-radius:9px;padding:0 10px;color:#697587}
+.finance-review-filter select{height:36px;border:0;outline:0;background:transparent;color:#344054;font-size:12px}
+.finance-review-note{display:flex;align-items:flex-end;gap:12px;padding:8px 16px 14px}
+.finance-review-note label{display:grid;gap:5px;flex:1;color:#647084;font-size:11px;font-weight:650}
+.finance-review-note input{height:35px;padding:0 10px;border:1px solid var(--line,#dfe3e9);border-radius:8px;outline:0;font-size:12px}
+.finance-review-note small{max-width:340px;color:#8993a1;font-size:10px;line-height:1.45}
+.finance-review-table{min-width:1040px}
+.finance-review-table th{white-space:nowrap}
+.finance-review-table td{vertical-align:middle}
+.finance-review-table td small{display:block;margin-top:4px;color:#8993a1;font-size:10px;line-height:1.4}
+.finance-review-actions{display:flex;gap:5px;white-space:nowrap}
+.finance-review-actions button{display:inline-flex;align-items:center;gap:4px;border:1px solid #dce4df;border-radius:7px;padding:6px 8px;background:#f5fbf6;color:#247341;font-size:10px;font-weight:700;cursor:pointer}
+.finance-review-actions button.finance-reject{border-color:#f0dddd;background:#fff8f8;color:#a84343}
+.finance-review-actions button:disabled{opacity:.45;cursor:not-allowed}
+.finance-reconcile{display:inline-flex;align-items:center;border-radius:20px;padding:4px 8px;font-size:10px;font-weight:700;white-space:nowrap}
+.finance-reconcile.matched{background:#eaf7ef;color:#287548}
+.finance-reconcile.mismatch{background:#fff0ed;color:#bd4437}
+.finance-reconcile.unknown{background:#f1f3f6;color:#667085}
+.finance-duplicate{display:flex!important;align-items:center;gap:4px;color:#b45309!important}
+.finance-review-footer{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 16px;border-top:1px solid var(--line,#e5e7eb);color:#7d8795;font-size:11px}
+.finance-review-footer>div{display:flex;align-items:center;gap:8px}
+.finance-review-footer button{display:flex;align-items:center;gap:3px;border:1px solid var(--line,#dfe3e9);border-radius:7px;background:#fff;padding:6px 8px;color:#344054;font-size:11px;cursor:pointer}
+.finance-review-footer button:disabled{opacity:.4;cursor:not-allowed}
+.finance-feedback{display:flex;align-items:center;gap:8px;margin:0 16px 10px;padding:9px 11px;border-radius:8px;font-size:11px}
+.finance-feedback.success{background:#edf8f0;color:#247341}
+.finance-feedback.error{background:#fff1ef;color:#ae3c31}
+.finance-feedback button{margin-left:auto;border:0;background:transparent;color:inherit;cursor:pointer}
+.finance-loading{display:flex;align-items:center;justify-content:center;gap:10px;min-height:160px;color:#8993a1;font-size:12px}
+.finance-review-footnote{display:flex;align-items:flex-start;gap:9px;padding:11px 14px;border-radius:10px;background:#fff8eb;color:#8f5b13;font-size:11px;line-height:1.55}
+.finance-review-footnote svg{flex:0 0 auto;margin-top:1px}
+.finance-review-table .pill.danger{background:#fff0ed;color:#a83b31}
+@media(max-width:850px){.finance-review-summary{grid-template-columns:repeat(2,minmax(0,1fr))}.finance-review-note{align-items:stretch;flex-direction:column}.finance-review-note small{max-width:none}}
+@media(max-width:560px){.finance-review-intro{align-items:flex-start;flex-wrap:wrap}.finance-refresh{margin-left:56px}.finance-review-toolbar{align-items:stretch;flex-direction:column}.finance-review-filter{justify-content:center}.finance-review-summary b{font-size:19px}.finance-review-tabs button{padding:10px 8px}.finance-review-footer{align-items:flex-start;flex-direction:column}}
