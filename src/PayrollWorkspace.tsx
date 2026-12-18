@@ -45,6 +45,9 @@ export default function PayrollWorkspace(){
  const [manualDesc,setManualDesc]=useState('')
  const [manualEvidence,setManualEvidence]=useState('')
  const [manualEffect,setManualEffect]=useState<'deduct'|'add'>('deduct')
+ const [manualFormOpen,setManualFormOpen]=useState(false)
+ const [editingDeduction,setEditingDeduction]=useState<Row|null>(null)
+ const [editDraft,setEditDraft]=useState({driverId:'',date:'',amount:'',description:'',evidence:'',effect:'deduct' as 'deduct'|'add',type:'other' as 'advance'|'fuel'|'other'})
  const [query,setQuery]=useState('')
  const [deductionFilter,setDeductionFilter]=useState<DeductionFilter>('all')
  const [tab,setTab]=useState<Tab>('salary')
@@ -216,7 +219,7 @@ export default function PayrollWorkspace(){
     created_by:user?.id||null,review_note:'Гараар оруулсан; санхүү баталсны дараа цалингаас хасна.'
    })
    if(insertError)throw insertError
-   setManualDriver('');setManualAmount('');setManualDesc('');setManualEvidence('');setManualEffect('deduct')
+   setManualDriver('');setManualAmount('');setManualDesc('');setManualEvidence('');setManualEffect('deduct');setManualFormOpen(false)
    setMessage('Бусад суутгалын ноорог нэмэгдлээ. Баталгаажтал цалингаас хасагдахгүй.')
    await load()
   }catch(e){setError(e instanceof Error?e.message:'Суутгал нэмэхэд алдаа гарлаа.')}
@@ -265,6 +268,53 @@ export default function PayrollWorkspace(){
  const closed=!!closure
  const canPrepare=!closed&&(!period||draft)
  const historyNote=closure?.note||'2026 оны 10-р сараас өмнөх жолоочийн тооцоог удирдлагын мэдээллээр хаасан. Банкны баримтаар нэг бүрчлэн баталгаажаагүй.'
+ const openEditDeduction=(row:Row)=>{
+  if(!draft||closed||!['needs_review','duplicate_review'].includes(row.status)){
+   setError('Зөвхөн нягталж буй, баталгаажаагүй суутгалын мөрийг засах боломжтой.');return
+  }
+  setEditingDeduction(row)
+  setEditDraft({driverId:String(row.driver_id||''),date:String(row.occurred_at||'').slice(0,10),
+   amount:String(row.amount_mnt??''),description:String(row.description||''),evidence:String(row.evidence_reference||''),
+   effect:row.effect==='add'?'add':'deduct',
+   type:row.deduction_type==='advance'||row.deduction_type==='fuel'?row.deduction_type:'other'})
+  setError('');setMessage('')
+ }
+ const saveDeductionEdit=async()=>{
+  if(!editingDeduction)return
+  const amount=Number(editDraft.amount)
+  if(!editDraft.driverId||!Number.isFinite(amount)||amount<=0||!editDraft.date||!editDraft.description.trim()||!editDraft.evidence.trim()){
+   setError('Жолооч, огноо, дүн, тайлбар болон баримтын дугаарыг бүрэн оруулна уу.');return
+  }
+  if(!draft||closed||!['needs_review','duplicate_review'].includes(editingDeduction.status)){
+   setError('Энэ мөр засварлах боломжгүй төлөвтэй байна.');return
+  }
+  setBusyId(editingDeduction.id);setError('');setMessage('')
+  try{
+   const driver=drivers.find(x=>x.id===editDraft.driverId)
+   const {error:updateError}=await supabase.from('payroll_deduction_lines').update({
+    driver_id:editDraft.driverId,source_driver_name:driver?.full_name||editingDeduction.source_driver_name,
+    occurred_at:editDraft.date,amount_mnt:amount,description:editDraft.description.trim(),
+    evidence_reference:editDraft.evidence.trim(),effect:editDraft.effect,deduction_type:editDraft.type,
+    updated_at:new Date().toISOString(),
+    review_note:[String(editingDeduction.review_note||'').trim(),'Засварыг санхүүгийн дэлгэцээс хийв.'].filter(Boolean).join(' ')
+   }).eq('id',editingDeduction.id)
+   if(updateError)throw updateError
+   setEditingDeduction(null)
+   setMessage('Суутгалын мэдээлэл шинэчлэгдлээ. Өөрчлөлтийн аудитын бүртгэлд хадгалсан.')
+   await load()
+  }catch(e){setError(e instanceof Error?e.message:'Суутгал засахад алдаа гарлаа.')}
+  finally{setBusyId(null)}
+ }
+ const exportDeductions=()=>{
+  const headers=['Огноо','Жолооч','Машин','Төрөл','Үйлдэл','Дүн (₮)','Тайлбар','Баримтын №','Эх файл','Excel хуудас','Эх мөр','Төлөв']
+  const rows=visibleDeductions.map(row=>[row.occurred_at||row.period_month,
+   row.source_driver_name||drivers.find(d=>d.id===row.driver_id)?.full_name||'Жолооч тодорхойгүй',
+   row.vehicle_plate_snapshot||'',deductionText(row.deduction_type),row.effect==='add'?'Нэмж олгох':'Суутгах',
+   row.amount_mnt,row.description,row.evidence_reference,row.source_file,row.source_sheet,row.source_row_number,statusText(row.status)])
+  const csv=[headers,...rows].map(row=>row.map(value=>'"'+String(value??'').replace(/"/g,'""')+'"').join(',')).join(String.fromCharCode(10))
+  const url=URL.createObjectURL(new Blob([String.fromCharCode(0xfeff)+csv],{type:'text/csv;charset=utf-8'}))
+  const a=document.createElement('a');a.href=url;a.download='tsalingiin-suutgal-'+month+'.csv';a.click();URL.revokeObjectURL(url)
+ }
 
  return <div className="payroll-workspace">
   <div className="payroll-workspace-head">
@@ -359,7 +409,10 @@ export default function PayrollWorkspace(){
     <select value={deductionFilter} onChange={e=>setDeductionFilter(e.target.value as DeductionFilter)}>
      <option value="all">Бүх төрөл</option><option value="advance">Урьдчилгаа</option><option value="fuel">Түлш</option><option value="other">Бусад</option>
     </select>
+    <button type="button" className="finance-neutral" onClick={exportDeductions}><Receipt size={14}/> Татах</button>
+    <button type="button" className="primary" disabled={!draft||closed||busy} onClick={()=>setManualFormOpen(true)}><PlusCircle size={14}/> Нэмэх</button>
    </div>
+   <div className="payroll-deduction-result-count">Хайлтад тохирсон {visibleDeductions.length.toLocaleString('mn-MN')} / {deductions.length.toLocaleString('mn-MN')} мөр</div>
    <div className="payroll-deduction-list">
     {visibleDeductions.map(row=>{
      const locked=closed||!draft||['approved','rejected','historical_settled','not_payroll'].includes(row.status)
@@ -368,7 +421,9 @@ export default function PayrollWorkspace(){
       <div className="payroll-deduction-main">
        <div><span className={'payroll-type '+row.deduction_type}>{row.deduction_type==='fuel'?<Fuel size={13}/>:row.deduction_type==='advance'?<Wallet size={13}/>:<Receipt size={13}/>} {row.effect==='add'?'Нэмж олгох':'Суутгах'} · {deductionText(row.deduction_type)}</span><b>{row.source_driver_name||drivers.find(d=>d.id===row.driver_id)?.full_name||'Жолооч тодорхойгүй'}</b><small>{row.vehicle_plate_snapshot||'Машин —'} · {row.occurred_at||row.period_month}</small></div>
        <div><strong>{money(row.amount_mnt)}</strong><small>{row.source_file?row.source_file+' · ':''}{row.source_sheet||''}{row.source_row_number?' · мөр '+row.source_row_number:''}</small><small>{row.paid_at_source?'Эх Excel олгосон огноо: '+row.paid_at_source:''}</small></div>
-       <div><span className={'pill '+(row.status==='approved'?'ok':row.status==='historical_settled'||row.status==='not_payroll'?'ok':row.status==='duplicate_review'?'danger':'wait')}>{statusText(row.status)}</span><small>{row.duplicate_candidate?'Давхардлын сэжиг':''}</small></div>
+       <div><span className={'pill '+(row.status==='approved'?'ok':row.status==='historical_settled'||row.status==='not_payroll'?'ok':row.status==='duplicate_review'?'danger':'wait')}>{statusText(row.status)}</span><small>{row.duplicate_candidate?'Давхардлын сэжиг':''}</small>
+        {draft&&!closed&&['needs_review','duplicate_review'].includes(row.status)&&<button type="button" className="finance-neutral payroll-deduction-edit" onClick={()=>openEditDeduction(row)} disabled={busyId===row.id}>Засах</button>}
+       </div>
       </div>
       {!row.driver_id&&['needs_review','duplicate_review'].includes(row.status)&&<div className="payroll-deduction-link">
        <select value={selectedDeductionDrivers[row.id]||''} onChange={e=>setSelectedDeductionDrivers(v=>({...v,[row.id]:e.target.value}))} disabled={closed}>
@@ -392,17 +447,34 @@ export default function PayrollWorkspace(){
     {sourceExceptions.map(x=><div key={x.id}><span>Excel мөр {x.source_row_number}</span><span>{money(x.amount_mnt)}</span><small>Машин {x.source_snapshot?.vehicle_plate||'—'} · Данс ••{String(x.source_snapshot?.bank_account_raw||'').slice(-4)||'—'}</small></div>)}
    </section>}
    </div>
-   <div className="payroll-manual-deduction">
-    <div><b><PlusCircle size={15}/> Бусад суутгал нэмэх</b><small>Жолоочид шууд хамаарах, баримттай дүнг л оруулна.</small></div>
-    <div className="payroll-manual-grid">
-     <select value={manualDriver} onChange={e=>setManualDriver(e.target.value)} disabled={!draft||closed}><option value="">Жолооч сонгох...</option>{drivers.map(d=><option key={d.id} value={d.id}>{d.full_name}</option>)}</select>
-     <select value={manualEffect} onChange={e=>setManualEffect(e.target.value as 'deduct'|'add')} disabled={!draft||closed}><option value="deduct">Илүү авсан · суутгах</option><option value="add">Дутуу олгосон · нэмж олгох</option></select>
-     <input value={manualAmount} onChange={e=>setManualAmount(e.target.value)} type="number" min="1" placeholder="Дүн ₮" disabled={!draft||closed}/>
-     <input value={manualDesc} onChange={e=>setManualDesc(e.target.value)} placeholder="Суутгалын шалтгаан" disabled={!draft||closed}/>
-     <input value={manualEvidence} onChange={e=>setManualEvidence(e.target.value)} placeholder="Баримтын № / лавлагаа" disabled={!draft||closed}/>
-     <button className="primary" disabled={!draft||closed||busy} onClick={()=>void addOther()}>Ноорог нэмэх</button>
-    </div>
-   </div>
+   {manualFormOpen&&<div className="overlay payroll-adjustment-overlay" onClick={()=>setManualFormOpen(false)}>
+    <section className="modal payroll-adjustment-modal" onClick={e=>e.stopPropagation()}>
+     <div className="head"><div><b><PlusCircle size={16}/> Шинэ суутгал / нэмэгдэл</b><small>Жолоочид шууд хамаарах, баримттай дүнг оруулна.</small></div><button type="button" onClick={()=>setManualFormOpen(false)}>×</button></div>
+     <div className="payroll-manual-grid">
+      <select value={manualDriver} onChange={e=>setManualDriver(e.target.value)} disabled={!draft||closed}><option value="">Жолооч сонгох...</option>{drivers.map(d=><option key={d.id} value={d.id}>{d.full_name}</option>)}</select>
+      <select value={manualEffect} onChange={e=>setManualEffect(e.target.value as 'deduct'|'add')} disabled={!draft||closed}><option value="deduct">Илүү авсан · суутгах</option><option value="add">Дутуу олгосон · нэмж олгох</option></select>
+      <input value={manualAmount} onChange={e=>setManualAmount(e.target.value)} type="number" min="1" placeholder="Дүн ₮" disabled={!draft||closed}/>
+      <input value={manualDesc} onChange={e=>setManualDesc(e.target.value)} placeholder="Шалтгаан / тайлбар" disabled={!draft||closed}/>
+      <input value={manualEvidence} onChange={e=>setManualEvidence(e.target.value)} placeholder="Баримтын № / лавлагаа" disabled={!draft||closed}/>
+     </div>
+     <div className="modal-actions"><button type="button" onClick={()=>setManualFormOpen(false)}>Болих</button><button className="primary" disabled={!draft||closed||busy} onClick={()=>void addOther()}>Ноорог нэмэх</button></div>
+    </section>
+   </div>}
+   {editingDeduction&&<div className="overlay payroll-adjustment-overlay" onClick={()=>setEditingDeduction(null)}>
+    <section className="modal payroll-adjustment-modal" onClick={e=>e.stopPropagation()}>
+     <div className="head"><div><b>Суутгалын мэдээлэл засах</b><small>Зөвхөн баталгаажаагүй мөрийг засна. Өөрчлөлтийн түүх хадгалагдана.</small></div><button type="button" onClick={()=>setEditingDeduction(null)}>×</button></div>
+     <div className="payroll-manual-grid">
+      <select value={editDraft.driverId} onChange={e=>setEditDraft(v=>({...v,driverId:e.target.value}))}><option value="">Жолооч сонгох...</option>{drivers.map(d=><option key={d.id} value={d.id}>{d.full_name}</option>)}</select>
+      <input type="date" value={editDraft.date} onChange={e=>setEditDraft(v=>({...v,date:e.target.value}))}/>
+      <select value={editDraft.type} onChange={e=>setEditDraft(v=>({...v,type:e.target.value as 'advance'|'fuel'|'other'}))}><option value="advance">Урьдчилгаа</option><option value="fuel">Түлш</option><option value="other">Бусад</option></select>
+      <select value={editDraft.effect} onChange={e=>setEditDraft(v=>({...v,effect:e.target.value as 'deduct'|'add'}))}><option value="deduct">Суутгах</option><option value="add">Нэмж олгох</option></select>
+      <input type="number" min="1" value={editDraft.amount} onChange={e=>setEditDraft(v=>({...v,amount:e.target.value}))} placeholder="Дүн ₮"/>
+      <input value={editDraft.description} onChange={e=>setEditDraft(v=>({...v,description:e.target.value}))} placeholder="Шалтгаан / тайлбар"/>
+      <input value={editDraft.evidence} onChange={e=>setEditDraft(v=>({...v,evidence:e.target.value}))} placeholder="Баримтын № / лавлагаа"/>
+     </div>
+     <div className="modal-actions"><button type="button" onClick={()=>setEditingDeduction(null)} disabled={busyId===editingDeduction.id}>Болих</button><button type="button" className="primary" disabled={busyId===editingDeduction.id} onClick={()=>void saveDeductionEdit()}>{busyId===editingDeduction.id?'Хадгалж байна...':'Өөрчлөлт хадгалах'}</button></div>
+    </section>
+   </div>}
   </section>}
 
   {tab==='payments'&&<section className="payroll-tab-panel">
