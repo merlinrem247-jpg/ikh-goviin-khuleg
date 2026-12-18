@@ -9,7 +9,7 @@ import DriverTripReports from './DriverTripReports'
 import { supabase } from './lib/supabase'
 import FinanceReview from './FinanceReview'
 import type { User as SupabaseUser } from '@supabase/supabase-js'
-type Driver={name:string;phone:string;email?:string;user:string;advance:number;bankAccount?:string;regNumber?:string}
+type Driver={id?:string;name:string;phone:string;email?:string;user:string;advance:number;bankAccount?:string;regNumber?:string}
 type Vehicle={id:string;plate:string;model:string;odo:number;capacity:number;status:string;source?:string;chassis?:string;trailer?:string;owner?:string}
 type Route={name:string;km:number;base:number;bonus:number;fuel:number}
 type Trip={id:string;waybill?:string;date:string;driver:number;vehicle?:number;vehiclePlate?:string;routeName?:string;trailer?:string;route:number;loaded:number;unloaded:number;fuel:number;sender?:string;buyer?:string;carrier?:string;loadType?:string;product?:string;entryDate?:string;exitDate?:string;incomingWeight?:number;outgoingWeight?:number;container?:string;driverReg?:string;driverPhone?:string;contract?:string;loadingPlace?:string;destination?:string;cPermit?:string;seal?:string;weighbridgeOperator?:string;status:string;archived:boolean;paid:boolean}
@@ -114,12 +114,13 @@ export default function App(){
  useEffect(()=>{if(db.vehicles.length&&form.vehicle<0)setForm(current=>({...current,vehicle:0}))},[db.vehicles.length,form.vehicle])
  useEffect(()=>{const company={...db.company} as DB['company']&{password?:string};delete company.password;const drivers=db.drivers.map(d=>{const driver={...d} as Driver&{code?:string};delete driver.code;return driver});localStorage.setItem('ikhgoviin-db',JSON.stringify({...db,company,drivers}))},[db])
  const change=<K extends keyof DB>(k:K,v:DB[K])=>setDb(d=>({...d,[k]:v}))
- const syncDrivers=(incoming:Pick<Driver,'name'|'phone'|'email'|'bankAccount'|'regNumber'>[])=>setDb(current=>({
+ const syncDrivers=(incoming:Pick<Driver,'id'|'name'|'phone'|'email'|'bankAccount'|'regNumber'>[])=>setDb(current=>({
   ...current,
   drivers:incoming.map((driver,index)=>{
    const normalizedName=driver.name.trim().toLocaleLowerCase('mn-MN')
-   const normalizedEmail=(driver.email||'').trim().toLowerCase();const normalizedPhone=(driver.phone||'').replace(/\D/g,'');const previous=current.drivers.find(existing=>existing.name.trim().toLocaleLowerCase('mn-MN')===normalizedName)||(normalizedEmail?current.drivers.find(existing=>(existing.email||'').trim().toLowerCase()===normalizedEmail):undefined)||(normalizedPhone?current.drivers.find(existing=>(existing.phone||'').replace(/\D/g,'')===normalizedPhone):undefined)
+   const normalizedEmail=(driver.email||'').trim().toLowerCase();const normalizedPhone=(driver.phone||'').replace(/\D/g,'');const previous=current.drivers.find(existing=>(driver.id&&existing.id===driver.id))||current.drivers.find(existing=>existing.name.trim().toLocaleLowerCase('mn-MN')===normalizedName)||(normalizedEmail?current.drivers.find(existing=>(existing.email||'').trim().toLowerCase()===normalizedEmail):undefined)||(normalizedPhone?current.drivers.find(existing=>(existing.phone||'').replace(/\D/g,'')===normalizedPhone):undefined)
    return {
+    id:driver.id||previous?.id,
     name:driver.name.trim(),
     phone:driver.phone||'',
     email:driver.email||previous?.email||'',
