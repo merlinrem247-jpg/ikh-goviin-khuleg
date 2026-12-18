@@ -663,3 +663,10 @@ td.actions button+button{margin-left:6px}
  .fuel-entry-modal{padding:15px}
  .fuel-note-field{grid-column:auto}
 }
+
+
+.fuel-pagination{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:10px;padding:9px 11px;background:#faf8f2;border:1px solid var(--line);border-radius:8px;color:var(--muted);font-size:11px}
+.fuel-pagination>div{display:flex;gap:6px}
+.fuel-pagination button{min-height:32px;padding:0 10px;border:1px solid var(--line);border-radius:7px;background:#fff;color:var(--text);font-size:11px}
+.fuel-pagination button:disabled{opacity:.45;cursor:not-allowed}
+@media(max-width:600px){.fuel-pagination{align-items:flex-start;flex-direction:column}.fuel-pagination>div{width:100%}.fuel-pagination button{flex:1}}
