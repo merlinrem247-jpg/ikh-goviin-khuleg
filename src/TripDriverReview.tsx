@@ -77,7 +77,6 @@ export default function TripDriverReview(){
 
  const confirm=async(row:Row)=>{
   const t=trips[row.trip_id]
-  if(t?.review_status!=='approved'){setMessage('Эхлээд рейсийг санхүүгээр баталгаажуулна уу.');return}
   if(row.candidate_status!=='suggested'){setMessage('Энэ мөр тодорхой бус тул автоматаар холбох боломжгүй.');return}
   setBusyId(row.id);setError('');setMessage('')
   try{
@@ -93,7 +92,6 @@ export default function TripDriverReview(){
   const driverId=selected[row.id]
   const t=trips[row.trip_id]
   if(!driverId){setMessage('Жолооч сонгоно уу.');return}
-  if(t?.review_status!=='approved'){setMessage('Эхлээд рейсийг санхүүгээр баталгаажуулна уу.');return}
   setBusyId(row.id);setError('');setMessage('')
   try{
    const {error:rpcError}=await supabase.rpc('assign_unmatched_trip_driver',{p_candidate_id:row.id,p_driver_id:driverId})
@@ -141,7 +139,7 @@ export default function TripDriverReview(){
    <div><small>Цалингийн мөр таараагүй</small><b>{stats.unmatched.toLocaleString('mn-MN')}</b></div>
    <div><small>Холбосон</small><b>{stats.confirmed.toLocaleString('mn-MN')}</b></div>
   </div>
-  <div className="trip-driver-review-notice"><ShieldAlert size={15}/><span>Холбоос нь цалин бодсон эсвэл олгосон гэсэн үг биш. Excel-ийн “Буудал”, “__EMPTY_1”, “__EMPTY_2” дүнгүүдийн утгыг санхүү баталгаажуулах хүртэл цалинг автоматаар тооцохгүй.</span></div>
+<div className="trip-driver-review-notice"><ShieldAlert size={15}/><span>Жолоочийг рейс санхүүгээр батлагдахаас өмнө урьдчилан холбож болно. Гэхдээ санхүүгээр батлагдаагүй рейс цалингийн тооцоонд орохгүй. Excel-ийн “Буудал”, “__EMPTY_1”, “__EMPTY_2” дүнгүүдийг утга нь баталгаажтал цалинд ашиглахгүй.</span></div>
   <div className="trip-driver-review-toolbar">
    <div className="trip-driver-review-search"><Search size={15}/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Рейс, машины дугаар, жолооч хайх..."/></div>
    <div className="trip-driver-review-filters">{filters.map(f=><button key={f.id} type="button" className={filter===f.id?'active':''} onClick={()=>{setFilter(f.id);setPage(0)}}>{f.label}<span>{f.count.toLocaleString('mn-MN')}</span></button>)}</div>
@@ -185,18 +183,18 @@ export default function TripDriverReview(){
        </div>
       </div>
       <div className="trip-driver-candidate-actions">
-       {singleSuggestion&&<button type="button" className="finance-approve" disabled={!approved||isBusy} onClick={()=>void confirm(row)}><UserCheck size={14}/>{isBusy?'Холбож байна...':'Жолооч холбох'}</button>}
+       {singleSuggestion&&<button type="button" className="finance-approve" disabled={isBusy} onClick={()=>void confirm(row)}><UserCheck size={14}/>{isBusy?'Холбож байна...':'Жолооч холбох'}</button>}
        {unmatched&&<div className="trip-driver-manual">
         <select value={selected[row.id]||''} onChange={e=>setSelected(v=>({...v,[row.id]:e.target.value}))}>
          <option value="">Жолооч сонгох...</option>
          {drivers.map(d=><option key={d.id} value={d.id}>{d.full_name}</option>)}
         </select>
-        <button type="button" className="finance-approve" disabled={!approved||!selected[row.id]||isBusy} onClick={()=>void manualAssign(row)}><Link2 size={14}/> Гараар холбох</button>
+        <button type="button" className="finance-approve" disabled={!selected[row.id]||isBusy} onClick={()=>void manualAssign(row)}><Link2 size={14}/> Гараар холбох</button>
        </div>}
        {row.candidate_status==='confirmed'&&<span className="pill ok"><CheckCircle2 size={12}/> {clean(linkedDriver?.full_name||'Холбогдсон')}</span>}
        {row.candidate_status==='needs_review'&&<small className="trip-driver-flag"><AlertCircle size={13}/> Автоматаар холбохгүй — эх мөрийг шалгана</small>}
        {row.candidate_status!=='confirmed'&&row.candidate_status!=='rejected'&&<button type="button" className="finance-reject" disabled={isBusy} onClick={()=>void reject(row)}>Татгалзах</button>}
-       {!approved&&<small className="trip-driver-disabled-hint">Рейс батлагдсаны дараа холбож болно.</small>}
+       {!approved&&<small className="trip-driver-disabled-hint">Холбоос хадгалагдана. Рейс батлагдсаны дараа л цалинд орох боломжтой.</small>}
       </div>
      </article>
     })}
