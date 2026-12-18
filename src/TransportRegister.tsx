@@ -194,7 +194,7 @@ export default function TransportRegister({drivers:sourceDrivers=[],onDriversCha
    const explicitTotal=parseFuelNumber(companyA?data[' Нийт  ']:data['__EMPTY_8'])
    const noteBase=String(companyA?(data['Шатахууны төрөл']??''):(data['ШАТАХУУН 1-12 САР']??'')).trim()
    return {id:'excel-'+row.id,date,dateDisplay:exactDate||monthFallback||'Огноо бүртгээгүй',monthOnly,station:canonicalFuelStation(String(companyA?(data['ШТС']??data['№_1']??''):(data['__EMPTY_1']??''))),vehicle:String(companyA?(data['Улсын дугаар']??''):(data['__EMPTY_3']??'')).trim(),ownership:companyA?'Их говийн хүлэгүүд':'Сүүнгийн туяа',driver:String(companyA?(data['Ачсан жолооч']??''):(data['__EMPTY_4']??'')).trim(),litres,unitPrice,total:explicitTotal||litres*unitPrice,note:monthOnly?(noteBase?'Сарын огноо · '+noteBase:'Өдөр тодорхойгүй · сарын баганаас'):noteBase,imported:true as const}
-  }).filter(row=>row.litres>0)
+  }).filter(row=>row.litres>0&&(row.date||row.station!=='Тодорхойгүй'||row.vehicle||row.driver))
  },[fuelImportedRows])
  const manualFuelRows=useMemo(()=>(db.fuelEntries||[]).map(row=>{
   const vehicle=db.vehicles.find(v=>v.id===row.vehicleId);const driver=db.drivers.find(d=>d.id===row.driverId)
