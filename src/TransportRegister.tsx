@@ -121,17 +121,23 @@ export default function TransportRegister({drivers:sourceDrivers=[],onDriversCha
  const [toast,setToast]=useState('')
  const [draft,setDraft]=useState({mode:'direct' as 'direct'|'transship',coalType:'Нүүрс',contract:'',mineTicket:'',mineVehicle:'',mineDrivers:[] as string[],mineDate:today(),mineNet:'',accountingType:'Үндсэн тээвэр',owner:'',carrier:'Их говийн хүлэгүүд ХХК',route:'',trailerType:'Давхар',loadingScale:'',loadingRate:'',unloadDate:'',unloadNet:'',unloadTicket:'',shortage:'0',paperwork:'0',loadUnloadFee:'0',exchangeRate:'',extraCosts:'0',khadMode:'transload' as 'transload'|'warehouse',khadVehicle:'',khadDrivers:[] as string[],khadDate:today(),portVehicle:'',portDrivers:[] as string[],portDate:today(),khadTicket:'',khadGross:'',khadTare:'',khadNet:'',portTicket:'',portGross:'',portTare:'',portNet:''})
  const [driverDraft,setDriverDraft]=useState({name:'',phone:'',email:'',bankAccount:'',regNumber:''})
+ const [driverSearch,setDriverSearch]=useState('')
  const [editingDriverId,setEditingDriverId]=useState<string|null>(null)
  const [pendingDeleteDriver,setPendingDeleteDriver]=useState<Driver|null>(null)
  const [fuelDraft,setFuelDraft]=useState({date:today().slice(0,10),vehicleId:'',driverId:'',station:'',litres:'',unitPrice:'',note:''})
  const [fuelFormOpen,setFuelFormOpen]=useState(false)
+ const [fuelEditId,setFuelEditId]=useState<string|null>(null)
  const [fuelImportedRows,setFuelImportedRows]=useState<ImportedExcelRow[]>([])
  const [fuelImportedLoading,setFuelImportedLoading]=useState(false)
  const [fuelImportedError,setFuelImportedError]=useState('')
  const [fuelPage,setFuelPage]=useState(0)
  const [fuelSearch,setFuelSearch]=useState(''),[fuelStationFilter,setFuelStationFilter]=useState<string[]>([]),[fuelStationFilterOpen,setFuelStationFilterOpen]=useState(false),[fuelStationSearch,setFuelStationSearch]=useState(''),[fuelOwnershipFilter,setFuelOwnershipFilter]=useState('Бүгд'),[fuelFrom,setFuelFrom]=useState(''),[fuelTo,setFuelTo]=useState(''),[importedFrom,setImportedFrom]=useState(''),[importedTo,setImportedTo]=useState('')
  const [advanceDraft,setAdvanceDraft]=useState({date:today().slice(0,10),driverId:'',amount:'',note:''})
+ const [advanceSearch,setAdvanceSearch]=useState('')
+ const [advanceEditId,setAdvanceEditId]=useState<string|null>(null)
  const [deductionDraft,setDeductionDraft]=useState({date:today().slice(0,10),driverId:'',amount:'',reason:''})
+ const [deductionSearch,setDeductionSearch]=useState('')
+ const [deductionEditId,setDeductionEditId]=useState<string|null>(null)
  useEffect(()=>{setTab(section==='fuel'?'fuel':section==='fleet'?'vehicles':section==='settlement'?'payroll':section==='trips'?'total':'movement')},[section])
  useEffect(()=>{
   if(!sourceDrivers.length&&!sourceVehicles.length)return
@@ -203,6 +209,9 @@ export default function TransportRegister({drivers:sourceDrivers=[],onDriversCha
  const vehiclePlate=(leg?:Leg)=>leg?.vehiclePlate||vehicle(leg?.vehicleId||'')?.plate||'Машин бүртгэлээс олдоогүй'
  const driverNames=(ids:string[])=>ids.map(id=>db.drivers.find(x=>x.id===id)?.name||'').filter(Boolean).join(', ')||'—'
  const trips=useMemo(()=>db.trips.filter(t=>[t.id,t.mineTicket,t.contract,t.coalType,vehiclePlate(t.mineLeg),driverNames(t.mineLeg.driverIds)].join(' ').toLowerCase().includes(search.toLowerCase())),[db,search])
+ const visibleDrivers=useMemo(()=>db.drivers.filter(d=>[d.name,d.phone,d.email,d.regNumber,d.bankAccount].join(' ').toLocaleLowerCase('mn-MN').includes(driverSearch.trim().toLocaleLowerCase('mn-MN'))),[db.drivers,driverSearch])
+ const visibleAdvances=useMemo(()=>(db.advances||[]).filter(x=>[x.date,db.drivers.find(d=>d.id===x.driverId)?.name,x.amount,x.note].join(' ').toLocaleLowerCase('mn-MN').includes(advanceSearch.trim().toLocaleLowerCase('mn-MN'))),[db.advances,db.drivers,advanceSearch])
+ const visibleDeductions=useMemo(()=>(db.deductions||[]).filter(x=>[x.date,db.drivers.find(d=>d.id===x.driverId)?.name,x.amount,x.reason,x.status].join(' ').toLocaleLowerCase('mn-MN').includes(deductionSearch.trim().toLocaleLowerCase('mn-MN'))),[db.deductions,db.drivers,deductionSearch])
  const resetDriverDraft=()=>{setDriverDraft({name:'',phone:'',email:'',bankAccount:'',regNumber:''});setEditingDriverId(null)}
  const addDriver=()=>{if(!driverDraft.name.trim())return note('Жолоочийн нэр оруулна уу.');if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(driverDraft.email.trim()))return note('Gmail хаягаа зөв оруулна уу.');if(driverDraft.regNumber.trim()&& !/^[А-ЯӨҮЁ]{2}\d{8}$/i.test(driverDraft.regNumber.trim()))return note('Регистрийн дугаарыг 2 үсэг + 8 тоогоор оруулна уу.');const duplicate=db.drivers.find(d=>d.id!==editingDriverId&&((d.email||'').toLowerCase()===(driverDraft.email||'').trim().toLowerCase()||(driverDraft.regNumber&&d.regNumber===driverDraft.regNumber)));if(duplicate)return note('Ижил Gmail эсвэл регистрийн дугаартай жолооч бүртгэлтэй байна.');const next=editingDriverId?db.drivers.map(d=>d.id===editingDriverId?{...d,...driverDraft,name:driverDraft.name.trim(),email:driverDraft.email.trim().toLowerCase()}:d):[...db.drivers,{id:uid(),...driverDraft,name:driverDraft.name.trim(),email:driverDraft.email.trim().toLowerCase()}];setDb(d=>({...d,drivers:next}));onDriversChange?.(next.map(({name,phone,email,bankAccount,regNumber})=>({name,phone,email,bankAccount,regNumber})));resetDriverDraft();note(editingDriverId?'Жолоочийн мэдээлэл шинэчлэгдлээ.':'Жолоочийн мэдээлэл хадгалагдлаа.')}
  const editDriver=(driver:Driver)=>{setDriverDraft({name:driver.name,phone:driver.phone||'',email:driver.email||'',bankAccount:driver.bankAccount||'',regNumber:driver.regNumber||''});setEditingDriverId(driver.id);requestAnimationFrame(()=>document.querySelector('.driver-register-grid')?.scrollIntoView({behavior:'smooth',block:'center'}))}
