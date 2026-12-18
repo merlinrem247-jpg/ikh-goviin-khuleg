@@ -41,6 +41,13 @@ export default function TechnicalRegister(){
   return()=>{active=false}
  },[])
 
+ useEffect(()=>{
+  if(!rows.length)return
+  try{
+   localStorage.setItem('ikhgoviin-technical-vehicles-cache-v1',JSON.stringify(rows))
+   window.dispatchEvent(new Event('ikhgoviin-technical-vehicles-updated'))
+  }catch(error){console.warn('Technical vehicle cache save failed',error)}
+ },[rows])
  const filtered=useMemo(()=>rows.filter(v=>(source==='Бүгд'||v.source===source)&&(!query.trim()||Object.values(v).some(x=>String(x??'').toLocaleLowerCase().includes(query.trim().toLocaleLowerCase())))),[rows,source,query])
  const companyOne=rows.filter(v=>v.source==='Их говийн хүлэгүүд').length
  const companyTwo=rows.filter(v=>v.source==='Сүүнгийн туяа').length
