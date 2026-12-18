@@ -87,15 +87,16 @@ export default function PayrollWorkspace(){
     ])
     if(driverRes.error)throw driverRes.error
     if(tripRes.error)throw tripRes.error
-    const driverMap=new Map((driverRes.data||[]).map((x:Row)=>[x.id,x.full_name]))
-    const tripMap=new Map((tripRes.data||[]).map((x:Row)=>[x.id,x]))
-    const enriched=sourceLines.map(x=>{
+    const driverMap=new Map<string,string>((driverRes.data||[]).map((x:Row)=>[String(x.id),String(x.full_name)] as [string,string]))
+    const tripMap=new Map<string,Row>((tripRes.data||[]).map((x:Row)=>[String(x.id),x] as [string,Row]))
+    const enriched:Line[]=sourceLines.map(x=>{
      const t=tripMap.get(x.trip_id)||{}
      return {...x,driver_name:driverMap.get(x.driver_id)||'—',trip_code:t.trip_code||'—',
       vehicle_plate:t.vehicle_plate_snapshot||'—',route_name:t.route_name||'—',trip_date:t.unloading_at||t.loading_at}
     })
     setLines(enriched)
-    setSummaries((summaryRes.data||[]).map((x:Row)=>({...x,driver_name:driverMap.get(x.driver_id)||'—'})))
+    const summaryRows:Summary[]=(summaryRes.data||[]).map((x:Row)=>({...x,driver_name:driverMap.get(String(x.driver_id))||'—'}))
+    setSummaries(summaryRows)
     setAmounts(Object.fromEntries(enriched.map(x=>[x.id,String(x.approved_salary_amount_mnt??x.source_salary_amount_mnt??'')])))
    }
   }catch(e){
@@ -109,7 +110,7 @@ export default function PayrollWorkspace(){
  const prepare=async()=>{
   setPreparing(true);setError('');setMessage('')
   try{
-   const {data,error:rpcError}=await supabase.rpc('prepare_payroll_period',{p_period_month:monthFirst(month)})
+   const {error:rpcError}=await supabase.rpc('prepare_payroll_period',{p_period_month:monthFirst(month)})
    if(rpcError)throw rpcError
    setMessage('Сарын цалингийн ноорог үүсгэлээ. Батлагдсан рейс, холбогдсон жолоочийн мөрүүдийг татлаа.')
    await load()
