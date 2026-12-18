@@ -1090,3 +1090,76 @@ html,body,#root{max-width:100%;overflow-x:hidden}
 .payroll-workspace-kpis{grid-template-columns:repeat(3,minmax(0,1fr))}
 @media(max-width:1050px){.payroll-workspace-kpis{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:650px){.payroll-workspace-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Full payroll workflow: salary, deductions and payment */
+.payroll-workspace-history{display:flex;align-items:flex-start;gap:10px;padding:12px 14px;border:1px solid #d9e7d9;border-radius:10px;background:#f2f8f1;color:#406b3c;font-size:11px;line-height:1.55}
+.payroll-workspace-history svg{flex:0 0 auto;margin-top:2px}
+.payroll-workspace-history small{color:#75846f}
+.payroll-flow-tabs{display:flex;gap:6px;flex-wrap:wrap;border-bottom:1px solid #e4e8ee;padding-bottom:9px}
+.payroll-flow-tabs button{display:flex;align-items:center;gap:7px;border:1px solid #e0e5eb;border-radius:9px;padding:9px 13px;background:#fff;color:#586579;font-size:11px;font-weight:700;cursor:pointer}
+.payroll-flow-tabs button.active{border-color:#d79637;background:#fff7e9;color:#925b15}
+.payroll-flow-tabs button span{border-radius:12px;background:#edf0f4;padding:2px 6px;font-size:9px}
+.payroll-tab-panel{display:grid;gap:12px}
+.payroll-deduction-summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
+.payroll-deduction-summary>div,.payroll-payment-kpis>div{display:grid;gap:6px;padding:11px 13px;border:1px solid #e5e9ef;border-radius:10px;background:#fff}
+.payroll-deduction-summary small,.payroll-payment-kpis small{font-size:10px;color:#7c8795;line-height:1.4}
+.payroll-deduction-summary b,.payroll-payment-kpis b{font-size:17px;color:#26364a;font-variant-numeric:tabular-nums}
+.payroll-deduction-policy{display:flex;align-items:flex-start;gap:8px;padding:10px 12px;border-radius:9px;background:#fff7e9;color:#8c5b19;font-size:10px;line-height:1.5}
+.payroll-deduction-policy svg{flex:0 0 auto;margin-top:1px}
+.payroll-deduction-toolbar{display:flex;gap:9px;align-items:center}
+.payroll-deduction-toolbar .finance-review-search{flex:1}
+.payroll-deduction-toolbar select{height:36px;border:1px solid #dfe4eb;border-radius:8px;padding:0 10px;background:#fff;font-size:11px;color:#344054}
+.payroll-deduction-list{display:grid;gap:8px}
+.payroll-deduction-row{display:grid;gap:8px;padding:12px;border:1px solid #e5e9ef;border-radius:10px;background:#fff}
+.payroll-deduction-main{display:grid;grid-template-columns:1.3fr 1fr .8fr;gap:12px;align-items:center}
+.payroll-deduction-main>div{display:grid;gap:4px;min-width:0}
+.payroll-deduction-main b{font-size:12px;color:#29384b}
+.payroll-deduction-main strong{font-size:14px;color:#26364a;font-variant-numeric:tabular-nums}
+.payroll-deduction-main small{font-size:10px;color:#7c8795;overflow-wrap:anywhere}
+.payroll-type{display:inline-flex;align-items:center;gap:5px;width:max-content;border-radius:20px;padding:4px 7px;background:#f0f3f7;color:#586579;font-size:9px;font-weight:700}
+.payroll-type.advance{background:#eef4ff;color:#3263a1}
+.payroll-type.fuel{background:#fff5e8;color:#9a651b}
+.payroll-type.other{background:#f2eefb;color:#694e9b}
+.payroll-deduction-review{display:grid;grid-template-columns:minmax(160px,1fr) auto auto auto;gap:7px;align-items:center;padding-top:8px;border-top:1px solid #eef0f3}
+.payroll-deduction-review input{height:32px;min-width:0;border:1px solid #dfe4eb;border-radius:7px;padding:0 8px;font-size:10px}
+.payroll-deduction-review button{height:32px;white-space:nowrap}
+.payroll-deduction-footnote{font-size:10px;color:#35764c}
+.finance-neutral{display:inline-flex;align-items:center;justify-content:center;border:1px solid #dbe2e9;border-radius:7px;background:#f8fafc;color:#596779;padding:6px 9px;font-size:10px;font-weight:700;cursor:pointer}
+.finance-neutral:disabled{opacity:.45;cursor:not-allowed}
+.payroll-manual-deduction{display:grid;gap:10px;padding:13px;border:1px dashed #d7dee8;border-radius:10px;background:#fafbfd}
+.payroll-manual-deduction>div:first-child{display:grid;gap:3px;color:#314158}
+.payroll-manual-deduction>div:first-child b{display:flex;align-items:center;gap:6px;font-size:12px}
+.payroll-manual-deduction>div:first-child small{font-size:10px;color:#7c8795}
+.payroll-manual-grid{display:grid;grid-template-columns:1.1fr .7fr 1.2fr 1.1fr auto;gap:7px;align-items:center}
+.payroll-manual-grid input,.payroll-manual-grid select{height:34px;min-width:0;border:1px solid #dfe4eb;border-radius:7px;padding:0 8px;background:#fff;font-size:10px}
+.payroll-manual-grid button{height:34px;white-space:nowrap}
+.payroll-approval-strip{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 13px;border:1px solid #e1e7ef;border-radius:10px;background:#fff;font-size:10px;color:#647184}
+.payroll-approval-strip b{color:#26364a}
+.payroll-approval-strip button{height:34px;display:flex;align-items:center;gap:5px}
+.payroll-payment-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
+.payroll-payment-table{min-width:1250px}
+.payroll-payment-form{display:grid;grid-template-columns:118px 92px 105px 130px;gap:5px;min-width:410px}
+.payroll-payment-form input,.payroll-payment-form select{height:29px;min-width:0;padding:0 6px;border:1px solid #dfe4eb;border-radius:6px;background:#fff;font-size:9px}
+.payroll-payment-form button{grid-column:1/-1;height:29px}
+.payroll-payment-history{display:grid;gap:8px;padding:12px;border:1px solid #e5e9ef;border-radius:10px;background:#fff}
+.payroll-payment-history>b{font-size:12px;color:#334155}
+.payroll-payment-history>div{display:grid;grid-template-columns:1fr auto 1.2fr;gap:10px;align-items:center;padding:7px 0;border-bottom:1px solid #eef0f3;font-size:10px;color:#6b7788}
+.payroll-payment-history>div b{color:#26364a}
+.payroll-payment-history>div small{font-size:9px;overflow-wrap:anywhere}
+@media(max-width:1000px){
+ .payroll-deduction-summary,.payroll-payment-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .payroll-manual-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .payroll-deduction-review{grid-template-columns:1fr 1fr}
+}
+@media(max-width:650px){
+ .payroll-deduction-toolbar,.payroll-approval-strip{align-items:stretch;flex-direction:column}
+ .payroll-deduction-main{grid-template-columns:1fr 1fr}
+ .payroll-deduction-main>div:last-child{grid-column:1/-1}
+ .payroll-deduction-review{grid-template-columns:1fr 1fr}
+ .payroll-manual-grid{grid-template-columns:1fr}
+ .payroll-payment-kpis,.payroll-deduction-summary{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .payroll-flow-tabs{overflow-x:auto;flex-wrap:nowrap}
+ .payroll-flow-tabs button{white-space:nowrap}
+ .payroll-payment-history>div{grid-template-columns:1fr auto}
+ .payroll-payment-history>div small{grid-column:1/-1}
+}
