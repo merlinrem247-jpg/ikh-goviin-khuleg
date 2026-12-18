@@ -167,7 +167,7 @@ export default function TechnicalRegister(){
   setLoadError('')
  }
  const exportCsv=()=>{
-  const data=[columns.map(([,label])=>label),...filtered.map(v=>columns.map(([key])=>v[key]??''))]
+  const data=[columns.map(([,label])=>label),...filtered.map((v,index)=>columns.map(([key])=>key==='no'?index+1:v[key]??''))]
   const csv='\\uFEFF'+data.map(r=>r.map(x=>'"'+String(x).replace(/"/g,'""')+'"').join(',')).join('\\n')
   const url=URL.createObjectURL(new Blob(['\uFEFF'+csv],{type:'text/csv;charset=utf-8'}))
   const a=document.createElement('a');a.href=url;a.download='tekhnikhiin-burtgel.csv';a.click();URL.revokeObjectURL(url)
@@ -215,9 +215,9 @@ export default function TechnicalRegister(){
    <div className="table-scroll">
     <table className="technical-table">
      <thead><tr><th>ҮЙЛДЭЛ</th>{columns.map(([key,label])=><th key={key}>{label}</th>)}</tr></thead>
-     <tbody>{filtered.map(v=><tr key={v.id||v.source+'-'+v.no+'-'+v.plate}>
+     <tbody>{filtered.map((v,index)=><tr key={v.id||v.source+'-'+v.no+'-'+v.plate}>
       <td><div className="technical-row-actions"><button type="button" className="technical-edit-button" onClick={()=>openEditForm(v)}><Pencil size={13}/> Засах</button><button type="button" className="technical-delete-button" onClick={()=>deleteVehicle(v)} title="Техник устгах"><Trash2 size={13}/> Устгах</button></div></td>
-      {columns.map(([key])=><td key={key} className={['chassis','trailer1Chassis','trailer2Chassis','customsCode','cNumber'].includes(key)?'mono':''}>{key==='tareKg'?(v.tareKg?.toLocaleString('mn-MN')??'—'):String(v[key]??'—')}</td>)}
+      {columns.map(([key])=><td key={key} className={['chassis','trailer1Chassis','trailer2Chassis','customsCode','cNumber'].includes(key)?'mono':''}>{key==='no'?String(index+1):key==='tareKg'?(v.tareKg?.toLocaleString('mn-MN')??'—'):String(v[key]??'—')}</td>)}
      </tr>)}</tbody>
     </table>
     {!filtered.length&&!loadError&&<p className="empty">Хайлтад тохирох техник олдсонгүй.</p>}
