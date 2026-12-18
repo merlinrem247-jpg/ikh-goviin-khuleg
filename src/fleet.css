@@ -587,3 +587,38 @@ td.actions button+button{margin-left:6px}
  .technical-head-actions>button{flex:1}
  .technical-add-form{padding:13px}
 }
+
+
+/* Compact wide workspace */
+.content{width:100%;max-width:none;margin:0;padding:22px 24px 24px}
+.page-title{margin-bottom:14px}
+.page-title h1{font-size:26px}
+.panel,.kpi{padding:17px}
+.dashboard-screen{gap:10px}
+.dashboard-kpis{gap:10px;margin-bottom:10px}
+.dashboard-kpi{padding:14px}
+.dashboard-kpi strong{font-size:19px}
+.dashboard-mini-kpis{gap:9px}
+.dashboard-mini-kpis article{padding:9px 12px}
+.dashboard-panels{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:10px}
+.dashboard-panel{padding:14px}
+.dashboard-panel-head{margin-bottom:9px}
+.dashboard-bars{height:185px;gap:6px}
+.dashboard-bar-track{height:126px;width:min(22px,70%)}
+.dashboard-fuel-monthly .dashboard-bars{grid-template-columns:repeat(auto-fit,minmax(36px,1fr));gap:4px}
+.dashboard-fuel-monthly .dashboard-bar-column>b{font-size:8px}
+.dashboard-fuel-monthly .dashboard-bar-column small{font-size:8px}
+.dashboard-types-full{padding:14px 16px}
+.technical-register-summary .kpi{padding:15px 17px}
+.technical-add-form{padding:14px 16px}
+.technical-table th,.technical-table td{padding-top:9px;padding-bottom:9px}
+@media(max-width:1100px){
+ .content{padding:20px}
+ .dashboard-panels{grid-template-columns:1fr}
+}
+@media(max-width:760px){
+ .content{padding:18px 14px}
+ .page-title h1{font-size:23px}
+ .panel,.kpi,.dashboard-panel{padding:13px}
+ .dashboard-bars{height:170px}
+}
