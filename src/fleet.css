@@ -1163,3 +1163,13 @@ html,body,#root{max-width:100%;overflow-x:hidden}
  .payroll-payment-history>div{grid-template-columns:1fr auto}
  .payroll-payment-history>div small{grid-column:1/-1}
 }
+
+.payroll-deduction-link{display:flex;align-items:center;gap:7px;padding-top:7px;border-top:1px dashed #eef0f3}
+.payroll-deduction-link select{height:31px;min-width:220px;border:1px solid #dfe4eb;border-radius:7px;padding:0 8px;background:#fff;font-size:10px}
+.payroll-deduction-link button{height:31px}
+.payroll-source-exceptions{display:grid;gap:7px;padding:12px;border:1px solid #f0dfc5;border-radius:10px;background:#fffaf1;color:#8a5a1d}
+.payroll-source-exceptions>b{font-size:11px}
+.payroll-source-exceptions>p{margin:0;font-size:10px;line-height:1.5}
+.payroll-source-exceptions>div{display:grid;grid-template-columns:100px 120px 1fr;gap:8px;align-items:center;padding:6px 0;border-top:1px solid #f4e8d8;font-size:10px}
+.payroll-source-exceptions small{color:#967448;overflow-wrap:anywhere}
+@media(max-width:650px){.payroll-deduction-link{align-items:stretch;flex-direction:column}.payroll-deduction-link select{min-width:0}.payroll-source-exceptions>div{grid-template-columns:1fr auto}.payroll-source-exceptions>div small{grid-column:1/-1}}
