@@ -58,18 +58,14 @@
 .public-service-topline{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .public-service-number{color:#4c7958;font:800 10px Onest;letter-spacing:.1em}
 .public-service-mark{color:#a0afa2;font-size:8px;font-weight:800;letter-spacing:.13em}
-.public-service-visual{position:relative;display:grid;place-items:center;height:142px;margin:20px 0 18px;overflow:hidden;border-radius:14px;background:linear-gradient(135deg,#e9f3e9,#d7e9d8);color:#34764a}
-.public-service-visual:before,.public-service-visual:after{content:"";position:absolute;border:1px solid #8ab99555;border-radius:50%}
-.public-service-visual:before{width:170px;height:170px}
-.public-service-visual:after{width:118px;height:118px}
-.public-service-orbit{position:absolute;width:210px;height:65px;border:1px solid #75a98366;border-radius:50%;transform:rotate(-24deg)}
-.public-service-icon{position:relative;z-index:1;width:76px;height:76px;padding:17px;border:1px solid #ffffffb8;border-radius:22px;background:#ffffffa8;box-shadow:0 8px 20px #285f3617}
-.public-service-visual-label{position:absolute;right:13px;bottom:11px;color:#6c9473;font-size:8px;font-weight:800;letter-spacing:.2em}
-.service-card-2 .public-service-visual{background:linear-gradient(135deg,#e7f0ed,#d5e5df);color:#376e61}
-.service-card-2 .public-service-visual:before,.service-card-2 .public-service-visual:after{border-color:#7ba99c55}
-.service-card-2 .public-service-orbit{transform:rotate(24deg)}
-.service-card-3 .public-service-visual{background:linear-gradient(135deg,#edf2e4,#dce8ca);color:#627c42}
-.service-card-3 .public-service-visual:before,.service-card-3 .public-service-visual:after{border-color:#9caf7655}
+.public-service-visual{position:relative;display:flex;align-items:flex-end;height:150px;margin:20px 0 18px;overflow:hidden;border-radius:14px;background:#dce9df;color:#fff}
+.public-service-visual>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .55s ease}
+.public-service-card:hover .public-service-visual>img{transform:scale(1.06)}
+.public-service-photo-shade{position:absolute;inset:0;background:linear-gradient(180deg,#0b24151a 15%,#0b2415a8 100%)}
+.public-service-icon{position:absolute;left:12px;bottom:11px;z-index:1;width:34px;height:34px;padding:8px;border:1px solid #ffffff75;border-radius:10px;background:#ffffff24;color:#fff;backdrop-filter:blur(8px)}
+.public-service-visual-label{position:absolute;right:13px;bottom:17px;z-index:1;color:#fff;font-size:8px;font-weight:800;letter-spacing:.2em;text-shadow:0 1px 8px #0008}
+.service-card-2 .public-service-photo-shade{background:linear-gradient(180deg,#0b24151a 15%,#0b2415b3 100%)}
+.service-card-3 .public-service-photo-shade{background:linear-gradient(180deg,#0b24150a 15%,#0b2415a6 100%)}
 .public-service-content{display:flex;flex:1;flex-direction:column;align-items:flex-start}
 .public-service-card h3{margin:0 0 9px;font-size:17px;line-height:1.4;letter-spacing:-.035em;color:#203b29}
 .public-service-card p{margin:0;color:#718076;font-size:12px;line-height:1.85}
