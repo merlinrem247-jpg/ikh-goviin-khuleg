@@ -1325,3 +1325,23 @@ html,body,#root{max-width:100%;overflow-x:hidden}
  .driver-report-list-head{margin-top:8px!important}
  @page{size:landscape;margin:10mm}
 }
+
+
+/* Normalized driver-approved trips shown in the main trip register */
+.approved-driver-trips{margin-top:12px;min-width:0}
+.approved-driver-trips .head{align-items:flex-start;gap:12px}
+.approved-driver-trips .approved-driver-trips-meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:5px;color:var(--muted,#7b8799);font-size:11px}
+.approved-driver-trips .approved-driver-trips-count{display:inline-flex;align-items:center;justify-content:center;min-width:25px;height:23px;padding:0 7px;border-radius:999px;background:#eaf4ed;color:#286c43;font-size:11px;font-weight:800}
+.approved-driver-trips .approved-driver-trips-tools{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.approved-driver-trips .approved-driver-trips-tools button{display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:0 10px;border:1px solid var(--line,#dfe4ec);border-radius:8px;background:#fff;color:var(--text,#273247);font-size:11px;font-weight:650}
+.approved-driver-trips .approved-driver-trips-tools button:disabled{opacity:.55;cursor:not-allowed}
+.approved-driver-trips .approved-driver-trips-scroll{width:100%;overflow:auto;border:1px solid var(--line,#e3e8ef);border-radius:10px}
+.approved-driver-trips table{width:100%;min-width:840px;border-collapse:collapse;font-size:11px}
+.approved-driver-trips th{padding:10px 11px;background:#f7f9f7;color:#637064;text-align:left;font-size:10px;letter-spacing:.035em;white-space:nowrap}
+.approved-driver-trips td{padding:10px 11px;border-top:1px solid #edf0ec;color:var(--text,#273247);vertical-align:middle}
+.approved-driver-trips td small{display:block;margin-top:3px;color:var(--muted,#7b8799);font-size:10px}
+.approved-driver-trips .approved-trip-code{font-weight:800;white-space:nowrap;color:#2d6140}
+.approved-driver-trips .approved-trip-finance{display:inline-flex;align-items:center;padding:4px 7px;border-radius:6px;background:#fff6e7;color:#8a5b16;font-size:10px;font-weight:700;white-space:nowrap}
+.approved-driver-trips .approved-driver-trips-error{padding:10px 12px;border-radius:8px;background:#fff2f0;color:#a33b35;font-size:11px}
+.approved-driver-trips .approved-driver-trips-empty{padding:18px 12px;color:var(--muted,#7b8799);font-size:11px;text-align:center}
+@media(max-width:700px){.approved-driver-trips .head{flex-direction:column}.approved-driver-trips .approved-driver-trips-tools{width:100%}.approved-driver-trips .approved-driver-trips-tools button{flex:1;justify-content:center}}
