@@ -55,18 +55,13 @@ export default function PublicHome({ onLogin }: PublicHomeProps) {
           </div>
         </div>
         <div className="public-hero-art" aria-hidden="true">
-          <div className="public-art-sun" />
-          <div className="public-art-route"><span /><span /><span /></div>
-          <div className="public-art-mountain mountain-back" />
-          <div className="public-art-mountain mountain-front" />
-          <div className="public-art-road" />
-          <div className="public-art-truck">
-            <div className="truck-trailer" />
-            <div className="truck-cabin" />
-            <i className="truck-wheel wheel-one" />
-            <i className="truck-wheel wheel-two" />
-            <i className="truck-wheel wheel-three" />
-          </div>
+          <img
+            className="public-hero-photo"
+            src="https://cdn.pixabay.com/photo/2020/01/19/08/11/coal-4777050_1280.jpg"
+            alt=""
+            fetchPriority="high"
+          />
+          <div className="public-hero-photo-shade" />
           <div className="public-art-caption"><span>ХИЛ ДАМНАСАН ТЭЭВЭР</span><b>НАЙДВАРТАЙ ТҮНШ</b></div>
         </div>
         <div className="public-hero-bottom"><span>Тээврийн үйл ажиллагаа</span><span>Монгол Улс <b>→</b> БНХАУ</span></div>
