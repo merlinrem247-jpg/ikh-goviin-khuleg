@@ -2,11 +2,11 @@ import {useEffect,useMemo,useState} from 'react'
 import type {FormEvent} from 'react'
 import {Camera,CheckCircle2,ChevronDown,Edit3,FileImage,FileSpreadsheet,Plus,Printer,RefreshCw,Save,Send,X} from 'lucide-react'
 import {supabase} from './lib/supabase'
-type Props={isAdmin:boolean;driverUsername?:string;driverName?:string;vehicles?:{plate:string}[];routes?:{name:string}[]}
+type Props={isAdmin:boolean;driverUsername?:string;driverName?:string;vehicles?:{plate:string}[];routes?:{name:string}[];onApproved?:()=>void}
 type Report={id:string;driver_user_id:string;driver_username:string;driver_name:string;transport_direction:string;loading_date:string;vehicle_plate:string;loading_weighbridge:string;net_weight_kg:number;unloading_weighbridge:string;waybill_photo_path:string;status:string;admin_note:string|null;transport_trip_id?:string|null;created_at:string}
 const directions=['AGV терминал цэнэг','Үндсэн тээврийн богино','ТТХК-ЦТТерминал УРТ','ЧТТерминал-Ганцмод','ЕТТ ЧТтерминал-Ганц мод'],loadingPlaces=['И ЭС Би Би ӨҮ','Бэх гурван'],unloadingPlaces=['Тахидаг хайрхан','Ёл ресурс','Таныговь','Ногоолин хэрлэн','Талын цэнхэг трейд']
 const today=()=>new Date().toLocaleDateString('en-CA')
-export default function DriverTripReports({isAdmin,driverUsername='',driverName='',vehicles=[],routes=[]}:Props){
+export default function DriverTripReports({isAdmin,driverUsername='',driverName='',vehicles=[],routes=[],onApproved}:Props){
  const [reports,setReports]=useState<Report[]>([]),[formOpen,setFormOpen]=useState(false),[loading,setLoading]=useState(true),[sending,setSending]=useState(false),[toast,setToast]=useState(''),[direction,setDirection]=useState(''),[date,setDate]=useState(today()),[vehicle,setVehicle]=useState(''),[loadingPlace,setLoadingPlace]=useState(''),[weight,setWeight]=useState(''),[unloadingPlace,setUnloadingPlace]=useState(''),[photo,setPhoto]=useState<File|null>(null),[preview,setPreview]=useState(''),[photoUrls,setPhotoUrls]=useState<Record<string,string>>({}),[editing,setEditing]=useState<Report|null>(null),[editForm,setEditForm]=useState({direction:'',date:today(),vehicle:'',loadingPlace:'',weight:'',unloadingPlace:''}),[savingEdit,setSavingEdit]=useState(false),[reviewingId,setReviewingId]=useState<string|null>(null)
  const load=async()=>{setLoading(true);const q=supabase.from('driver_trip_submissions').select('*').order('created_at',{ascending:false});const {data,error}=isAdmin?await q:await q.eq('driver_username',driverUsername);if(error)setToast('Мэдээлэл татахад алдаа: '+error.message);else setReports((data||[]) as Report[]);setLoading(false)}
  useEffect(()=>{void load()},[isAdmin,driverUsername])
@@ -55,6 +55,7 @@ export default function DriverTripReports({isAdmin,driverUsername='',driverName=
     if(error)throw error
     setToast('Мэдээлэл баталгаажиж үндсэн рейсэд холбогдлоо. Санхүүгийн тооцоог тусад нь шалгана.')
     await load()
+    onApproved?.()
    }catch(err){setToast(err instanceof Error?err.message:'Батлах үед алдаа гарлаа.')}
    finally{setReviewingId(null)}
    return
