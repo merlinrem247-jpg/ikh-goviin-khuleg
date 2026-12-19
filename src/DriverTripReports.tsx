@@ -1,6 +1,6 @@
 import {useEffect,useMemo,useState} from 'react'
 import type {FormEvent} from 'react'
-import {Camera,CheckCircle2,ChevronDown,Download,Edit3,FileImage,FileSpreadsheet,Plus,Printer,RefreshCw,Save,Send,X} from 'lucide-react'
+import {Camera,CheckCircle2,ChevronDown,Edit3,FileImage,FileSpreadsheet,Plus,Printer,RefreshCw,Save,Send,X} from 'lucide-react'
 import {supabase} from './lib/supabase'
 type Props={isAdmin:boolean;driverUsername?:string;driverName?:string;vehicles?:{plate:string}[];routes?:{name:string}[]}
 type Report={id:string;driver_user_id:string;driver_username:string;driver_name:string;transport_direction:string;loading_date:string;vehicle_plate:string;loading_weighbridge:string;net_weight_kg:number;unloading_weighbridge:string;waybill_photo_path:string;status:string;admin_note:string|null;transport_trip_id?:string|null;created_at:string}
@@ -42,7 +42,7 @@ export default function DriverTripReports({isAdmin,driverUsername='',driverName=
    ...reports.map(r=>[r.loading_date,r.driver_name,r.transport_direction,r.vehicle_plate,r.loading_weighbridge,r.net_weight_kg,r.unloading_weighbridge,r.status,r.admin_note||'',r.transport_trip_id||''])
   ]
   const csv=rows.map(row=>row.map(value=>'"'+String(value??'').replace(/"/g,'""')+'"').join(',')).join('\r\n')
-  const blob=new Blob(['\\uFEFF',csv],{type:'text/csv;charset=utf-8'})
+  const blob=new Blob([String.fromCharCode(0xfeff),csv],{type:'text/csv;charset=utf-8'})
   const url=URL.createObjectURL(blob),a=document.createElement('a')
   a.href=url;a.download='joloochiin-reysiin-medeelel-'+today()+'.csv';a.click();URL.revokeObjectURL(url)
  }
