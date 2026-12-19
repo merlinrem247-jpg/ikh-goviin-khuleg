@@ -92,9 +92,18 @@ export default function PublicHome({ onLogin }: PublicHomeProps) {
                 <span className="public-service-number">0{index + 1} / 03</span>
                 <span className="public-service-mark">ИХ ГОВИЙН ХҮЛЭГҮҮД</span>
               </div>
-              <div className="public-service-visual" aria-hidden="true">
-                <span className="public-service-orbit" />
-                <Icon className="public-service-icon" size={42} strokeWidth={1.5} />
+              <div className="public-service-visual">
+                <img
+                  src={index === 0
+                    ? "https://cdn.pixabay.com/photo/2020/01/19/08/11/coal-4777050_1280.jpg"
+                    : index === 1
+                      ? "https://oss.imsilkroad.com/ice/xhsdata/2025/07/11/368415706280243201.jpg"
+                      : "https://images.unsplash.com/photo-1766785368863-f2188a8c8b32?auto=format&fit=crop&fm=jpg&q=80&w=1000"}
+                  alt={index === 0 ? "Монголын нүүрсний уурхайн хүнд даацын машинууд" : index === 1 ? "Монгол–Хятадын хилийн боомтоор нэвтрэх ачааны машинууд" : "Олон улсын замд явж буй ачааны автомашинууд"}
+                  loading="lazy"
+                />
+                <span className="public-service-photo-shade" />
+                <Icon className="public-service-icon" size={20} strokeWidth={1.8} />
                 <span className="public-service-visual-label">{index === 0 ? 'COAL' : index === 1 ? 'BORDER' : 'FLEET'}</span>
               </div>
               <div className="public-service-content">
