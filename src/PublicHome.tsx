@@ -87,11 +87,21 @@ export default function PublicHome({ onLogin }: PublicHomeProps) {
         </div>
         <div className="public-service-grid">
           {services.map(({ icon: Icon, title, description }, index) => (
-            <article className="public-service-card" key={title}>
-              <span className="public-service-number">0{index + 1}</span>
-              <div className="public-service-icon"><Icon size={22} /></div>
-              <h3>{title}</h3>
-              <p>{description}</p>
+            <article className={`public-service-card service-card-${index + 1}`} key={title}>
+              <div className="public-service-topline">
+                <span className="public-service-number">0{index + 1} / 03</span>
+                <span className="public-service-mark">ИХ ГОВИЙН ХҮЛЭГҮҮД</span>
+              </div>
+              <div className="public-service-visual" aria-hidden="true">
+                <span className="public-service-orbit" />
+                <Icon className="public-service-icon" size={42} strokeWidth={1.5} />
+                <span className="public-service-visual-label">{index === 0 ? 'COAL' : index === 1 ? 'BORDER' : 'FLEET'}</span>
+              </div>
+              <div className="public-service-content">
+                <h3>{title}</h3>
+                <p>{description}</p>
+                <a href="#contact" aria-label={`${title} талаар холбогдох`}>Дэлгэрэнгүй <ArrowUpRight size={16} /></a>
+              </div>
             </article>
           ))}
         </div>
