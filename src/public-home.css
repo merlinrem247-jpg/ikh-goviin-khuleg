@@ -24,7 +24,7 @@
 .public-primary-link{padding:14px 18px;border-radius:9px;background:#b9df9d;color:#173b2a}
 .public-secondary-link{color:#fff}
 .public-hero-art{position:absolute;z-index:1;inset:0 0 0 auto;width:68%;height:100%;overflow:hidden;opacity:1;pointer-events:none}
-.public-hero-photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 55%;mask-image:linear-gradient(90deg,transparent 0%,#000 35%);-webkit-mask-image:linear-gradient(90deg,transparent 0%,#000 35%)}
+.public-hero-photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 50%;mask-image:linear-gradient(90deg,transparent 0%,#000 35%);-webkit-mask-image:linear-gradient(90deg,transparent 0%,#000 35%)}
 .public-hero-photo-shade{position:absolute;inset:0;background:linear-gradient(0deg,#102d2066 0%,transparent 48%),linear-gradient(90deg,transparent 45%,#173b2a18 100%)}
 .public-art-caption{position:absolute;right:8%;bottom:35px;display:grid;gap:5px;text-align:right;color:#d6e8c8;font-size:9px;letter-spacing:.18em;text-shadow:0 2px 12px #102d20}
 .public-art-caption b{font-size:13px;letter-spacing:.12em;color:#fff}
