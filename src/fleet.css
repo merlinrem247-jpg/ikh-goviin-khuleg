@@ -1288,3 +1288,40 @@ html,body,#root{max-width:100%;overflow-x:hidden}
  .finance-review-summary-simple{grid-template-columns:1fr}
  .finance-primary-mode{align-items:flex-start;flex-direction:column;gap:4px}
 }
+
+/* Driver trip report management actions */
+.driver-report-header-actions{display:flex;align-items:center;justify-content:flex-end;gap:7px;flex-wrap:wrap}
+.driver-report-header-actions button{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:34px;padding:0 11px;border:1px solid var(--line,#dfe4ec);border-radius:8px;background:#fff;color:var(--text,#273247);font-size:10px;font-weight:700;cursor:pointer}
+.driver-report-header-actions button:hover{border-color:#b9d9c1;background:#f5fbf6;color:#287246}
+.driver-report-header-actions button:disabled{opacity:.45;cursor:not-allowed}
+.driver-report-actions{flex-wrap:wrap;min-width:205px}
+.driver-report-actions .driver-report-edit-button{background:#f7f9fc;border-color:#dce3ed;color:#43536a}
+.driver-report-actions button:disabled{opacity:.5;cursor:wait}
+.driver-report-linked-trip{display:inline-flex;align-items:center;padding:6px 8px;border-radius:7px;background:#edf8f0;color:#217447;font-size:10px;font-weight:700}
+.driver-report-edit-backdrop{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;padding:18px;background:#0e1b1480;backdrop-filter:blur(4px)}
+.driver-report-edit-modal{width:min(620px,100%);max-height:min(90vh,780px);overflow:auto;padding:22px;border:1px solid #e0e9e1;border-radius:16px;background:#fff;box-shadow:0 24px 80px #08180f40}
+.driver-report-edit-head{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;margin-bottom:18px}
+.driver-report-edit-head span{font-size:9px;letter-spacing:.15em;font-weight:800;color:#62856b}
+.driver-report-edit-head h3{margin:6px 0 0;color:#203b29;font-size:20px}
+.driver-report-edit-head>button{display:grid;place-items:center;width:34px;height:34px;border:1px solid var(--line,#dfe4ec);border-radius:9px;background:#fff;color:#64736a}
+.driver-report-edit-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.driver-report-edit-grid label{display:grid;gap:6px;color:#405246;font-size:11px;font-weight:700}
+.driver-report-edit-grid input{width:100%;height:40px;padding:0 11px;border:1px solid #dfe7df;border-radius:8px;background:#fbfdfb;color:#24372a;font:12px Onest,sans-serif}
+.driver-report-edit-grid input:focus{outline:2px solid #a9d3b033;border-color:#8dbc97}
+.driver-report-edit-hint{margin:13px 0 0;color:#819087;font-size:10px;line-height:1.6}
+.driver-report-edit-footer{display:flex;justify-content:flex-end;gap:8px;margin-top:20px;padding-top:14px;border-top:1px solid #edf1ed}
+.driver-report-edit-footer>button{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:38px;padding:0 14px;border:1px solid var(--line,#dfe4ec);border-radius:8px;background:#fff;color:#64736a;font-size:11px;font-weight:700}
+.driver-report-edit-footer>.primary{border:0;background:#287246;color:#fff}
+@media(max-width:700px){.driver-report-header-actions{width:100%;justify-content:flex-start}.driver-report-header-actions button{flex:1;padding:0 8px}.driver-report-edit-modal{padding:17px}.driver-report-edit-grid{grid-template-columns:1fr}}
+@media print{
+ body *{visibility:hidden!important}
+ .driver-report-panel,.driver-report-panel *{visibility:visible!important}
+ .driver-report-panel{position:absolute!important;inset:0!important;width:100%!important;margin:0!important;padding:0!important;border:0!important;box-shadow:none!important;background:#fff!important}
+ .driver-report-header-actions,.driver-report-form,.driver-report-toggle,.driver-report-actions,.driver-report-edit-backdrop,.driver-report-toast,.driver-report-photo-link{display:none!important}
+ .driver-report-panel .head{margin-bottom:12px}
+ .driver-report-panel .table-scroll{overflow:visible!important}
+ .driver-report-table{min-width:0!important;width:100%!important;border-collapse:collapse!important;font-size:9px!important}
+ .driver-report-table th,.driver-report-table td{padding:5px 4px!important;border:1px solid #d6ddd6!important;color:#111!important;white-space:normal!important}
+ .driver-report-list-head{margin-top:8px!important}
+ @page{size:landscape;margin:10mm}
+}
