@@ -50,14 +50,33 @@
 .public-intro h2,.public-section-heading h2,.public-contact h2{margin:13px 0 0;font-size:32px;letter-spacing:-.05em}
 .public-intro>p{margin:0;color:#64736a;font-size:14px;line-height:2}
 .public-services{padding-top:28px}
-.public-section-heading{display:flex;align-items:end;justify-content:space-between;margin-bottom:26px}
+.public-section-heading{display:flex;align-items:end;justify-content:space-between;margin-bottom:30px}
 .public-heading-note{font-size:11px;color:#89958c}
-.public-service-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
-.public-service-card{position:relative;min-height:220px;padding:25px;border:1px solid var(--pub-line);border-radius:15px;background:#fff}
-.public-service-number{position:absolute;right:22px;top:22px;color:#a8b9aa;font:700 11px Onest}
-.public-service-icon{width:46px;height:46px;display:grid;place-items:center;border-radius:12px;background:#edf6ed;color:#34764a}
-.public-service-card h3{margin:23px 0 8px;font-size:16px;letter-spacing:-.03em}
-.public-service-card p{margin:0;color:#718076;font-size:12px;line-height:1.8}
+.public-service-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.public-service-card{position:relative;display:flex;flex-direction:column;min-height:370px;overflow:hidden;padding:22px;border:1px solid #e2ece3;border-radius:19px;background:linear-gradient(155deg,#fff 0%,#f8fcf8 100%);box-shadow:0 8px 24px #193c2410;transition:transform .25s ease,box-shadow .25s ease,border-color .25s ease}
+.public-service-card:hover{transform:translateY(-6px);border-color:#b9d8bd;box-shadow:0 18px 38px #193c2418}
+.public-service-topline{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.public-service-number{color:#4c7958;font:800 10px Onest;letter-spacing:.1em}
+.public-service-mark{color:#a0afa2;font-size:8px;font-weight:800;letter-spacing:.13em}
+.public-service-visual{position:relative;display:grid;place-items:center;height:142px;margin:20px 0 18px;overflow:hidden;border-radius:14px;background:linear-gradient(135deg,#e9f3e9,#d7e9d8);color:#34764a}
+.public-service-visual:before,.public-service-visual:after{content:"";position:absolute;border:1px solid #8ab99555;border-radius:50%}
+.public-service-visual:before{width:170px;height:170px}
+.public-service-visual:after{width:118px;height:118px}
+.public-service-orbit{position:absolute;width:210px;height:65px;border:1px solid #75a98366;border-radius:50%;transform:rotate(-24deg)}
+.public-service-icon{position:relative;z-index:1;width:76px;height:76px;padding:17px;border:1px solid #ffffffb8;border-radius:22px;background:#ffffffa8;box-shadow:0 8px 20px #285f3617}
+.public-service-visual-label{position:absolute;right:13px;bottom:11px;color:#6c9473;font-size:8px;font-weight:800;letter-spacing:.2em}
+.service-card-2 .public-service-visual{background:linear-gradient(135deg,#e7f0ed,#d5e5df);color:#376e61}
+.service-card-2 .public-service-visual:before,.service-card-2 .public-service-visual:after{border-color:#7ba99c55}
+.service-card-2 .public-service-orbit{transform:rotate(24deg)}
+.service-card-3 .public-service-visual{background:linear-gradient(135deg,#edf2e4,#dce8ca);color:#627c42}
+.service-card-3 .public-service-visual:before,.service-card-3 .public-service-visual:after{border-color:#9caf7655}
+.public-service-content{display:flex;flex:1;flex-direction:column;align-items:flex-start}
+.public-service-card h3{margin:0 0 9px;font-size:17px;line-height:1.4;letter-spacing:-.035em;color:#203b29}
+.public-service-card p{margin:0;color:#718076;font-size:12px;line-height:1.85}
+.public-service-card a{display:inline-flex;align-items:center;gap:7px;margin-top:auto;padding-top:20px;color:#34764a;text-decoration:none;font-size:11px;font-weight:800}
+.public-service-card a svg{transition:transform .2s ease}
+.public-service-card:hover a svg{transform:translate(3px,-3px)}
+@media(prefers-reduced-motion:reduce){.public-service-card,.public-service-card a svg{transition:none}}
 .public-contact{display:grid;grid-template-columns:1.3fr .7fr;gap:55px;padding-top:55px;padding-bottom:85px}
 .public-contact h2{font-size:34px}
 .public-contact-copy>p{max-width:480px;color:#718076;font-size:13px;line-height:1.9}
