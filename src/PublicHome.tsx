@@ -57,7 +57,7 @@ export default function PublicHome({ onLogin }: PublicHomeProps) {
         <div className="public-hero-art" aria-hidden="true">
           <img
             className="public-hero-photo"
-            src="https://cdn.pixabay.com/photo/2020/01/19/08/11/coal-4777050_1280.jpg"
+            src="/hero-coal-truck.webp"
             alt=""
             fetchPriority="high"
           />
