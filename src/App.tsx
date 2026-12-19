@@ -165,11 +165,13 @@ export default function App(){
   const index=Number(accountDriver),driver=db.drivers[index];
   if(!driver){note('Жолооч сонгоно уу.');return}
   const email=(driver.email||'').trim().toLowerCase();
+  const driverId=driver.id?.trim();
+  if(!driverId){note('Жолоочийн үндсэн бүртгэлийн ID олдсонгүй. Техникийн бүртгэлээс дахин сонгоно уу.');return}
   if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){note('Жолоочийн Gmail хаягийг бүртгэл дээр оруулна уу.');return}
   if(accountPassword.length<8){note('Нууц үг хамгийн багадаа 8 тэмдэгт байна.');return}
   setAccountBusy(true);
   try{
-   const {data,error}=await supabase.functions.invoke('admin-create-driver',{body:{email,password:accountPassword,driver_username:driver.user,display_name:driver.name}});
+   const {data,error}=await supabase.functions.invoke('admin-create-driver',{body:{driver_id:driverId,email,password:accountPassword,display_name:driver.name}});
    if(error){
     let message=error.message;
     try{const payload=await error.context?.json();if(payload?.error)message=payload.error}catch{}
