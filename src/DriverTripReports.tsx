@@ -51,7 +51,7 @@ export default function DriverTripReports({isAdmin,driverUsername='',driverName=
   if(status==='Баталгаажсан'){
    setReviewingId(r.id);setToast('')
    try{
-    const {data,error}=await supabase.rpc('approve_driver_trip_submission',{p_submission_id:r.id})
+    const {error}=await supabase.rpc('approve_driver_trip_submission',{p_submission_id:r.id})
     if(error)throw error
     setToast('Мэдээлэл баталгаажиж үндсэн рейсэд холбогдлоо. Санхүүгийн тооцоог тусад нь шалгана.')
     await load()
