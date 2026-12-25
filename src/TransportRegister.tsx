@@ -174,43 +174,16 @@ export default function TransportRegister({drivers:sourceDrivers=[],onDriversCha
  }
  useEffect(()=>{
   let active=true
-  const migrateAndLoad=async()=>{
-   try{
-    const {data:existing,error:readError}=await supabase.from('fleet_drivers')
-     .select('id,full_name,phone,email,legacy_key,active')
-    if(readError)throw readError
-    // Bring local-only entries into the shared table once, without replacing newer cloud values.
-    for(const d of sourceDrivers){
-     const email=(d.email||'').trim().toLowerCase()
-     const phone=(d.phone||'').replace(/\D/g,'')
-     const name=d.name.trim().toLocaleLowerCase('mn-MN')
-     const matched=(existing||[]).find((x:any)=>
-      (email&&String(x.email||'').trim().toLowerCase()===email)||
-      (phone&&String(x.phone||'').replace(/\D/g,'')===phone)||
-      String(x.full_name||'').trim().toLocaleLowerCase('mn-MN')===name
-     )
-     if(!matched&&d.name.trim()){
-      const stable=email||phone||name.replace(/\s+/g,'-')
-      const {error:insertError}=await supabase.from('fleet_drivers').upsert({
-       full_name:d.name.trim(),phone:d.phone||'',email:d.email||null,
-       reg_number:d.regNumber||null,bank_account:d.bankAccount||null,
-       legacy_key:'app-driver:'+stable,active:true
-      },{onConflict:'legacy_key',ignoreDuplicates:true})
-      if(insertError)throw insertError
-     }
-    }
-    if(active)await loadSharedDrivers()
-   }catch(error){
-    if(active)note(error instanceof Error?'Жолоочийн нэгдсэн бүртгэл уншигдсангүй: '+error.message:'Жолоочийн нэгдсэн бүртгэлтэй холбогдож чадсангүй.')
-   }
+  const load=async()=>{
+   try{if(active)await loadSharedDrivers()}
+   catch(error){if(active)note(error instanceof Error?'Жолоочийн нэгдсэн бүртгэл уншигдсангүй: '+error.message:'Жолоочийн нэгдсэн бүртгэлтэй холбогдож чадсангүй.')}
   }
-  void migrateAndLoad()
+  void load()
   const channel=supabase.channel('fleet-drivers-live-register')
    .on('postgres_changes',{event:'*',schema:'public',table:'fleet_drivers'},()=>{if(active)void loadSharedDrivers().catch(error=>note(error instanceof Error?error.message:'Жолоочийн мэдээлэл шинэчлэгдсэнгүй.'))})
    .subscribe()
   return()=>{active=false;void supabase.removeChannel(channel)}
  },[])
- useEffect(()=>{localStorage.setItem(key,JSON.stringify(db))},[db])
  const importedSheetByTab:Record<string,string>={total:'НИЙТ',main:'Үндсэн',salary:'Цалин'}
  useEffect(()=>{setImportedPage(0);setImportedSearch('')},[tab])
  useEffect(()=>{
