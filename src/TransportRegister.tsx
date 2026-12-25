@@ -184,6 +184,7 @@ export default function TransportRegister({drivers:sourceDrivers=[],onDriversCha
    .subscribe()
   return()=>{active=false;void supabase.removeChannel(channel)}
  },[])
+ useEffect(()=>{localStorage.setItem(key,JSON.stringify(db))},[db])
  const importedSheetByTab:Record<string,string>={total:'НИЙТ',main:'Үндсэн',salary:'Цалин'}
  useEffect(()=>{setImportedPage(0);setImportedSearch('')},[tab])
  useEffect(()=>{
