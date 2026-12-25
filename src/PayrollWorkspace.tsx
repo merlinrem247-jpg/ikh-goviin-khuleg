@@ -68,7 +68,7 @@ export default function PayrollWorkspace(){
     supabase.from('fleet_drivers').select('id,full_name,bank_account,active').eq('active',true).order('full_name'),
     supabase.from('payroll_deduction_lines').select('*').eq('period_month',from).order('occurred_at',{ascending:false}),
     supabase.from('payroll_source_exceptions').select('*').eq('status','needs_review').order('source_row_number'),
-    supabase.from('trip_driver_candidates').select('id,trip_id,source_date',{count:'exact',head:true}).eq('candidate_status','confirmed')
+    supabase.from('trip_driver_candidates').select('id,trip_id,source_date').eq('candidate_status','confirmed')
    ])
    for(const r of [periodRes,closureRes,missingRes,driverRes,deductionRes,exceptionRes,confirmedRes])if(r.error)throw r.error
    setPeriod(periodRes.data||null);setClosure(closureRes.data||null)
@@ -77,10 +77,7 @@ export default function PayrollWorkspace(){
    setDeductions(deductionRes.data||[])
    setSourceExceptions(exceptionRes.data||[])
 
-   const {data:confirmedRows,error:confirmedError}=await supabase.from('trip_driver_candidates')
-    .select('id,trip_id,source_date').eq('candidate_status','confirmed')
-   if(confirmedError)throw confirmedError
-   const confirmed=confirmedRows||[]
+   const confirmed=confirmedRes.data||[]
    const tripIds=[...new Set(confirmed.map((x:Row)=>x.trip_id).filter(Boolean))]
    let waitingTotal=0
    if(tripIds.length){

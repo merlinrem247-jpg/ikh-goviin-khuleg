@@ -11,51 +11,10 @@ export async function loadRegisteredTechnicalVehicles():Promise<VehicleRow[]>{
  const json=await new Response(stream).text()
  const seeded=JSON.parse(json) as VehicleRow[]
 
- // Older versions kept local-only entries. Move any not-yet-shared values into the
- // central table once; existing cloud values always win over stale browser copies.
- let saved:VehicleRow[]=[]
- let savedEdits:Record<string,VehicleRow>={}
- let deletedIds:string[]=[]
- try{saved=JSON.parse(localStorage.getItem('ikhgoviin-technical-vehicles-v2')||'[]') as VehicleRow[]}catch{}
- try{savedEdits=JSON.parse(localStorage.getItem('ikhgoviin-technical-vehicle-edits-v1')||'{}') as Record<string,VehicleRow>}catch{}
- try{deletedIds=JSON.parse(localStorage.getItem('ikhgoviin-technical-vehicles-deleted-v1')||'[]') as string[]}catch{}
-
  const seedRows=seeded.map(v=>({...v,id:v.id||'seed-'+v.source+'-'+v.no+'-'+v.plate}))
- const savedRows=saved.map((v,i)=>({...v,id:v.id||'manual-'+v.source+'-'+v.no+'-'+v.plate+'-'+i}))
- const knownRows=[...seedRows,...savedRows]
- const candidates=new Map<string,{record_key:string;record_data:VehicleRow;is_manual:boolean;is_deleted:boolean}>()
- savedRows.forEach(row=>candidates.set(row.id!,{record_key:row.id!,record_data:row,is_manual:true,is_deleted:false}))
- Object.entries(savedEdits).forEach(([key,row])=>candidates.set(key,{record_key:key,record_data:{...row,id:key},is_manual:key.startsWith('manual-'),is_deleted:false}))
- deletedIds.forEach(key=>{
-  const row=knownRows.find(v=>v.id===key)||savedEdits[key]||{id:key,no:0,plate:'',chassis:'',trailer1:'',trailer1Chassis:'',trailer2:'',trailer2Chassis:'',customsCode:'',cNumber:'',tareKg:null,source:'Их говийн хүлэгүүд'}
-  candidates.set(key,{record_key:key,record_data:{...row,id:key},is_manual:key.startsWith('manual-'),is_deleted:true})
- })
-
- const {data:beforeRows,error:beforeError}=await supabase.from('technical_vehicle_records')
-  .select('record_key,is_manual,is_deleted,record_data,created_at')
- if(beforeError)throw new Error('Нэгдсэн техникийн бүртгэлтэй холбогдож чадсангүй: '+beforeError.message)
- const existingKeys=new Set((beforeRows||[]).map((row:{record_key:string})=>row.record_key))
- const missing=[...candidates.values()].filter(row=>!existingKeys.has(row.record_key))
- if(missing.length){
-  const {data:{user},error:userError}=await supabase.auth.getUser()
-  if(userError)throw userError
-  if(!user)throw new Error('Техникийн хуучин локал бүртгэлийг нэгдсэн санд шилжүүлэхийн тулд удирдлагаар нэвтэрнэ үү.')
-  const {error:migrateError}=await supabase.from('technical_vehicle_records').upsert(
-   missing.map(row=>({...row,created_by:user.id,updated_by:user.id})),
-   {onConflict:'record_key',ignoreDuplicates:true}
-  )
-  if(migrateError)throw new Error('Өмнөх локал бүртгэлийг нэгдсэн санд шилжүүлэхэд алдаа гарлаа: '+migrateError.message)
- }
  const {data:cloudRows,error:cloudError}=await supabase.from('technical_vehicle_records')
   .select('record_key,record_data,is_manual,is_deleted,created_at').order('created_at',{ascending:false})
  if(cloudError)throw new Error('Нэгдсэн техникийн бүртгэлийг уншихад алдаа гарлаа: '+cloudError.message)
-
- // Only clear legacy storage after the cloud migration and re-read both succeeded.
- if(saved.length||Object.keys(savedEdits).length||deletedIds.length){
-  localStorage.removeItem('ikhgoviin-technical-vehicles-v2')
-  localStorage.removeItem('ikhgoviin-technical-vehicle-edits-v1')
-  localStorage.removeItem('ikhgoviin-technical-vehicles-deleted-v1')
- }
 
  const deleted=new Set<string>()
  const overrides=new Map<string,VehicleRow>()
@@ -97,11 +56,7 @@ export default function TechnicalRegister(){
   return()=>{active=false;void supabase.removeChannel(channel)}
  },[])
  useEffect(()=>{
-  if(!rows.length)return
-  try{
-   localStorage.setItem('ikhgoviin-technical-vehicles-cache-v1',JSON.stringify(rows))
-   window.dispatchEvent(new Event('ikhgoviin-technical-vehicles-updated'))
-  }catch(error){console.warn('Technical vehicle cache save failed',error)}
+  if(rows.length)window.dispatchEvent(new Event('ikhgoviin-technical-vehicles-updated'))
  },[rows])
  const filtered=useMemo(()=>rows.filter(v=>(source==='Бүгд'||v.source===source)&&(!query.trim()||Object.values(v).some(x=>String(x??'').toLocaleLowerCase().includes(query.trim().toLocaleLowerCase())))),[rows,source,query])
  const companyOne=rows.filter(v=>v.source==='Их говийн хүлэгүүд').length
